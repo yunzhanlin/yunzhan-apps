@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Native ABI against complete source authenticated by the signed programme.
+
+No SDK production overlay, source-index edit, install or permission change.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.request
+
+ROOT = Path(__file__).resolve().parent.parent
+KEY_SHA = '020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f'
+REPOSITORY = 'yunzhanlin/yzpanel'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+
+
+def fetch(url, target, limit):
+    assert url.startswith('https://github.com/' + REPOSITORY + '/releases/download/')
+    request = urllib.request.Request(url, headers={'User-Agent': 'Yunzhan-published-source-ABI/1'})
+    with urllib.request.urlopen(request, timeout=90) as source, target.open('xb') as dest:
+        total = 0
+        while True:
+            block = source.read(min(1048576, limit + 1 - total))
+            if not block:
+                break
+            total += len(block)
+            assert total <= limit, 'Release asset exceeds its fixed bound'
+            dest.write(block)
+    return target.read_bytes()
+
+
+def members(archive, prefix, maximum, total_limit):
+    seen, total = set(), 0
+    result = archive.getmembers()
+    assert 0 < len(result) <= maximum
+    for item in result:
+        path = PurePosixPath(item.name)
+        assert not path.is_absolute() and '..' not in path.parts and path.parts[0] == prefix
+        assert str(path) == item.name.rstrip('/') and item.name not in seen
+        assert item.isfile() or item.isdir(), 'Links and special members are refused'
+        assert item.mode & ~0o777 == 0 and not item.mode & 0o022
+        seen.add(item.name)
+        total += item.size
+        assert 0 <= item.size <= 128 * 1024 * 1024 and total <= total_limit
+    return result
+
+
+def verify_source(source, index, observer=False):
+    expected = {name: value for name, value in index['files'].items() if not name.startswith('web/node_modules/')}
+    actual = set()
+    for directory, dirs, files in os.walk(source, followlinks=False):
+        for name in dirs + files:
+            path = Path(directory) / name
+            assert not path.is_symlink()
+        for name in files:
+            path = Path(directory) / name
+            relative = path.relative_to(source).as_posix()
+            actual.add(relative)
+            if relative in expected:
+                info = path.stat()
+                value = expected[relative]
+                assert info.st_nlink == 1 and info.st_size == value['bytes']
+                assert info.st_mode & 0o777 == value['mode']
+                assert sha(path.read_bytes()) == value['sha256'], relative
+    extras = {'SOURCE_INPUTS.json'}
+    if observer:
+        extras.add('internal/appcatalog/current_active40_external_observer_test.go')
+    assert actual == set(expected) | extras, 'Unindexed production source is refused'
+    return len(expected)
+
+
+def main():
+    assert len(sys.argv) == 2 and sys.platform == 'linux'
+    assert os.environ.get('GITHUB_ACTIONS') == 'true'
+    assert os.environ.get('GITHUB_REPOSITORY') == 'yunzhanlin/yunzhan-apps'
+    arch = {'x86_64': 'amd64', 'aarch64': 'arm64'}[platform.machine()]
+    go = Path(sys.argv[1]).resolve(strict=True)
+    assert go.is_file()
+    record = json.loads((ROOT / 'applications/redis/8.2.11-compat3/release.json').read_bytes())
+    assert record['application_version'] == '8.2.11-compat3'
+    assert record['required_panel_feature'] == 'redis-aof-transaction-replay-v1'
+    assert record['programme_repository'] == REPOSITORY
+    version = record['panel_version']
+    assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
+    assert record['programme_tag'] == 'v' + version
+    assert record['official_programme_publisher_key_sha256'] == KEY_SHA
+    key = ROOT / 'applications/redis/8.2.11-compat3/panel-release-signing.pub'
+    assert sha(key.read_bytes()) == KEY_SHA
+    native, full = record['programme_archives'][arch], record['complete_source_archive']
+    assert native['archive'] == 'panel-' + version + '-linux-' + arch + '.tar.gz'
+    assert full['name'] == 'panel-' + version + '-source.tar.gz'
+    assert native['inputs_sha256'] == full['inputs_sha256']
+    url = 'https://github.com/' + REPOSITORY + '/releases/download/v' + version + '/'
+    with tempfile.TemporaryDirectory(prefix='yunzhan-published40-') as temporary:
+        private = Path(temporary)
+        os.chmod(private, 0o700)
+        package = private / native['archive']
+        raw = fetch(url + package.name, package, 128 * 1024 * 1024)
+        assert len(raw) == native['bytes'] and sha(raw) == native['sha256']
+        manifest = private / (package.name + '.manifest')
+        signature = private / (package.name + '.sig')
+        expected = ('PANEL_SIGNED_FORMAT=1\nPANEL_ARCHIVE=' + package.name + '\nPANEL_SHA256=' + native['sha256'] + '\n').encode()
+        assert fetch(url + manifest.name, manifest, 4096) == expected
+        assert len(fetch(url + signature.name, signature, 64)) == 64
+        subprocess.run(['openssl', 'pkeyutl', '-verify', '-rawin', '-pubin', '-inkey', str(key), '-in', str(manifest), '-sigfile', str(signature)], check=True)
+        with tarfile.open(package, 'r:gz') as archive:
+            prefix = package.name[:-7]
+            members(archive, prefix, 10000, 512 * 1024 * 1024)
+            index_raw = archive.extractfile(prefix + '/SOURCE_INPUTS.json').read(16 * 1024 * 1024 + 1)
+        assert len(index_raw) <= 16 * 1024 * 1024
+        index = json.loads(index_raw)
+        assert index['format'] == 1 and index['inputs_sha256'] == full['inputs_sha256']
+        assert sha(json.dumps(index['files'], sort_keys=True, separators=(',', ':')).encode()) == index['inputs_sha256']
+        source_archive = private / full['name']
+        raw = fetch(url + source_archive.name, source_archive, 64 * 1024 * 1024)
+        assert len(raw) == full['bytes'] and sha(raw) == full['sha256']
+        source = private / 'source'
+        source.mkdir(mode=0o700)
+        with tarfile.open(source_archive, 'r:gz') as archive:
+            prefix = source_archive.name[:-7]
+            contents = members(archive, prefix, 10000, 256 * 1024 * 1024)
+            for item in contents:
+                relative = PurePosixPath(item.name).relative_to(prefix)
+                if not relative.parts:
+                    assert item.isdir()
+                    continue
+                dest = source.joinpath(*relative.parts)
+                if item.isdir():
+                    dest.mkdir(parents=True, exist_ok=True)
+                else:
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    with archive.extractfile(item) as src, dest.open('xb') as out:
+                        shutil.copyfileobj(src, out)
+                    dest.chmod(item.mode)
+        assert json.loads((source / 'SOURCE_INPUTS.json').read_bytes()) == index
+        count = verify_source(source, index)
+        assert count == full['source_files'] and count >= 4389
+        observer = source / 'internal/appcatalog/current_active40_external_observer_test.go'
+        with observer.open('xb') as out:
+            out.write((ROOT / 'tests/active40-consumer-observer.go').read_bytes())
+        verify_source(source, index, True)
+        env = dict(os.environ, GOTOOLCHAIN='local', GOFLAGS='-p=2', GOMAXPROCS='2', CGO_ENABLED='0')
+        result = subprocess.run([str(go), 'test', '-json', '-count=1', '-run', '^TestActiveFortySignedManifestABI$', '-ldflags=-X local/panel/internal/appcatalog.officialCatalogChannel=stable', './internal/appcatalog', '-args', '-active40-registry-root', str(ROOT)], cwd=source, env=env, capture_output=True, timeout=600)
+        sys.stdout.buffer.write(result.stdout)
+        sys.stderr.buffer.write(result.stderr)
+        assert result.returncode == 0
+        events = [json.loads(line) for line in result.stdout.splitlines()]
+        assert not any(e.get('Action') in ('skip', 'fail') for e in events)
+        catalog = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        expected = {'TestActiveFortySignedManifestABI'} | {'TestActiveFortySignedManifestABI/' + item['id'] for item in catalog['apps']}
+        passed = [e['Test'] for e in events if e.get('Action') == 'pass' and e.get('Test')]
+        assert len(catalog['apps']) == 40 and len(passed) == 41 and set(passed) == expected
+        verify_source(source, index, True)
+        print(json.dumps({'actual_native_linux_arch': arch, 'tests_passed': 41, 'skips': 0, 'source_files': count, 'signed_programme_source_inputs': index['inputs_sha256'], 'production_overlays': 0, 'normal_installation_accepted': False, 'all40_commercial': False}))
+
+
+if __name__ == '__main__':
+    main()

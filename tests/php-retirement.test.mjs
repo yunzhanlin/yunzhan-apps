@@ -18,8 +18,8 @@ test('active signed channels retain exactly forty PHP8-plus apps with only the s
   const expected=before.apps.filter(a=>!RETIRED_PHP_IDS.includes(a.id));
   const oldRedis=expected.find(a=>a.id==='redis'),redis=catalog.apps.find(a=>a.id==='redis');
   assert.equal(oldRedis.version,'8.2.10-compat1');
-  assert.equal(redis.version,'8.2.11-compat2');assert.equal(redis.target,'redis-8.2.11');
-  assert.equal(redis.sha256,'0be6ca2808242763a1f83120c80cb755079a99479ee9a6fce5d6f39a5a1037dd');
+  assert.equal(redis.version,'8.2.11-compat3');assert.equal(redis.target,'redis-8.2.11');
+  assert.equal(redis.sha256,'fd023315b7a5a3daffce364b70997ccf3150c6be2ffdcaec84f485e747da0e54');
   assert.deepEqual(catalog.apps.map(a=>a.id==='redis'?oldRedis:a),expected);
   const signature=(await read(prefix+'signatures/catalog-v1.sig')).toString().trim();
   assert(verify(null,raw,createPublicKey(key),Buffer.from(signature,'base64')));

@@ -2,7 +2,8 @@ import {ACTIVE_APPLICATION_COUNT,assertActiveApplications} from './active-apps.m
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { canonical, sha256, validateManifest } from "./lib.mjs";
+import { canonical, sha256 } from "./lib.mjs";
+import {validatePublishedManifest as validateManifest} from "./build.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const catalog = JSON.parse(await readFile(path.join(root, "dist/catalog-v1.json"), "utf8"));

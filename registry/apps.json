@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T01:00:00Z",
+  "generated_at": "2026-11-29T02:40:20Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -137,8 +137,8 @@
       "id": "redis",
       "name": "Redis",
       "category": "deployment",
-      "version": "8.2.11-compat2",
-      "summary": "安装 Redis 官方 8.2.11，独立实例支持应用 ACL 凭据、AOF 与 RDB 快照、内存限制和多类型键管理；现有实例保留版本、配置和数据。",
+      "version": "8.2.11-compat3",
+      "summary": "安装 Redis 官方 8.2.11，支持经过事务恢复兼容修复的 AOF、RDB 快照、应用 ACL 凭据及多类型键管理；旧实例启动前独立保留原配置，凭据和数据不变。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
@@ -165,7 +165,8 @@
         "AOF 与 RDB 快照",
         "内存限额",
         "键扫描与多类型预览",
-        "文本及哈希字段编辑"
+        "文本及哈希字段编辑",
+        "AOF 事务恢复兼容修复"
       ],
       "health": {
         "probe": "binary",
@@ -174,7 +175,10 @@
       "uninstall": {
         "preserve_data": true,
         "reference_check": true
-      }
+      },
+      "required_panel_features": [
+        "redis-aof-transaction-replay-v1"
+      ]
     },
     {
       "schema_version": 1,

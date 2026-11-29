@@ -1,10 +1,28 @@
 import {ACTIVE_APPLICATION_COUNT,assertActiveApplications} from './active-apps.mjs';
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import {existsSync,realpathSync} from "node:fs";
 import { fileURLToPath } from "node:url";
-import { canonical, pretty, sha256, validateManifest } from "./lib.mjs";
+import { canonical, pretty, sha256, validateManifest as validateHistoricalManifest } from "./lib.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+export const redisAOFReplayFeature = "redis-aof-transaction-replay-v1";
+export function validatePublishedManifest(app) {
+  if (!app || typeof app !== "object") return ["manifest object required"];
+  const historical = ["8.2.11", "8.2.11-compat1", "8.2.11-compat2"].includes(app.version);
+  const hasFeature = Array.isArray(app.required_panel_features) && app.required_panel_features.includes(redisAOFReplayFeature);
+  let newer = app.id === "redis" && !["8.2.10","8.2.10-compat1","8.2.11","8.2.11-compat1","8.2.11-compat2"].includes(app.version);
+  newer ||= app.delivery?.target === "redis-8.2.11" && (app.id !== "redis" || !historical);
+  if (!newer && !hasFeature) return validateHistoricalManifest(app);
+  const {required_panel_features, ...base} = app;
+  const errors = validateHistoricalManifest(base);
+  const allowed = new Set(["schema_version","id","name","category","version","summary","stage","risk","delivery","compatibility","capabilities","health","uninstall","required_panel_features"]);
+  if (Object.keys(app).some(key=>!allowed.has(key))) errors.push("unknown Redis AOF manifest field");
+  if (app.id !== "redis" || app.version !== "8.2.11-compat3" || app.delivery?.provider !== "runtime" || app.delivery?.target !== "redis-8.2.11" || app.delivery?.manage_route !== "databases" || !Array.isArray(required_panel_features) || required_panel_features.length !== 1 || required_panel_features[0] !== redisAOFReplayFeature) errors.push("Redis AOF replay revision requires its exact version, runtime, route and repaired compiled handler");
+  return errors;
+}
+
+async function build() {
 const source = JSON.parse(await readFile(path.join(root, "registry/apps.json"), "utf8"));
 if (source.schema_version !== 1 || !Array.isArray(source.apps)) throw new Error("registry/apps.json format is invalid");
 
@@ -14,7 +32,7 @@ if(source.apps.length!==ACTIVE_APPLICATION_COUNT)throw Error('active catalogue m
 await mkdir(path.join(root, "dist"), { recursive: true });
 const catalog = { schema_version: 1, generated_at: source.generated_at, repository: source.repository, apps: [] };
 for (const app of [...source.apps].sort((a, b) => a.id.localeCompare(b.id))) {
-  const errors = validateManifest(app);
+  const errors = validatePublishedManifest(app);
   if (errors.length) throw new Error(`${app.id || "<unknown>"}: ${errors.join(", ")}`);
   const relative = `apps/${app.id}/${app.version}/manifest.json`;
   const body = pretty(app);
@@ -48,3 +66,6 @@ const catalogBody = pretty(catalog);
 await writeFile(path.join(root, "dist/catalog-v1.json"), catalogBody);
 await writeFile(path.join(root, "dist/catalog-v1.json.sha256"), `${sha256(catalogBody)}  catalog-v1.json\n`);
 console.log(`built ${catalog.apps.length} deterministic application packages`);
+
+}
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(path.resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) await build();
