@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T02:40:20Z",
+  "generated_at": "2026-11-29T08:12:00Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -77,31 +77,31 @@
     },
     {
       "id": "daily-report",
-      "name": "aaPanel Daily Report",
+      "name": "每日运维报告",
       "category": "professional",
-      "version": "1.4.0",
-      "summary": "持久化每日资源、任务、安全、流量和证书摘要，按日期读取历史日报。支持签名 Webhook 与强制 TLS/STARTTLS 的 SMTP 脱敏通知、加密凭据、持久队列和失败重试；SMTP 250 仅代表中继接收，不保证进入收件箱。新邮件通道默认关闭，须管理员配置合法服务。",
+      "version": "1.4.2",
+      "summary": "按所选时区和当地时间保存运维日报，首次打开自动读取历史并可核验导出 JSON。提供独立邮件与 Webhook 配置工作区、加密凭据、持久队列和实际发送记录；新邮件通道默认关闭。需支持生成时间与推送工作区的新版面板；SMTP 250 表示中继接收。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "panel-module",
       "target": "daily-report",
       "manage_route": "app-modules",
       "capabilities": [
-        "资源摘要",
-        "任务故障摘要",
-        "流量与安全摘要",
+        "资源与网站摘要",
+        "任务故障与安全摘要",
         "证书到期检查",
-        "每日持久化",
-        "按日期历史日报",
-        "专用操作流程",
-        "执行历史",
-        "签名 Webhook 脱敏推送",
-        "持久队列与退避重试",
-        "接收端确认与投递记录",
-        "TLS/STARTTLS SMTP 与测试日报"
+        "按时区和当地时间生成",
+        "按日期持久历史",
+        "核验后 JSON 导出",
+        "推送通道配置入口",
+        "TLS/STARTTLS SMTP",
+        "签名 Webhook",
+        "加密凭据与持久队列",
+        "失败重试与送达记录",
+        "窄屏网页管理"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/daily-report/1.4.0/manifest.json",
-      "sha256": "d2206cd73effb24c4d5f744b018dbd820416f1b35e5032c8aa46c7997e976126"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/daily-report/1.4.2/manifest.json",
+      "sha256": "5302f386993adf41cd9a11ce2f8ad09522dfc552f627fb7ccd6b3fe8266b9e34"
     },
     {
       "id": "disk-analysis",

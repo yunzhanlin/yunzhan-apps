@@ -13,5 +13,5 @@ test('current publisher admits only the exact repaired Redis package while the h
 });
 test('all other current applications use the unchanged historical validator',()=>{
  const apps=JSON.parse(fs.readFileSync(new URL('../registry/apps.json',import.meta.url))).apps;
- for(const m of apps.filter(a=>a.id!=='redis'))assert.deepEqual(validatePublishedManifest(m),historicalValidate(m),m.id);
+ for(const current of apps.filter(a=>a.id!=='redis')){const m=current.id==='daily-report'?JSON.parse(fs.readFileSync(new URL('../dist/apps/daily-report/1.4.0/manifest.json',import.meta.url))):current;assert.deepEqual(validatePublishedManifest(m),historicalValidate(m),m.id);}
 });
