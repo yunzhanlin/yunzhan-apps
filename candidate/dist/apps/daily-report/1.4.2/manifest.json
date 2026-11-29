@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "daily-report",
+  "name": "每日运维报告",
+  "category": "professional",
+  "version": "1.4.2",
+  "summary": "按所选时区和当地时间保存运维日报，首次打开自动读取历史并可核验导出 JSON。提供独立邮件与 Webhook 配置工作区、加密凭据、持久队列和实际发送记录；新邮件通道默认关闭。需支持生成时间与推送工作区的新版面板；SMTP 250 表示中继接收。",
+  "stage": "ready",
+  "risk": "maintained",
+  "delivery": {
+    "provider": "panel-module",
+    "target": "daily-report",
+    "manage_route": "app-modules"
+  },
+  "compatibility": {
+    "os": [
+      "debian-12",
+      "debian-13",
+      "ubuntu-22.04",
+      "ubuntu-24.04",
+      "ubuntu-26.04"
+    ],
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  "capabilities": [
+    "资源与网站摘要",
+    "任务故障与安全摘要",
+    "证书到期检查",
+    "按时区和当地时间生成",
+    "按日期持久历史",
+    "核验后 JSON 导出",
+    "推送通道配置入口",
+    "TLS/STARTTLS SMTP",
+    "签名 Webhook",
+    "加密凭据与持久队列",
+    "失败重试与送达记录",
+    "窄屏网页管理"
+  ],
+  "health": {
+    "probe": "panel-api",
+    "target": "/api/app-modules/daily-report"
+  },
+  "uninstall": {
+    "preserve_data": true,
+    "reference_check": true
+  },
+  "required_panel_features": [
+    "daily-report-schedule-v1",
+    "daily-report-outbound-workspace-v1"
+  ]
+}

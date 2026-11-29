@@ -39,9 +39,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Actual current40 original-key manifests with exact current SDK and zero skip
+      - name: Independent current40 and new web identity schemas, original retained cases preserved
+        run: |
+          python3 -m venv "$RUNNER_TEMP/yunzhan-current-web-schema"
+          "$RUNNER_TEMP/yunzhan-current-web-schema/bin/python3" -m pip install --disable-pip-version-check --no-input --only-binary=:all: jsonschema==4.25.1 referencing==0.36.2 attrs==26.1.0 jsonschema-specifications==2025.9.1 rpds-py==0.27.1 typing-extensions==4.16.0
+          "$RUNNER_TEMP/yunzhan-current-web-schema/bin/python3" -I -B tools/check-mobile-web-schema.py
+          "$RUNNER_TEMP/yunzhan-current-web-schema/bin/python3" -I -B tools/check-new-web-schema.py
+      - name: Actual current40 on authenticated public732 complete source, both native architectures and zero skip
+        run: python3 -I -B tools/run-published40-abi-ci.py "$(command -v go)"
+      - name: Preserved pre Daily142 and Redis3 signed catalogue on its exact2699 source and zero skip
         run: node tools/run-active40-abi-ci.mjs "$(command -v go)" "$GITHUB_WORKSPACE/.ci/current-source/candidate/panel-integration-compose-signed-image" current
-      - name: Retained exact C232 original-key current40 reader ABI without runtime install permission
+      - name: Retained exact C232 reader on immutable pre Daily142 and Redis3 catalogue without runtime install permission
         run: node tools/run-active40-abi-ci.mjs "$(command -v go)" "$GITHUB_WORKSPACE/.ci/previous-source/candidate/panel-integration-compose-signed-image" retained
   memcached-retirement-handler-models-amd64:
     runs-on: ubuntu-24.04

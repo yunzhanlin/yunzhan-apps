@@ -1,3 +1,4 @@
+import {ensureOriginalMobileWitness} from '../tools/bootstrap-mobile-witness.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,6 +17,7 @@ test('native133 has its complete immutable independent source with zero overlays
  const published=JSON.parse(fs.readFileSync(path.join(scope,'source-sha256.json')));assert.equal(published.source_inputs_sha256,index.inputs_sha256);assert.deepEqual(published.files,index.files);assert.deepEqual(published.test_overrides,{});
 });
 test('historical native-only build qualification retains its original accepted server witness',()=>{
+ ensureOriginalMobileWitness(root);
  const proof=JSON.parse(fs.readFileSync(path.join(root,'registry/mobile-native-133-local-build-qualification.json')));
  assert.equal(proof.source_inputs_sha256,index.inputs_sha256);assert.equal(proof.source_files,40);assert.equal(proof.source_overrides,0);assert.equal(proof.all50_commercial,false);assert.equal(proof.actual_native_UI_acceptance,false);
  assert.equal(proof.Swift_actual_host_tests,37);assert.equal(proof.android_actual_host_tests_each,43);assert.equal(proof.android_lint_issues_each,0);

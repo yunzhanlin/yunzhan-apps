@@ -1,3 +1,4 @@
+import {validateNewWebManifest} from './new-web-releases-contract.mjs';
 import { ACTIVE_APPLICATION_COUNT, assertActiveApplications } from './active-apps.mjs';
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -23,7 +24,7 @@ for (const item of catalog.apps) {
   const manifestPath = path.join(output, "dist/apps", item.id, item.version, "manifest.json");
   const raw = await readFile(manifestPath, "utf8");
   const app = JSON.parse(raw);
-  const errors = validateManifest(app);
+  const errors = validateNewWebManifest(app);
   if (errors.length) throw new Error(`${item.id}: ${errors.join(", ")}`);
   if (sha256(raw) !== item.sha256) throw new Error(`${item.id}: digest mismatch`);
   if (app.id !== item.id || app.version !== item.version || app.stage !== item.stage) throw new Error(`${item.id}: catalog mismatch`);
