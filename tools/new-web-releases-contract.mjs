@@ -1,3 +1,4 @@
+import{ftpCurrentErrors}from'./ftp-current-contract.mjs';
 import {validateManifest as historicalValidate} from './lib.mjs';
 
 const schedule = 'daily-report-schedule-v1';
@@ -11,6 +12,7 @@ const allowed = new Set(['schema_version','id','name','category','version','summ
 // their original verifier, including the exact Daily1.4.1 schedule contract.
 export function validateNewWebManifest(app) {
   if (!app || typeof app !== 'object' || Array.isArray(app)) return ['manifest object required'];
+  const ftpErrors=ftpCurrentErrors(app);if(ftpErrors!==null)return ftpErrors;
   const requested = Array.isArray(app.required_panel_features) ? app.required_panel_features : [];
   const daily = app.id === 'daily-report' && !oldDaily.has(app.version) || requested.includes(workspace);
   const redis = app.id === 'redis' && !oldRedis.has(app.version) || requested.includes(replay)

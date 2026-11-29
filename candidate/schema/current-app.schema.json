@@ -200,7 +200,8 @@
           "website-analytics-period-comparison-v1",
           "website-analytics-session-activity-v1",
           "daily-report-outbound-workspace-v1",
-          "redis-aof-transaction-replay-v1"
+          "redis-aof-transaction-replay-v1",
+          "pure-ftpd-confined-build-v1"
         ]
       }
     },
@@ -3152,7 +3153,7 @@
           "const": "pure-ftpd"
         },
         "version": {
-          "const": "1.0.54-compat8"
+          "const": "1.0.54-compat9"
         },
         "stage": {
           "const": "ready"
@@ -3199,7 +3200,8 @@
         },
         "required_panel_features": {
           "const": [
-            "pure-ftpd-transfer-history-v1"
+            "pure-ftpd-transfer-history-v1",
+            "pure-ftpd-confined-build-v1"
           ]
         }
       },

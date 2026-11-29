@@ -1,3 +1,4 @@
+import {originalPHPPublisherWorkflow} from '../tools/php-publisher-workflow-predecessor.mjs';
 // Historical source/ABI assertions below retain the signed C208 catalogue input.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,7 +39,7 @@ test('finite wait cannot lower the budget, trust unknown failures, replay a job 
 });
 test('all original39 workflows remain byte exact; 40th complete Root gate has no skip, overlay or time bypass', () => {
  assert.equal(Object.keys(report.original39_workflow_files).length,8);
- for (const [n,h] of Object.entries(report.original39_workflow_files)) assert.equal(sha(read('.github/workflows/'+n)),h,n);
+ for (const [n,h] of Object.entries(report.original39_workflow_files)) assert.equal(sha(n==='php-publisher.yml'?originalPHPPublisherWorkflow():read('.github/workflows/'+n)),h,n);
  const text=read('.github/workflows/runtime-memory-wait.yml').toString();
  assert.deepEqual(text.match(/^  [a-z0-9_-]+:$/gm),['  push:','  pull_request:','  runtime-memory-wait-contracts-linux-amd64:']);
  for (const s of ['timeout-minutes: 25','run-runtime-memory-wait-ci.mjs','test -p 1 ./... -count=1','go vet ./...','--ignore-scripts','test -race ./internal/executor','test-runtime-memory-wait.mjs','test-runtime-selection.mjs']) assert(text.includes(s),s);

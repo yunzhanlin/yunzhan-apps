@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "channel": "candidate",
-  "generated_at": "2026-11-29T09:21:49Z",
+  "generated_at": "2026-11-29T16:40:23Z",
   "apps": [
     {
       "schema_version": 1,
@@ -1163,8 +1163,8 @@
       "id": "pure-ftpd",
       "name": "Pure-FTPd",
       "category": "deployment",
-      "version": "1.0.54-compat8",
-      "summary": "独立 Pure-FTPd 1.0.54，网站 chroot 与双通道 FTPS，支持分别限制文件数量、容量和传输速率。可按时间、站点、账户和方向查看真实传输日志。",
+      "version": "1.0.54-compat9",
+      "summary": "独立 Pure-FTPd 1.0.54，网站 chroot 与双通道 FTPS、账户限速和容量/数量软配额、真实传输日志；首次源码构建使用固定受限服务并保留原失败证据和升级互锁。已有校验通过的运行时保留复用。",
       "stage": "ready",
       "risk": "privileged",
       "delivery": {
@@ -1196,8 +1196,8 @@
         "被动端口与 NAT 通告",
         "系统信任的域名证书",
         "账户会话与服务连接限额",
-        "真实 TLS、在线事务验证与配置回滚",
-        "独立运行时校验与重启恢复"
+        "真实 TLS、在线事务验证、配置回滚与运行时重启恢复",
+        "独立固定最小权限编译服务、稳定进程回收与升级互锁"
       ],
       "health": {
         "probe": "panel-api",
@@ -1208,7 +1208,8 @@
         "reference_check": true
       },
       "required_panel_features": [
-        "pure-ftpd-transfer-history-v1"
+        "pure-ftpd-transfer-history-v1",
+        "pure-ftpd-confined-build-v1"
       ]
     },
     {
