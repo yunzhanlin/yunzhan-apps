@@ -57,6 +57,7 @@ jobs:
           "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-task-schema.py
           "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-disk-schema.py
           "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-ftp-schema.py
+          "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-nfs133-schema.py
       - name: Current40 with complete original-key authenticated programme source and zero skip
         run: python3 tools/run-published40-abi-ci.py "$(command -v go)"
   memcached-retirement-handler-models-amd64:
