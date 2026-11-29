@@ -167,7 +167,8 @@
           "redis-aof-transaction-replay-v1",
           "daily-report-schedule-v1",
           "daily-report-outbound-workspace-v1",
-          "task-openssh-inventory-v1"
+          "task-openssh-inventory-v1",
+          "disk-host-cancel-seal-v1"
         ]
       }
     },
@@ -1018,6 +1019,54 @@
                 ]
               }
             }
+          },
+          {
+            "properties": {
+              "id": {
+                "const": "disk-analysis"
+              },
+              "version": {
+                "const": "1.4.1"
+              },
+              "delivery": {
+                "properties": {
+                  "provider": {
+                    "const": "panel-module"
+                  },
+                  "target": {
+                    "const": "disk-analysis"
+                  },
+                  "manage_route": {
+                    "const": "app-modules"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "disk-inode-usage-v1",
+                  "disk-host-jobs-v1",
+                  "disk-host-cancel-seal-v1"
+                ]
+              },
+              "health": {
+                "properties": {
+                  "probe": {
+                    "const": "panel-api"
+                  },
+                  "target": {
+                    "const": "/api/app-modules/disk-analysis"
+                  }
+                },
+                "required": [
+                  "probe",
+                  "target"
+                ]
+              }
+            },
+            "required": [
+              "health",
+              "required_panel_features"
+            ]
           }
         ]
       }
@@ -2688,6 +2737,86 @@
             ]
           }
         }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "id": {
+                "const": "disk-analysis"
+              },
+              "version": {
+                "const": "1.4.1"
+              }
+            },
+            "required": [
+              "id",
+              "version"
+            ]
+          },
+          {
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "disk-host-cancel-seal-v1"
+                }
+              }
+            },
+            "required": [
+              "required_panel_features"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "id": {
+            "const": "disk-analysis"
+          },
+          "version": {
+            "const": "1.4.1"
+          },
+          "delivery": {
+            "properties": {
+              "provider": {
+                "const": "panel-module"
+              },
+              "target": {
+                "const": "disk-analysis"
+              },
+              "manage_route": {
+                "const": "app-modules"
+              }
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "disk-inode-usage-v1",
+              "disk-host-jobs-v1",
+              "disk-host-cancel-seal-v1"
+            ]
+          },
+          "health": {
+            "properties": {
+              "probe": {
+                "const": "panel-api"
+              },
+              "target": {
+                "const": "/api/app-modules/disk-analysis"
+              }
+            },
+            "required": [
+              "probe",
+              "target"
+            ]
+          }
+        },
+        "required": [
+          "health",
+          "required_panel_features"
+        ]
       }
     }
   ]
