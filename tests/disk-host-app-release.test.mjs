@@ -1,3 +1,4 @@
+import {catalogBeforeMemcachedCompat2Bytes} from './previous-memcached-catalog.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';import {validateManifest} from '../tools/lib.mjs';
 import {catalogBeforeDisk140,catalogBeforeDisk140Bytes,disk130Archive} from './previous-disk-host-catalog.mjs';import {catalogBeforeDisk130} from './previous-disk-catalog.mjs';
@@ -13,7 +14,7 @@ test('explicit signed14 candidate changes only disk while every original signed1
  assert.match(r.scope,/NOT commercial acceptance/);assert(r.remaining.some(s=>s.includes('Real original signed14')));assert(r.remaining.some(s=>s.includes('low-disk')));
 });
 test('a signed publication boundary cannot be normalized from a mutated catalog or guessed reconstruction',async()=>{
- const latest=JSON.parse(await read('dist/catalog-v1.json'));
+ const latest=JSON.parse(await catalogBeforeMemcachedCompat2Bytes());
  for(const change of [x=>x.apps.find(a=>a.id==='redis').summary+=' tampered',x=>x.apps.find(a=>a.id==='disk-analysis').sha256='0'.repeat(64),x=>x.apps.find(a=>a.id==='disk-analysis').version='1.4.1',x=>x.generated_at='2026-10-01T00:00:00Z',x=>x.apps.pop()]){const bad=structuredClone(latest);change(bad);await assert.rejects(()=>catalogBeforeDisk140(bad));await assert.rejects(()=>catalogBeforeDisk130(bad));}
 });
 test('published14 requires both actual handlers and schema preserves separate exact13 and14 scopes',async()=>{

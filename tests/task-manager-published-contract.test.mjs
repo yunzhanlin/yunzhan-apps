@@ -1,3 +1,4 @@
+import {verifiedDiskPredecessor} from '../tools/disk-predecessor.mjs';
 import {verifiedTaskPredecessor} from '../tools/task-predecessor.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,4 +22,4 @@ test('Task current schema has a closed exact capability binding',()=>{
  const schema=JSON.parse(fs.readFileSync(new URL('../schema/current-app.schema.json',import.meta.url)));assert(schema.properties.required_panel_features.items.enum.includes(taskOpenSSHFeature));const rule=schema.allOf.find(r=>r.then?.properties?.id?.const==='task-manager');assert(rule);assert.equal(rule.then.properties.version.const,'1.3.2');assert.deepEqual(rule.then.properties.required_panel_features.const,[taskOpenSSHFeature]);assert.equal(rule.then.properties.health.properties.target.const,'/api/app-modules/task-manager');
 });
 
-test('only Task changes from the authentic signed published predecessor; all other39 original manifests remain exact',()=>{const old=verifiedTaskPredecessor().registry.apps;const now=JSON.parse(fs.readFileSync(new URL('../registry/apps.json',import.meta.url))).apps;assert.equal(now.length,40);assert.deepEqual(now.filter(a=>a.id!=='task-manager'),old.filter(a=>a.id!=='task-manager'));assert.equal(old.find(a=>a.id==='task-manager').version,'1.2.1');assert.equal(now.find(a=>a.id==='task-manager').version,'1.3.2');});
+test('only Task changes from the authentic signed published predecessor; all other39 original manifests remain exact',()=>{const old=verifiedTaskPredecessor().registry.apps;const now=verifiedDiskPredecessor().registry.apps;assert.equal(now.length,40);assert.deepEqual(now.filter(a=>a.id!=='task-manager'),old.filter(a=>a.id!=='task-manager'));assert.equal(old.find(a=>a.id==='task-manager').version,'1.2.1');assert.equal(now.find(a=>a.id==='task-manager').version,'1.3.2');});

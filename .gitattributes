@@ -7,3 +7,7 @@ applications/daily-report/1.4.2/source/** -whitespace
 applications/daily-report/1.4.2/implementation.patch -whitespace
 applications/task-manager/1.3.2/source/** -whitespace
 applications/task-manager/1.3.2/implementation.patch -whitespace
+
+# Preserve exact published Disk141 source and its reconstructing review patch.
+applications/disk-analysis/1.4.1/source/** -whitespace
+applications/disk-analysis/1.4.1/implementation.patch -whitespace

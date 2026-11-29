@@ -1,3 +1,4 @@
+import {diskCurrentErrors} from './disk-current-contract.mjs';
 import {taskManagerErrors} from './task-manager-contract.mjs';
 import {ACTIVE_APPLICATION_COUNT,assertActiveApplications} from './active-apps.mjs';
 import {dailyReportErrors} from './daily-report-contract.mjs';
@@ -11,6 +12,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 export const redisAOFReplayFeature = "redis-aof-transaction-replay-v1";
 export function validatePublishedManifest(app) {
   if (!app || typeof app !== "object") return ["manifest object required"];
+  const diskErrors=diskCurrentErrors(app);
+  if(diskErrors!==null)return diskErrors;
   const taskErrors=taskManagerErrors(app);
   if(taskErrors!==null)return taskErrors;
   const dailyErrors=dailyReportErrors(app);
