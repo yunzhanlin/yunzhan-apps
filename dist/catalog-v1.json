@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-20T10:40:39Z",
+  "generated_at": "2026-11-29T01:00:00Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -784,21 +784,23 @@
       "id": "redis",
       "name": "Redis",
       "category": "deployment",
-      "version": "8.2.10-compat1",
-      "summary": "安装固定版本 Redis，管理独立实例、AOF、内存上限与键浏览。",
+      "version": "8.2.11-compat2",
+      "summary": "安装 Redis 官方 8.2.11，独立实例支持应用 ACL 凭据、AOF 与 RDB 快照、内存限制和多类型键管理；现有实例保留版本、配置和数据。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "runtime",
-      "target": "redis-8.2.10",
+      "target": "redis-8.2.11",
       "manage_route": "databases",
       "capabilities": [
-        "多实例",
-        "AOF",
+        "独立实例与回环监听",
+        "应用 ACL 凭据",
+        "AOF 与 RDB 快照",
         "内存限额",
-        "键浏览"
+        "键扫描与多类型预览",
+        "文本及哈希字段编辑"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/redis/8.2.10-compat1/manifest.json",
-      "sha256": "b773e66264a45dd55395faeab5b8a627c53d541bc6ae9edebbb79d5f9fa79096"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/redis/8.2.11-compat2/manifest.json",
+      "sha256": "0be6ca2808242763a1f83120c80cb755079a99479ee9a6fce5d6f39a5a1037dd"
     },
     {
       "id": "site-diagnosis",
