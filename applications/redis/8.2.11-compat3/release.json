@@ -3,9 +3,9 @@
   "application": "redis",
   "application_version": "8.2.11-compat3",
   "required_panel_feature": "redis-aof-transaction-replay-v1",
-  "panel_version": "0.1.0-dev.728-m808",
+  "panel_version": "0.1.0-dev.731-m808",
   "programme_repository": "yunzhanlin/yzpanel",
-  "programme_tag": "v0.1.0-dev.728-m808",
+  "programme_tag": "v0.1.0-dev.731-m808",
   "base_repository_commit": "afd0ddf73a28f524fec81647630b4605657bc686",
   "base_source_prefix": "panel-integration",
   "overlay_files": {
@@ -44,7 +44,10 @@
     "internal/runtimecatalog/node_redis_test.go": "f4cfaec33e636af541edbb197abe30682b74f79da5906e2f5be249727c7fb075",
     "internal/runtimecatalog/redis.go": "1877389a2f53d60c8ed4d7eebf7b08d51e91a206729585cea1671b4061143d6f",
     "packaging/build-release.sh": "8422c03b2e39973aa3b4d46c0519229f364a6419ce2dbaf47476c2b84e0a6613",
+    "packaging/fresh-install.py": "8bc4e784f22d9979de5b51385fe529b873bb9e2417bfa6490fdc2224febb528c",
+    "packaging/install.sh": "4efb01b40a8397b9377ebcb5b2bfb7f99277680f195034244fb356b6c8a98d1d",
     "packaging/native-build-directories.py": "288047fd4492fe78332e5a34f7601273b278a4390dd5c78edd842f5b976797ee",
+    "packaging/test_fresh_install.py": "1a82bb6b0b924cffac6bf478febf3ef598d0b8fd84be031d38beca61ca845945",
     "packaging/test_native_build_directories.py": "2f47156d41b80fe95f71aa9fe182954ff2d0d0e820ec9e26927587d78ddf8b9c",
     "scripts/historical-contract-file.mjs": "c8ae4e8619569d56d89f958d3ee2342f711977023ad94beb5867313826cd03bd",
     "scripts/integration-baseline-hunks.json": "8942d46f93e4481fa77e211eac13e99414e9a11a7743d4bbdb817364c723a40b",
@@ -59,26 +62,26 @@
   "review_overlay_requires_complete_source_archive": true,
   "programme_archives": {
     "arm64": {
-      "archive": "panel-0.1.0-dev.728-m808-linux-arm64.tar.gz",
-      "bytes": 31670413,
-      "sha256": "29215dd1b3ba5fded167516db70567b12e45a0828b8076598ef23e068b3b19ce",
-      "inputs_sha256": "6b550c4039450528d6d47355da8ba769b7ff5c5fa952ab87a6ef72a75f5b62f2",
+      "archive": "panel-0.1.0-dev.731-m808-linux-arm64.tar.gz",
+      "bytes": 31664530,
+      "sha256": "cb181980fa1f1566f954e3d05f94f2d18c980900f3120105dadc121f431fb915",
+      "inputs_sha256": "c855665716b3588671fa955093768747f63465d3660a1b26ed0d3d46329bc3c5",
       "build_exit": 0
     },
     "amd64": {
-      "archive": "panel-0.1.0-dev.728-m808-linux-amd64.tar.gz",
-      "bytes": 33822649,
-      "sha256": "ec676980f1209060a71a6a6367b901638bc13ff65b3bc0437d8fc00ba5cb4135",
-      "inputs_sha256": "6b550c4039450528d6d47355da8ba769b7ff5c5fa952ab87a6ef72a75f5b62f2",
+      "archive": "panel-0.1.0-dev.731-m808-linux-amd64.tar.gz",
+      "bytes": 33815722,
+      "sha256": "1f4942e7337d9087c0cc80592afda2ffe5679f109ebdd82689eb30d370304c1c",
+      "inputs_sha256": "c855665716b3588671fa955093768747f63465d3660a1b26ed0d3d46329bc3c5",
       "build_exit": 0
     }
   },
   "complete_source_archive": {
-    "name": "panel-0.1.0-dev.728-m808-source.tar.gz",
-    "bytes": 14110622,
-    "sha256": "bf360d095482e6e3a084c5496ed3284283a27a4e9f6c3689cf6e21ea153dc74d",
+    "name": "panel-0.1.0-dev.731-m808-source.tar.gz",
+    "bytes": 14112273,
+    "sha256": "a6b8c63457b73c25f376a50a714a1bc1ef3b57d7496d9bcf43a2635054a68fe6",
     "source_files": 4389,
-    "inputs_sha256": "6b550c4039450528d6d47355da8ba769b7ff5c5fa952ab87a6ef72a75f5b62f2"
+    "inputs_sha256": "c855665716b3588671fa955093768747f63465d3660a1b26ed0d3d46329bc3c5"
   },
   "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
   "application_catalogue_channel": "stable",
@@ -96,5 +99,15 @@
   "serving_unit_configuration_remains_read_only": true,
   "native_mobile_apps_in_scope": false,
   "online_acceptance_completed": false,
-  "all40_commercial_accepted": false
+  "all40_commercial_accepted": false,
+  "clean_automatic_first_install_passed": [
+    "arm64"
+  ],
+  "clean_first_install_was_private_officially_signed_candidate": true,
+  "clean_first_install_downloaded_from_GitHub": false,
+  "first_install_native_Root_fixture_tests": {
+    "arm64": 34,
+    "amd64": 34,
+    "skipped": 0
+  }
 }

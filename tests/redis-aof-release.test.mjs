@@ -9,9 +9,9 @@ const base=root+'applications/redis/8.2.11-compat3/';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 test('current Redis AOF package binds complete dual-native programme builds and independent original expiry proof',()=>{
  const r=JSON.parse(fs.readFileSync(base+'release.json'));
- assert.equal(r.application_version,'8.2.11-compat3');assert.equal(r.required_panel_feature,'redis-aof-transaction-replay-v1');assert.equal(r.panel_version,'0.1.0-dev.728-m808');
+ assert.equal(r.application_version,'8.2.11-compat3');assert.equal(r.required_panel_feature,'redis-aof-transaction-replay-v1');assert.equal(r.panel_version,'0.1.0-dev.731-m808');
  assert.equal(r.programme_tag,'v'+r.panel_version);assert.equal(r.programme_repository,'yunzhanlin/yzpanel');
- assert.equal(r.complete_source_archive.source_files,4389);assert.equal(Object.keys(r.overlay_files).length,46);
+ assert.equal(r.complete_source_archive.source_files,4389);assert.equal(Object.keys(r.overlay_files).length,49);
  for(const [name,expected] of Object.entries(r.overlay_files)){
   assert(!name.startsWith('/')&&!name.split('/').includes('..'));assert.equal(sha(fs.readFileSync(base+'source/'+name)),expected,name);
  }

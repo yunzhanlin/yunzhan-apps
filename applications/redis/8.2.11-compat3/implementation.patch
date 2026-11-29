@@ -7112,6 +7112,823 @@
 +printf '%s  %s\n' "$(shasum -a 256 "$STAGE/diskjob-tests" | cut -d ' ' -f 1)" "$NAME.diskjob-tests" > "$STAGE/diskjob-tests.sha256"
 +ln "$STAGE/diskjob-tests.sha256" "$OUT/$NAME.diskjob-tests.sha256"
  echo "$OUT/$NAME.tar.gz"
+--- /dev/null
++++ b/packaging/fresh-install.py
+@@ -0,0 +1,595 @@
++#!/usr/bin/env python3
++"""Durable, forward-only first installation. Existing accounts are never reset."""
++import argparse
++import base64
++import contextlib
++import ctypes
++import fcntl
++import hashlib
++import importlib.util
++import json
++import os
++import pathlib
++import pwd
++import grp
++import re
++import shutil
++import stat
++import subprocess
++import sys
++import tempfile
++import time
++import urllib.request
++import uuid
++
++# Helpers execute from a checksum-bound release, including forward recovery.
++# Importing them must never add unindexed bytecode to that immutable payload.
++sys.dont_write_bytecode = True
++
++RESUME_SERVICE = b'''[Unit]
++Description=Resume an interrupted first panel installation
++After=network-online.target
++Wants=network-online.target
++[Service]
++Type=oneshot
++ExecStart=/usr/bin/python3 /opt/panel/installer-recovery/fresh-install.py resume
++TimeoutStartSec=1800s
++KillMode=control-group
++UMask=0077
++NoNewPrivileges=true
++ProtectHome=true
++'''
++STAGING = b'PANEL_INSTALLER_STAGING=1\nPANEL_INSTALLER_FIRST_BOOTSTRAP=1\n'
++PHASES = ('packages', 'writing', 'validating', 'published', 'complete')
++USERS = {'panel': '/var/lib/panel', 'panel-build': '/var/cache/panel-build',
++         'panel-import': '/nonexistent', 'panel-task': '/var/lib/panel-tasks',
++         'panel-redis': '/srv/panel/redis', 'panel-mariadb': '/srv/panel/mariadb'}
++ROOT_DIRS = '''/var/lib/panel-updater /opt/panel/runtimes /opt/panel/php-extensions /etc/panel/sites-enabled
++/etc/panel/mysql /etc/panel/redis /etc/panel/mariadb /etc/panel/node /etc/panel/compose
++/var/lib/panel-executor /var/lib/panel-executor/admin-scripts /var/lib/panel-executor/sftp-jobs
++/var/lib/panel-executor/sftp-users /var/lib/panel-executor/docker-jobs /var/lib/panel-tasks
++/var/lib/panel-build-deps /var/backups/panel/system /var/backups/panel/mysql
++/var/backups/panel/mariadb /var/backups/panel/sites /srv/panel/sites /srv/panel/mysql
++/srv/panel/redis /srv/panel/mariadb /srv/panel/sftp /var/cache/panel-nginx
++/var/log/apache2 /var/log/panel-gateway /var/cache/panel-gateway /etc/panel/security-apps
++/etc/panel/waf /etc/panel/waf/http.d /etc/panel/waf/server.d /etc/panel/sites-archive
++/srv/panel/sites/.archives /etc/systemd/system/nginx.service.d /etc/fail2ban/jail.d'''.split()
++
++
++def run(*args, **kwargs):
++    result = subprocess.run(args, check=False, **kwargs)
++    if result.returncode:
++        raise ValueError('first install command failed: ' + args[0])
++    return result
++
++
++def ssh_listen_ports(output):
++    ports = set()
++    for line in output.splitlines():
++        fields = line.split()
++        if not fields or fields[0].lower() != 'port':
++            continue
++        if len(fields) != 2 or not re.fullmatch(r'[0-9]{1,5}', fields[1]) or not 1 <= int(fields[1]) <= 65535:
++            raise ValueError('invalid SSH listen port')
++        ports.add(int(fields[1]))
++    if not ports:
++        raise ValueError('SSH listen ports missing; refusing default fallback')
++    return ','.join(str(port) for port in sorted(ports))
++
++
++def ssh_jail_image(output):
++    ports = ssh_listen_ports(output)
++    return ('[sshd]\nbackend = systemd\nbanaction = nftables\nport = '+ports+'\n').encode()
++
++
++def module(path, name):
++    spec = importlib.util.spec_from_file_location(name, path)
++    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
++    return m
++
++
++def rename_directory_exclusive(source, target):
++    """Kernel publication must never replace a directory created by another writer."""
++    library = ctypes.CDLL(None, use_errno=True)
++    if sys.platform == 'linux':
++        operation = library.renameat2
++        operation.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
++        result = operation(-100, os.fsencode(source), -100, os.fsencode(target), 1)
++    elif sys.platform == 'darwin':  # Host packaging tests; not a supported install OS.
++        operation = library.renamex_np
++        operation.argtypes = (ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint)
++        result = operation(os.fsencode(source), os.fsencode(target), 4)
++    else:
++        raise ValueError('exclusive directory publication is unavailable')
++    if result != 0:
++        error = ctypes.get_errno()
++        raise OSError(error, os.strerror(error), str(target))
++
++
++class Fresh:
++    def __init__(self, guard):
++        self.g = guard
++        self.record = guard.directory / 'first.json'
++        self.current = guard.path('/opt/panel/current')
++        self.marker = guard.path('/etc/panel-release')
++
++    def save(self, r):
++        self.g.atomic(self.record, json.dumps(r, sort_keys=True).encode())
++
++    def load(self):
++        self.g.ordinary(self.record)
++        if stat.S_IMODE(self.record.stat().st_mode) != 0o600:
++            raise ValueError('first install receipt must be private')
++        r = json.loads(self.record.read_text())
++        keys = {'format','kind','nonce','candidate','arch','platform','boot','owner','phase','mask_token','mask_state','files','sums'}
++        if (set(r) != keys or r['format'] != 1 or r['kind'] != 'first-install'
++                or not re.fullmatch('[a-f0-9]{32}', r['nonce'])
++                or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:[.-][a-z0-9]+)*', r['candidate'])
++                or r['arch'] not in ('amd64','arm64') or r['platform'] not in ('debian-12','debian-13','ubuntu-22.04','ubuntu-24.04','ubuntu-26.04')
++                or r['phase'] not in PHASES or r['mask_state'] not in ('prepared','masked','removing','removed')
++                or not re.fullmatch('[0-9]+:[0-9]+', r['mask_token'])
++                or not re.fullmatch('[a-f0-9-]{36}', r['boot'])
++                or set(r['owner']) != {'pid','state','sid','start'} or r['owner']['pid'] != r['owner']['sid'] or r['owner']['pid'] <= 1 or r['owner']['start'] <= 0
++                or not re.fullmatch('[a-f0-9]{64}', r['sums'])):
++            raise ValueError('invalid first install receipt')
++        if r['phase'] != 'packages' and not r['files']:
++            raise ValueError('first install file receipt missing')
++        allowed = self.file_names(self.release(r), r['platform']) | {'/etc/panel-release'}
++        if r['files'] and set(r['files']) != allowed:
++            raise ValueError('invalid first install configuration paths')
++        for name, item in r['files'].items():
++            modes = (0o755,) if name == '/usr/local/sbin/yzpanel-update' else (0o600,0o640,0o644)
++            if set(item) != {'before','after','mode','gid'} or item['mode'] not in modes or not isinstance(item['gid'],int) or item['gid'] < 0:
++                raise ValueError('invalid first install file payload')
++            for key in ('before','after'):
++                if item[key] is not None:
++                    base64.b64decode(item[key],validate=True)
++        self.check_namespace_payload(r)
++        return r
++
++    def check_namespace_payload(self, r):
++        name='/etc/systemd/system/panel-mysql-restore-recovery-.service.d/10-namespace.conf'
++        if name in r['files']:
++            data=self.g.mysql_recovery_policy_source(self.release(r))
++            expected={'before':None,'after':base64.b64encode(data).decode(),'mode':0o644,'gid':0} if data is not None else None
++            if r['files'][name]!=expected: raise ValueError('invalid first install MySQL namespace policy payload')
++
++    def release(self, r):
++        return self.g.path('/opt/panel/releases/' + r['candidate'])
++
++    def file_names(self, source, platform):
++        names = {'/etc/nginx/nginx.conf','/etc/systemd/system/nginx.service.d/panel.conf',
++                 '/etc/panel/panel-access.conf','/etc/panel/firewall.nft','/etc/fail2ban/jail.d/panel-sshd.local'}
++        if (source/'install-updater.py').is_file():
++            names |= {'/etc/panel/release-signing.pub','/usr/local/sbin/yzpanel-update'}
++        for f in (source / 'systemd').iterdir():
++            # This one signed Apache cache namespace mount is already part of
++            # the normal release/upgrade inventory. No arbitrary mount name,
++            # directory, symlink or nonregular unit becomes installable here.
++            if not (re.fullmatch(r'panel(?:-[a-z0-9@-]+)?\.(service|timer)', f.name)
++                    or f.name == r'var-cache-panel\x2dapache\x2dbody.mount'):
++                raise ValueError('invalid first install managed unit')
++            self.g.ordinary(f)
++            names.add('/etc/systemd/system/' + f.name)
++        if self.g.mysql_recovery_policy_source(source) is not None:
++            names.add('/etc/systemd/system/panel-mysql-restore-recovery-.service.d/10-namespace.conf')
++        if platform == 'ubuntu-22.04': names |= {'/etc/panel/default-ssl.key','/etc/panel/default-ssl.crt'}
++        return names
++
++    def verify_source(self, r):
++        source = self.release(r)
++        self.g.parents(source); self.g.ordinary(source / 'SHA256SUMS')
++        if hashlib.sha256((source/'SHA256SUMS').read_bytes()).hexdigest() != r['sums']:
++            raise ValueError('immutable first install release changed')
++        run('/bin/bash', str(source/'verify-release.sh'), str(source), stdout=subprocess.DEVNULL)
++        return source
++
++    def schedule(self):
++        r = self.load()
++        if self.g.session_live(r):
++            return 'first installer or package child still active; protection retained'
++        self.verify_source(r)
++        self.g.checked('start','--no-block','yunzhan-first-install-resume.service')
++        return 'interrupted first installation scheduled for forward recovery'
++
++    def optional(self, path):
++        if not path.exists() and not path.is_symlink(): return None
++        self.g.ordinary(path)
++        return path.read_bytes()
++
++    def preflight(self, source, platform):
++        module(source/"waf-state-directory.py", "fresh_waf_state").prepare(self.g.root, False)
++        module(source/"waf-build-directories.py", "fresh_waf_build").prepare(self.g.root, False)
++        module(source/"native-build-directories.py", "fresh_native_build").prepare(self.g.root, False)
++        if self.g.mysql_recovery_policy_source(source) is not None: self.g.mysql_recovery_policy_host()
++        for name in self.file_names(source, platform) | {'/opt/panel/current','/etc/panel-release','/etc/panel','/var/lib/panel',
++                '/var/lib/panel-executor','/var/lib/panel-tasks','/srv/panel','/etc/systemd/system/nginx.service'}:
++            p = self.g.path(name)
++            if p.exists() or p.is_symlink(): raise ValueError('foreign host configuration blocks first install: ' + name)
++        for path in (self.g.writing,self.g.staging_env,self.g.path('/run/systemd/system/nginx.service')):
++            if path.exists() or path.is_symlink(): raise ValueError('foreign first install protection')
++        for unit in (source/'systemd').iterdir():
++            dropin=self.g.path('/etc/systemd/system/'+unit.name+'.d')
++            if dropin.exists() or dropin.is_symlink():
++                self.g.parents(dropin)
++                for file in dropin.iterdir():
++                    if file.name!='00-yunzhan-installer.conf': raise ValueError('foreign managed unit drop-in blocks first install')
++                    self.g.ordinary(file)
++                    expected=b'[Unit]\nConditionPathExists=!/var/lib/panel-installer/writing\n'
++                    if unit.name=='panel.service': expected+=b'[Service]\nEnvironmentFile=-/var/lib/panel-installer/core-staging.env\n'
++                    if unit.name not in ('panel.service','panel-executor.service','panel-terminal.service','panel-terminal-root.service') or file.read_bytes()!=expected: raise ValueError('foreign first install barrier drop-in')
++        if self.g.path('/etc/systemd/system/nginx.service.d').exists(): raise ValueError('foreign Nginx service drop-ins block first install')
++        for name in USERS:
++            try: pwd.getpwnam(name)
++            except KeyError: pass
++            else: raise ValueError('existing account blocks first install: ' + name)
++            try: grp.getgrnam(name)
++            except KeyError: pass
++            else: raise ValueError('existing group blocks first install: ' + name)
++        for port in (80,443,19100,19101,19102,19443):
++            result = run('/usr/bin/ss','-H','-ltn','sport = :'+str(port), capture_output=True,text=True)
++            if result.stdout.strip(): raise ValueError('occupied first install port: ' + str(port))
++        if self.g.path('/usr/sbin/nft').exists():
++            result = subprocess.run(['/usr/sbin/nft','list','table','inet','panel'],capture_output=True,text=True)
++            if result.returncode == 0: raise ValueError('foreign firewall table blocks first install')
++            if 'No such file or directory' not in result.stderr: raise ValueError('cannot inspect host firewall')
++
++    def begin(self, source, version, arch, platform, owner):
++        if self.record.exists() or self.record.is_symlink(): raise ValueError('first installation already pending')
++        if self.g.record.exists() or self.g.record.is_symlink(): raise ValueError('another installation pending')
++        self.preflight(source,platform)
++        # The lease creates private ancestors; Core must traverse the release tree.
++        for name in ('/opt/panel','/opt/panel/releases'):
++            self.g.parents(self.g.path(name));self.g.path(name).chmod(0o755)
++        target = self.g.path('/opt/panel/releases/' + version)
++        if target.exists() or target.is_symlink():
++            self.g.parents(target)
++            run('/bin/bash', str(target/'verify-release.sh'), str(target), stdout=subprocess.DEVNULL)
++            if (target/'SHA256SUMS').read_bytes() != (source/'SHA256SUMS').read_bytes():
++                raise ValueError('immutable first install version conflict')
++        else:
++            stage = target.parent / ('.first-release-' + uuid.uuid4().hex)
++            shutil.copytree(source,stage,symlinks=False)
++            for p in [stage,*stage.rglob('*')]:
++                if p.is_dir(): p.chmod(0o755)
++            run('/bin/bash', str(stage/'verify-release.sh'), str(stage),stdout=subprocess.DEVNULL)
++            # The recovery source must survive a power loss before package changes.
++            for file in stage.rglob('*'):
++                if file.is_file():
++                    fd=os.open(file,os.O_RDONLY|os.O_NOFOLLOW)
++                    try:os.fsync(fd)
++                    finally:os.close(fd)
++            for directory in sorted((x for x in stage.rglob('*') if x.is_dir()),key=lambda p:len(p.parts),reverse=True):self.g.sync(directory)
++            self.g.sync(stage)
++            os.rename(stage,target); self.g.sync(target.parent)
++        self.g.bootstrap(source/'installer-guard.py')
++        nonce = uuid.uuid4().hex
++        stage_mask = self.g.mask.parent / ('.yunzhan-first-mask-' + nonce)
++        stage_mask.symlink_to('/dev/null'); self.g.sync(stage_mask.parent)
++        identity = module(source/'installer-guard.py','fresh_process').process(owner,self.g.proc)
++        if not identity or identity['pid'] != identity['sid']: raise ValueError('first install needs a dedicated session')
++        r = {'format':1,'kind':'first-install','nonce':nonce,'candidate':version,'arch':arch,'platform':platform,
++             'boot':self.g.boot(),'owner':identity,'phase':'packages','mask_token':self.g.link_token(stage_mask),
++             'mask_state':'prepared','files':{},'sums':hashlib.sha256((target/'SHA256SUMS').read_bytes()).hexdigest()}
++        self.save(r)
++        return r
++
++    def mask(self, r):
++        stage = self.g.mask.parent / ('.yunzhan-first-mask-' + r['nonce'])
++        links = [p for p in (stage,self.g.mask) if p.exists() or p.is_symlink()]
++        for p in links:
++            if self.g.link_token(p) != r['mask_token']: raise ValueError('first install mask identity changed')
++        if r['mask_state'] == 'prepared':
++            if not links: raise ValueError('first install mask receipt lost')
++            if not self.g.mask.is_symlink(): os.link(stage,self.g.mask,follow_symlinks=False); self.g.sync(self.g.mask.parent)
++            if stage.is_symlink(): stage.unlink(); self.g.sync(stage.parent)
++            r['mask_state'] = 'masked'; self.save(r)
++        elif r['mask_state'] == 'masked' and not self.g.mask.is_symlink():
++            raise ValueError('first install mask disappeared')
++        self.g.checked('daemon-reload')
++
++    def unmask(self, r):
++        if r['mask_state'] == 'masked':
++            if self.g.link_token(self.g.mask) != r['mask_token']: raise ValueError('first install mask changed')
++            r['mask_state'] = 'removing'; self.save(r)
++        if r['mask_state'] == 'removing':
++            if self.g.mask.is_symlink() or self.g.mask.exists():
++                if self.g.link_token(self.g.mask) != r['mask_token']: raise ValueError('first install mask changed')
++                self.g.mask.unlink(); self.g.sync(self.g.mask.parent)
++            r['mask_state'] = 'removed'; self.save(r)
++        if r['mask_state'] != 'removed': raise ValueError('first install mask not ready for removal')
++        self.g.checked('daemon-reload')
++
++    def own_marker(self, path, data):
++        value = self.optional(path)
++        if value is not None and value != data: raise ValueError('foreign first install barrier')
++        if value is None: self.g.atomic(path,data)
++
++    def packages(self, r):
++        self.mask(r)
++        self.own_marker(self.g.writing,r['nonce'].encode())
++        self.own_marker(self.g.staging_env,STAGING)
++        env = dict(os.environ,DEBIAN_FRONTEND='noninteractive')
++        # Only this durable package phase may repair an interrupted dpkg run.
++        configured=subprocess.run(['/usr/bin/dpkg','--configure','-a'],env=env)
++        if configured.returncode:
++            run('/usr/bin/apt-get','-f','install','-y','--no-install-recommends',env=env)
++            run('/usr/bin/dpkg','--configure','-a',env=env)
++        run('/usr/bin/apt-get','update',env=env)
++        packages = '''ca-certificates curl nginx sqlite3 nftables openssh-server fail2ban python3-systemd acl unzip xz-utils build-essential autoconf pkg-config libxml2-dev libsqlite3-dev libssl-dev libcurl4-openssl-dev libonig-dev libzip-dev zlib1g-dev libpng-dev libfreetype6-dev libicu-dev libpcre2-dev libapr1-dev libaprutil1-dev libnghttp2-dev bison flex re2c gpg gpg-agent libnuma1 libncurses6 libtinfo6 libyajl2'''.split()
++        packages += ['libaio1' if r['platform'] in ('debian-12','ubuntu-22.04') else 'libaio1t64', 'libjpeg-turbo8-dev' if r['platform'].startswith('ubuntu') else 'libjpeg62-turbo-dev']
++        run('/usr/bin/apt-get','install','-y','--no-install-recommends',*packages,env=env)
++        table = subprocess.run(['/usr/sbin/nft','list','table','inet','panel'],capture_output=True,text=True)
++        if table.returncode == 0: raise ValueError('foreign firewall table appeared before managed configuration')
++        if 'No such file or directory' not in table.stderr: raise ValueError('cannot prove initial firewall table absent')
++        self.accounts_and_directories()
++        source = self.verify_source(r)
++        module(source/"waf-state-directory.py", "fresh_waf_state").prepare(self.g.root, True)
++        module(source/"waf-build-directories.py", "fresh_waf_build").prepare(self.g.root, True)
++        self.prepare_files(r)
++        r['phase'] = 'writing'; self.save(r)
++
++    def accounts_and_directories(self):
++        self.g.intrusion_startup_parent()
++        for name, home in USERS.items():
++            try: account = pwd.getpwnam(name)
++            except KeyError:
++                try: grp.getgrnam(name)
++                except KeyError: run('/usr/sbin/groupadd','--system',name)
++                run('/usr/sbin/useradd','--system','--gid',name,'--home-dir',home,'--shell','/usr/sbin/nologin',name)
++                account = pwd.getpwnam(name)
++            if account.pw_dir != home or account.pw_shell != '/usr/sbin/nologin' or account.pw_uid == 0 or account.pw_gid != grp.getgrnam(name).gr_gid:
++                raise ValueError('first install account changed: ' + name)
++        for name in ['/etc/panel','/srv/panel',*ROOT_DIRS]:
++            p = self.g.path(name); self.g.mkdir(p); p.chmod(0o755)
++        for name in ('/var/lib/panel-updater','/var/lib/panel-executor/admin-scripts','/var/lib/panel-executor/sftp-jobs','/var/lib/panel-executor/sftp-users','/var/lib/panel-executor/docker-jobs','/etc/panel/compose','/etc/panel/sites-archive','/srv/panel/sites/.archives','/var/backups/panel/system'):
++            self.g.path(name).chmod(0o700)
++        self.g.private_backup_roots()
++        for name, owner, group, mode in [('/var/lib/panel','panel','panel',0o750),('/var/cache/panel-build','root','root',0o755),('/var/lib/panel-tasks/work','panel-task','panel-task',0o750)]:
++            p = self.g.path(name)
++            self.owned_directory(p,pwd.getpwnam(owner).pw_uid,grp.getgrnam(group).gr_gid,mode)
++        os.chown(self.g.path('/var/lib/panel-executor'),0,grp.getgrnam('panel').gr_gid); self.g.path('/var/lib/panel-executor').chmod(0o750)
++        task_group = grp.getgrnam('panel-task').gr_gid
++        os.chown(self.g.path('/var/lib/panel-tasks'),0,task_group)
++        self.owned_directory(self.g.path('/var/lib/panel-tasks/jobs'),0,task_group,0o750)
++        for sub in ('client','proxy','fastcgi','uwsgi','scgi'):
++            p = self.g.path('/var/cache/panel-nginx/'+sub)
++            self.owned_directory(p,pwd.getpwnam('www-data').pw_uid,grp.getgrnam('www-data').gr_gid,0o755)
++        lock = self.g.path('/var/lib/panel-executor/runtime-lifecycle.lock')
++        self.own_marker(lock,b'')
++        packages = run('/usr/bin/dpkg-query','-W','-f=${binary:Package}\t${Version}\n',capture_output=True).stdout
++        self.g.atomic(self.g.path('/var/lib/panel-build-deps/debian-packages.tsv'),packages,0o644)
++
++    def owned_directory(self,path,uid,gid,mode):
++        self.g.parents(path.parent)
++        if not path.exists() and not path.is_symlink():
++            temporary=path.parent/('.first-directory-'+uuid.uuid4().hex)
++            temporary.mkdir(mode=0o700)
++            try:
++                os.chown(temporary,uid,gid);temporary.chmod(mode)
++                self.g.sync(temporary);self.g.sync(temporary.parent)
++                rename_directory_exclusive(temporary,path)
++                self.g.sync(path.parent)
++            finally:
++                # An interrupted private stage has no live installation path.
++                # Never recursively delete unexpected contents or another inode.
++                if temporary.exists():temporary.rmdir()
++        info=path.lstat()
++        if not stat.S_ISDIR(info.st_mode) or info.st_uid!=uid or info.st_gid!=gid or stat.S_IMODE(info.st_mode)!=mode:
++            raise ValueError('first install owned directory changed: '+str(path))
++
++    def prepare_files(self, r):
++        source = self.verify_source(r)
++        raw = (source/'config/nginx.conf').read_bytes()
++        files = {'/etc/nginx/nginx.conf':(raw,0o644,0),
++                 '/etc/systemd/system/nginx.service.d/panel.conf':((source/'config/nginx-panel.conf').read_bytes().replace(b'/opt/panel/bin/',b'/opt/panel/current/bin/'),0o644,0),
++                 '/etc/panel/panel-access.conf':(b'',0o640,grp.getgrnam('panel').gr_gid)}
++        if (source/'install-updater.py').is_file():
++            updater=module(source/'install-updater.py','fresh_updater')
++            key=(source/'updater/release-signing.pub').read_bytes()
++            if hashlib.sha256(key).hexdigest()!=updater.PUBLIC_KEY_SHA256:raise ValueError('first install release public key mismatch')
++            files['/etc/panel/release-signing.pub']=(key,0o644,0)
++            files['/usr/local/sbin/yzpanel-update']=(updater.COMMAND_BYTES,0o755,0)
++        namespace=self.g.mysql_recovery_policy_source(source)
++        if namespace is not None:
++            self.g.mysql_recovery_policy_host()
++            files['/etc/systemd/system/panel-mysql-restore-recovery-.service.d/10-namespace.conf']=(namespace,0o644,0)
++        if r['platform'] == 'ubuntu-22.04':
++            # Temporary files never become a public server certificate.
++            temp = self.g.directory / ('default-ssl-'+r['nonce']); self.g.mkdir(temp)
++            if not (temp/'key').exists() or not (temp/'crt').exists():
++                run('/usr/bin/openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','3650','-subj','/CN=default.invalid','-addext','subjectAltName=DNS:default.invalid','-keyout',str(temp/'key'),'-out',str(temp/'crt'),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
++            files['/etc/panel/default-ssl.key']=((temp/'key').read_bytes(),0o600,0)
++            files['/etc/panel/default-ssl.crt']=((temp/'crt').read_bytes(),0o644,0)
++            files['/etc/nginx/nginx.conf']=(raw.replace(b'ssl_reject_handshake on;',b'ssl_certificate /etc/panel/default-ssl.crt; ssl_certificate_key /etc/panel/default-ssl.key; return 444;'),0o644,0)
++        files['/etc/panel/firewall.nft']=(b'''# managed by panel; revision=1; enabled=false
++table inet panel {
++  chain input {
++    type filter hook input priority filter; policy accept;
++    iifname "lo" accept comment "panel rescue loopback"
++    ct state established,related accept comment "panel established traffic"
++    meta l4proto { icmp, ipv6-icmp } accept comment "panel network control"
++    tcp dport { 22, 80, 443, 19443 } accept comment "panel fixed access ports"
++  }
++}
++''',0o640,0)
++        output = run('/usr/sbin/sshd','-T',capture_output=True,text=True).stdout
++        files['/etc/fail2ban/jail.d/panel-sshd.local']=(ssh_jail_image(output),0o644,0)
++        for f in (source/'systemd').iterdir():
++            files['/etc/systemd/system/'+f.name]=(f.read_bytes().replace(b'/opt/panel/bin/',b'/opt/panel/current/bin/').replace(b'/opt/panel/web',b'/opt/panel/current/web').replace(b'development ',b''),0o644,0)
++        files['/etc/panel-release']=(('version='+r['candidate']+'\narch='+r['arch']+'\n').encode(),0o644,0)
++        payload = {}
++        for name,(data,mode,gid) in files.items():
++            path = self.g.path(name); old = self.optional(path)
++            if old is not None:
++                if name != '/etc/nginx/nginx.conf': raise ValueError('foreign first install file appeared: '+name)
++                conffiles = run('/usr/bin/dpkg-query','-W','-f=${Conffiles}','nginx-common',capture_output=True,text=True).stdout
++                expected = next((line.split()[1] for line in conffiles.splitlines() if line.split()[:1] == ['/etc/nginx/nginx.conf']),None)
++                if expected != hashlib.md5(old).hexdigest(): raise ValueError('distribution Nginx configuration has been edited')
++            payload[name]={'before':base64.b64encode(old).decode() if old is not None else None,'after':base64.b64encode(data).decode(),'mode':mode,'gid':gid}
++        r['files']=payload
++
++    def inspect_files(self,r,only_final=False):
++        self.check_namespace_payload(r)
++        for name,item in r['files'].items():
++            if name=='/etc/systemd/system/panel-mysql-restore-recovery-.service.d/10-namespace.conf': self.g.mysql_recovery_policy_host()
++            path=self.g.path(name); actual=self.optional(path)
++            after=base64.b64decode(item['after']); before=base64.b64decode(item['before']) if item['before'] is not None else None
++            if actual != after and (only_final or actual != before): raise ValueError('first install configuration changed: '+name)
++            if actual == after:
++                info=path.lstat()
++                if stat.S_IMODE(info.st_mode)!=item['mode'] or info.st_gid!=item['gid']: raise ValueError('first install file permissions changed: '+name)
++
++    def switch(self,r):
++        target=str(self.release(r)); self.g.parents(self.current.parent)
++        if self.current.exists() or self.current.is_symlink():
++            s=self.current.lstat()
++            if not stat.S_ISLNK(s.st_mode) or s.st_uid!=self.g.uid or os.readlink(self.current)!=target: raise ValueError('first install current release changed')
++            return
++        temporary=self.current.parent/('.first-current-'+r['nonce'])
++        if not temporary.is_symlink(): temporary.symlink_to(target); self.g.sync(temporary.parent)
++        if os.readlink(temporary)!=target: raise ValueError('first install staged current changed')
++        os.link(temporary,self.current,follow_symlinks=False); self.g.sync(self.current.parent)
++        temporary.unlink(); self.g.sync(temporary.parent)
++
++    def atomic_payload(self,p,data,mode,gid):
++        self.g.parents(p.parent)
++        if p.exists() or p.is_symlink(): self.g.ordinary(p)
++        fd,name=tempfile.mkstemp(prefix='.first-write-',dir=p.parent)
++        try:
++            with os.fdopen(fd,'wb') as out:
++                os.fchmod(out.fileno(),mode); os.fchown(out.fileno(),self.g.uid,gid)
++                out.write(data);out.flush();os.fsync(out.fileno())
++            os.replace(name,p);self.g.sync(p.parent)
++        finally:
++            if os.path.exists(name):os.unlink(name)
++
++    def write_files(self,r):
++        self.inspect_files(r)
++        self.own_marker(self.g.writing,r['nonce'].encode()); self.own_marker(self.g.staging_env,STAGING)
++        for name,item in r['files'].items():
++            p=self.g.path(name); after=base64.b64decode(item['after'])
++            if self.optional(p)!=after:
++                if name=='/etc/systemd/system/panel-mysql-restore-recovery-.service.d/10-namespace.conf': self.g.write_mysql_recovery_policy(after)
++                else: self.atomic_payload(p,after,item['mode'],item['gid'])
++        self.switch(r); self.inspect_files(r,True)
++        r['phase']='validating'; self.save(r)
++
++    def health(self,gateway=False):
++        for _ in range(40):
++            try:
++                with urllib.request.urlopen('http://127.0.0.1:19100/api/ready',timeout=3) as response:
++                    if json.load(response).get('status')=='ok': break
++            except (OSError,ValueError): pass
++            time.sleep(1)
++        else: raise ValueError('first install Core readiness failed')
++        if gateway:
++            result=run('/usr/bin/curl','-fsS','--max-time','3','--unix-socket','/run/panel-gateway/health.sock','http://localhost/health',capture_output=True,text=True)
++            if json.loads(result.stdout)!={'component':'panel-gateway','format':2}: raise ValueError('first install gateway health mismatch')
++
++    def validate(self,r):
++        # Core may have already replaced the empty default access configuration.
++        for name in set(r['files'])-{'/etc/panel/panel-access.conf'}:
++            item=r['files'][name];actual=self.optional(self.g.path(name))
++            if actual!=base64.b64decode(item['after']): raise ValueError('first install validation file changed: '+name)
++        self.switch(r)
++        # Prepare the same fixed native sandbox mounts as the ordinary updater,
++        # after original config validation and before any daemon starts. This
++        # also repairs a missing prerequisite on the original resumed phase;
++        # existing foreign ownership, modes, ACLs or links remain a refusal.
++        source = self.release(r)
++        module(source/'native-build-directories.py','fresh_native_build').prepare(self.g.root,True)
++        self.own_marker(self.g.staging_env,STAGING)
++        self.g.remove_marker(self.g.writing,r['nonce'].encode())
++        self.unmask(r)
++        self.g.mkdir(self.g.path('/run/panel-nginx'));self.g.path('/run/panel-nginx').chmod(0o755)
++        self.g.checked('enable','nginx.service','panel-terminal.service','panel-terminal-root.service','panel-executor.service','panel.service','panel-nginx-recovery.service','panel-firewall-recovery.service','panel-firewall.service','panel-recovery-progress.service','panel-ssh-recovery.service')
++        self.g.checked('enable','--now','panel-mysql-overwrite-recovery.timer')
++        self.g.checked('enable','--now','panel-security-recovery.timer')
++        self.g.checked('enable','--now','panel-ssh-recovery.timer')
++        self.g.checked('restart','panel-nginx-recovery.service','panel-firewall-recovery.service','panel-firewall.service')
++        self.g.checked('restart','panel-terminal.service','panel-terminal-root.service','panel-executor.service','panel.service')
++        self.g.checked('restart','nginx.service'); self.g.checked('enable','--now','fail2ban.service')
++        if self.g.runner('cat','docker.service').returncode==0: self.g.checked('enable','--now','panel-compose-recovery.service')
++        self.health()
++        source=self.release(r)
++        run('/usr/bin/python3',str(source/'first-install.py'))
++        run(str(source/'bin/panel-executor'),'--initialize-panel-access')
++        r['phase']='published'; self.save(r)
++
++    def published(self,r):
++        # This branch never replays packages, initial config, bootstrap or database.
++        self.switch(r)
++        if self.optional(self.marker)!=base64.b64decode(r['files']['/etc/panel-release']['after']): raise ValueError('published first release marker changed')
++        for name,item in r['files'].items():
++            if name.startswith('/etc/systemd/system/') and self.optional(self.g.path(name))!=base64.b64decode(item['after']): raise ValueError('published managed unit changed')
++        self.g.remove_marker(self.g.writing,r['nonce'].encode())
++        env=dict(os.environ)
++        if self.g.staging_env.exists():
++            if self.optional(self.g.staging_env)!=STAGING: raise ValueError('published first staging changed')
++            env['PANEL_INSTALLER_STAGING']='1';env['PANEL_INSTALLER_FIRST_BOOTSTRAP']='1'
++        self.g.checked('daemon-reload')
++        self.g.checked('start','panel-terminal.service','panel-terminal-root.service','panel-executor.service','panel.service')
++        self.health()
++        exe=str(self.release(r)/'bin/panel-executor')
++        run(exe,'--recover-panel-gateway',env=env)
++        run(exe,'--migrate-panel-gateway',env=env)
++        self.g.checked('enable','panel-gateway.service','panel-gateway-recovery.service');self.g.checked('start','panel-gateway.service')
++        self.g.remove_marker(self.g.staging_env,STAGING)
++        self.g.checked('restart','panel.service'); self.health(True)
++        r['phase']='complete';self.save(r)
++
++    def finish(self,r):
++        self.health(True)
++        if self.g.writing.exists() or self.g.staging_env.exists() or self.g.mask.is_symlink(): raise ValueError('first install protection not cleared')
++        history=self.g.directory/('first-'+r['nonce']+'.json')
++        if history.exists():
++            self.g.ordinary(history)
++            if json.loads(history.read_text())!=r: raise ValueError('first install history conflict')
++        else:self.g.atomic(history,json.dumps(r,sort_keys=True).encode())
++        self.record.unlink();self.g.sync(self.record.parent)
++
++    def check_recovery(self,source):
++        module(source/"recovery-guard.py", "fresh_recovery_guard").check(self.g.root)
++
++    def execute(self,r):
++        source = self.verify_source(r)
++        self.check_recovery(source)
++        if r['phase']=='packages':self.packages(r)
++        if r['phase']=='writing':self.write_files(r)
++        if r['phase']=='validating':self.validate(r)
++        if r['phase']=='published':self.published(r)
++        if r['phase']=='complete':self.finish(r)
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument('operation',choices=('install','resume'));p.add_argument('--source',type=pathlib.Path);p.add_argument('--version');p.add_argument('--arch');p.add_argument('--platform');a=p.parse_args()
++    if os.geteuid()!=0:p.error('first installation requires root')
++    if os.getsid(0)!=os.getpid():os.setsid()
++    gmodule=module(pathlib.Path(__file__).with_name('installer-guard.py') if pathlib.Path(__file__).with_name('installer-guard.py').exists() else pathlib.Path(__file__).with_name('website-guard.py'),'fresh_guard')
++    g=gmodule.Guard();f=Fresh(g)
++    try:
++        g.prepare_lease()
++        # No installed executor can acquire release SH while we hold EX. A
++        # brand-new install must complete its strict absence preflight before
++        # the maintenance lease creates /var/lib/panel-executor. The durable
++        # first-install receipt is published before this handoff; existing
++        # directories are never adopted or exempted from preflight.
++        with g.release_lease():
++            if f.record.exists() or f.record.is_symlink():
++                r=f.load()
++                if a.operation=='install' and a.version!=r['candidate']:raise ValueError('pending first install needs its original immutable release')
++                if g.session_live(r):raise ValueError('first installer or package child still active')
++                r['owner']=gmodule.process(os.getpid(),g.proc);r['boot']=g.boot();f.save(r)
++            else:
++                if a.operation=='resume':print('no pending first installation');return
++                if not a.source or not gmodule.VERSION.fullmatch(a.version or '') or a.arch not in ('amd64','arm64') or a.platform not in ('debian-12','debian-13','ubuntu-22.04','ubuntu-24.04','ubuntu-26.04'):raise ValueError('invalid first install request')
++                r=f.begin(a.source.resolve(),a.version,a.arch,a.platform,os.getpid())
++            with g.maintenance_lease(): f.execute(r)
++            print('First installation complete; root-only credentials: /etc/panel/first-login.json')
++            guidance=getattr(module(f.release(r)/'first-install.py','fresh_login_guidance'),'print_login_guidance',None)
++            if guidance is not None:guidance()
++            else:print('First-login details (root only): sudo cat /etc/panel/first-login.json')
++    except (OSError,ValueError,KeyError,TypeError) as e:p.exit(1,str(e)+'; durable first-install receipt retained if created\n')
++
++if __name__=='__main__':main()
+--- a/packaging/install.sh
++++ b/packaging/install.sh
+@@ -1,5 +1,7 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
++# Keep every Python helper read-only with respect to the signed payload.
++export PYTHONDONTWRITEBYTECODE=1
+ # The caller may use a restrictive root umask. Public executable and web
+ # directories must remain traversable by the unprivileged panel service.
+ # Credentials and private state below are created with explicit restrictive modes.
+@@ -8,7 +10,8 @@
+ TARGET_ROOT=/
+ NO_SERVICES=0
+ PREFLIGHT_ONLY=0
+-while (($#)); do case "$1" in --root) TARGET_ROOT="${2:?}";shift 2;;--no-services) NO_SERVICES=1;shift;;--preflight-only) PREFLIGHT_ONLY=1;shift;;*) echo "unknown argument: $1" >&2;exit 2;;esac;done
++UPDATES_ONLY=0
++while (($#)); do case "$1" in --root) TARGET_ROOT="${2:?}";shift 2;;--no-services) NO_SERVICES=1;shift;;--preflight-only) PREFLIGHT_ONLY=1;shift;;--updates-only) UPDATES_ONLY=1;shift;;*) echo "unknown argument: $1" >&2;exit 2;;esac;done
+ "$HERE/verify-release.sh" "$HERE"
+ # Values were validated by verify-release.sh.
+ source "$HERE/RELEASE"
+@@ -34,10 +37,12 @@
+   [[ "$MACHINE" == "$PANEL_ARCH" ]] || { echo "release architecture $PANEL_ARCH does not match $MACHINE" >&2; exit 1; }
+ fi
+ prefix(){ printf '%s%s' "${TARGET_ROOT%/}" "$1"; }
++python3 "$HERE/recovery-guard.py" --root "$TARGET_ROOT"
+ if ((NO_SERVICES==0)); then
+   command -v python3 >/dev/null || { echo 'python3 is required for read-only install preflight; no host changes made' >&2; exit 1; }
+   python3 "$HERE/waf-state-directory.py" check --root "$TARGET_ROOT"
+   python3 "$HERE/native-build-directories.py" check --root "$TARGET_ROOT"
++  python3 "$HERE/waf-build-directories.py" check --root "$TARGET_ROOT"
+   # Only a real host has the fixed kernel mount namespace being protected.
+   # Alternate --root trees are staging roots, not evidence of a host mount.
+   # This candidate binary has already passed the release integrity verifier.
+@@ -48,9 +53,39 @@
+ RELEASE_DIR="$(prefix "/opt/panel/releases/$PANEL_VERSION")"
+ CURRENT="$(prefix /opt/panel/current)"
+ MARKER="$(prefix /etc/panel-release)"
++# A verified release also upgrades the original development layout. A missing
++# production marker must NOT classify an existing development panel as fresh.
++# The existing DEVELOPMENT transaction validates every identity, queue, marker,
++# directory, dependency helper and original service state before any write.
++# Do not create production metadata, provision NSS/APT or bypass that owner.
++DEVELOPMENT_MARKER="$(prefix /opt/panel/DEVELOPMENT_RELEASE)"
++if ((NO_SERVICES==0)) && [[ "$TARGET_ROOT" == / ]] &&
++   [[ ! -e "$MARKER" && ! -L "$MARKER" && ! -e "$CURRENT" && ! -L "$CURRENT" ]] &&
++   [[ -e "$DEVELOPMENT_MARKER" || -L "$DEVELOPMENT_MARKER" ]]; then
++  DEVELOPMENT_ACTION=run
++  if ((PREFLIGHT_ONLY)); then DEVELOPMENT_ACTION=check; fi
++  exec python3 "$HERE/development-upgrade.py" "$DEVELOPMENT_ACTION" "$HERE"
++fi
++# End verified development-layout dispatch; ordinary production/fresh path.
+ FRESH=1;[[ -f "$MARKER" ]]&&FRESH=0
++if ((FRESH)); then
++  # No APT, account, service or filesystem mutation precedes this read-only
++  # check. Existing backups are never permission-repaired by an installation.
++  command -v python3 >/dev/null || { echo 'python3 is required for backup preflight; no host changes made' >&2; exit 1; }
++  python3 "$HERE/backup-directories.py" check --root "$TARGET_ROOT"
++fi
++if ((UPDATES_ONLY));then
++  ((FRESH==0)) && [[ -L "$CURRENT" && -d "$CURRENT" ]] || { echo 'online update requires an existing panel; fresh installation is forbidden' >&2;exit 1; }
++  [[ ! -e "$(prefix /var/lib/panel-installer/first.json)" && ! -L "$(prefix /var/lib/panel-installer/first.json)" ]] || { echo 'unfinished first installation blocks panel-only update' >&2;exit 1; }
++fi
++PREVIOUS="";[[ -L "$CURRENT" ]]&&PREVIOUS="$(readlink "$CURRENT")"
++# A partial first install may already have a marker. Its own durable receipt
++# takes precedence over update/preflight detection and cannot rotate credentials.
++if ((NO_SERVICES==0)) && ((PREFLIGHT_ONLY==0)) && [[ "$TARGET_ROOT" == / ]] && { ((FRESH)) || [[ -e /var/lib/panel-installer/first.json || -L /var/lib/panel-installer/first.json ]]; };then
++  exec python3 "$HERE/fresh-install.py" install --source "$HERE" --version "$PANEL_VERSION" --arch "$PANEL_ARCH" --platform "$PANEL_PLATFORM"
++fi
+ if ((FRESH)) && { ((NO_SERVICES==0)) || ((PREFLIGHT_ONLY)); };then
+-  for existing in /etc/nginx/nginx.conf /etc/systemd/system/panel.service /opt/panel/current /var/lib/panel/panel.db /etc/panel/firewall.nft;do
++  for existing in /etc/nginx/nginx.conf /etc/systemd/system/panel.service /opt/panel/current /var/lib/panel/panel.db /etc/panel/firewall.nft /etc/fail2ban /var/lib/fail2ban /run/fail2ban /usr/bin/fail2ban-client /etc/systemd/system/fail2ban.service /etc/systemd/system/fail2ban.service.d /run/systemd/system/fail2ban.service /run/systemd/system/fail2ban.service.d /etc/init.d/fail2ban /usr/lib/systemd/system/fail2ban.service /lib/systemd/system/fail2ban.service;do
+     candidate="$(prefix "$existing")"
+     if [[ -e "$candidate" || -L "$candidate" ]];then
+       echo "existing host configuration blocks first install: $existing; inspect and migrate it before retrying" >&2
+@@ -114,8 +149,12 @@
+     FREETYPE_PACKAGE=libfreetype6-dev
+   fi
+   [[ "$ID" == ubuntu ]] && JPEG_PACKAGE=libjpeg-turbo8-dev
+-  REQUIRED_PACKAGES=(ca-certificates curl nginx sqlite3 nftables openssh-server fail2ban python3-systemd acl unzip xz-utils build-essential autoconf pkg-config libxml2-dev libsqlite3-dev libssl-dev libcurl4-openssl-dev libonig-dev libzip-dev zlib1g-dev libpng-dev "$JPEG_PACKAGE" "$FREETYPE_PACKAGE" libicu-dev libpcre2-dev libapr1-dev libaprutil1-dev libnghttp2-dev bison flex re2c gpg gpg-agent "$AIO_PACKAGE" libnuma1 libncurses6 libtinfo6)
+-  if ((FRESH==0)); then check_upgrade_dependencies "${REQUIRED_PACKAGES[@]}"; fi
++  REQUIRED_PACKAGES=(ca-certificates curl nginx sqlite3 nftables openssh-server fail2ban python3-systemd acl unzip xz-utils build-essential autoconf pkg-config libxml2-dev libsqlite3-dev libssl-dev libcurl4-openssl-dev libonig-dev libzip-dev zlib1g-dev libpng-dev "$JPEG_PACKAGE" "$FREETYPE_PACKAGE" libicu-dev libpcre2-dev libapr1-dev libaprutil1-dev libnghttp2-dev bison flex re2c gpg gpg-agent "$AIO_PACKAGE" libnuma1 libncurses6 libtinfo6 libyajl2)
++  if ((FRESH==0)); then
++    check_upgrade_dependencies "${REQUIRED_PACKAGES[@]}"
++    DEPENDENCY_ARGS=(--check-only)
++    python3 "$HERE/update-dependencies.py" "$PANEL_PLATFORM" "${DEPENDENCY_ARGS[@]}"
++  fi
+ fi
+ if ((PREFLIGHT_ONLY));then echo "panel $PANEL_VERSION preflight passed without changes";exit 0;fi
+ if ((FRESH==0 && NO_SERVICES==0));then
+@@ -134,9 +173,19 @@
+     APT_ACQUIRE_OPTIONS=(-o Acquire::Retries=0 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+     fresh_apt_acquire apt-get update --error-on=any "${APT_ACQUIRE_OPTIONS[@]}"
+     # Fetch and authenticate the complete set before dpkg/NSS/service writes.
+-    # Only the last command can install packages, and it cannot download.
++    # The two ordered install commands below cannot download or retry dpkg.
+     fresh_apt_acquire apt-get install -y --no-upgrade --no-install-recommends --download-only "${APT_ACQUIRE_OPTIONS[@]}" "${REQUIRED_PACKAGES[@]}"
+-    apt-get install -y --no-upgrade --no-install-recommends --no-download "${APT_ACQUIRE_OPTIONS[@]}" "${REQUIRED_PACKAGES[@]}"
++    # Configure SSH protection before Fail2ban's package postinst can start it.
++    # No live action-name migration, jail reload or existing-ban flush is used.
++    FRESH_PREPARE_PACKAGES=()
++    for package in "${REQUIRED_PACKAGES[@]}";do
++      [[ "$package" == fail2ban ]] || FRESH_PREPARE_PACKAGES+=("$package")
++    done
++    apt-get install -y --no-upgrade --no-install-recommends --no-download "${APT_ACQUIRE_OPTIONS[@]}" "${FRESH_PREPARE_PACKAGES[@]}"
++    mkdir -m 0755 /etc/fail2ban
++    mkdir -m 0755 /etc/fail2ban/jail.d
++    FRESH_SSH_PORTS="$(/usr/bin/python3 -I -B "$HERE/fresh-ssh-policy.py" configure)"
++    apt-get install -y --no-upgrade --no-install-recommends --no-download "${APT_ACQUIRE_OPTIONS[@]}" fail2ban
+   fi
+   getent group panel >/dev/null || groupadd --system panel
+   id panel >/dev/null 2>&1 || useradd --system --gid panel --home-dir /var/lib/panel --shell /usr/sbin/nologin panel
+@@ -146,18 +195,19 @@
+   id panel-redis >/dev/null 2>&1 || useradd --system --user-group --home-dir /srv/panel/redis --shell /usr/sbin/nologin --comment panel-redis panel-redis
+ 	  id panel-mariadb >/dev/null 2>&1 || useradd --system --user-group --home-dir /srv/panel/mariadb --shell /usr/sbin/nologin --comment panel-mariadb panel-mariadb
+ fi
+-mkdir -p "$(dirname "$RELEASE_DIR")" "$(prefix /opt/panel/runtimes)" "$(prefix /opt/panel/php-extensions)" "$(prefix /etc/panel/sites-enabled)" "$(prefix /etc/panel/mysql)" "$(prefix /etc/panel/redis)" "$(prefix /etc/panel/mariadb)" "$(prefix /etc/panel/node)" "$(prefix /etc/panel/compose)" "$(prefix /var/lib/panel)" "$(prefix /var/lib/panel-executor)" "$(prefix /var/lib/panel-executor/admin-scripts)" "$(prefix /var/lib/panel-executor/sftp-jobs)" "$(prefix /var/lib/panel-executor/sftp-users)" "$(prefix /var/lib/panel-executor/docker-jobs)" "$(prefix /var/lib/panel-tasks/jobs)" "$(prefix /var/lib/panel-tasks/work)" "$(prefix /var/lib/panel-build-deps)" "$(prefix /var/backups/panel/system)" "$(prefix /var/backups/panel/mysql)" "$(prefix /var/backups/panel/mariadb)" "$(prefix /var/backups/panel/sites)" "$(prefix /srv/panel/sites)" "$(prefix /srv/panel/mysql)" "$(prefix /srv/panel/redis)" "$(prefix /srv/panel/mariadb)" "$(prefix /srv/panel/sftp)" "$(prefix /var/cache/panel-build)" "$(prefix /var/cache/panel-nginx)" "$(prefix /var/log/apache2)"
++if ((FRESH)); then python3 "$HERE/backup-directories.py" create --root "$TARGET_ROOT"; fi
++mkdir -p "$(dirname "$RELEASE_DIR")" "$(prefix /opt/panel/runtimes)" "$(prefix /opt/panel/php-extensions)" "$(prefix /etc/panel/sites-enabled)" "$(prefix /etc/panel/mysql)" "$(prefix /etc/panel/redis)" "$(prefix /etc/panel/mariadb)" "$(prefix /etc/panel/node)" "$(prefix /etc/panel/compose)" "$(prefix /var/lib/panel)" "$(prefix /var/lib/panel-executor)" "$(prefix /var/lib/panel-executor/admin-scripts)" "$(prefix /var/lib/panel-executor/sftp-jobs)" "$(prefix /var/lib/panel-executor/sftp-users)" "$(prefix /var/lib/panel-executor/docker-jobs)" "$(prefix /var/lib/panel-tasks/jobs)" "$(prefix /var/lib/panel-tasks/work)" "$(prefix /var/lib/panel-build-deps)" "$(prefix /srv/panel/sites)" "$(prefix /srv/panel/mysql)" "$(prefix /srv/panel/redis)" "$(prefix /srv/panel/mariadb)" "$(prefix /srv/panel/sftp)" "$(prefix /var/cache/panel-build)" "$(prefix /var/cache/panel-nginx)" "$(prefix /var/log/apache2)"
+ chmod 0700 "$(prefix /var/lib/panel-executor/admin-scripts)"
+ install -d -m 0750 "$(prefix /etc/panel/security-apps)" "$(prefix /etc/panel/waf)" "$(prefix /etc/panel/waf/http.d)" "$(prefix /etc/panel/waf/server.d)"
+ command -v flock >/dev/null || { echo 'flock is required for release updates' >&2; exit 1; }
+ if ((NO_SERVICES==0)); then
+   python3 "$HERE/waf-state-directory.py" create --root "$TARGET_ROOT"
+   python3 "$HERE/native-build-directories.py" create --root "$TARGET_ROOT"
++  python3 "$HERE/waf-build-directories.py" create --root "$TARGET_ROOT"
+ fi
+ exec 9>"$(prefix /opt/panel/releases/.release.lock)"
+ flock -x 9
+ install -d -m 0700 "$(prefix /etc/panel/sites-archive)" "$(prefix /srv/panel/sites/.archives)"
+-chmod 0700 "$(prefix /var/backups/panel/system)"
+ for sub in client proxy fastcgi uwsgi scgi;do mkdir -p "$(prefix "/var/cache/panel-nginx/$sub")";done
+ if ((NO_SERVICES==0));then
+   chown -R www-data:www-data /var/cache/panel-nginx
+@@ -192,8 +242,8 @@
+ ROLLBACK_DB=""
+ rm -rf "$RELEASE_DIR.tmp"
+ mkdir -p "$RELEASE_DIR.tmp"
+-cp -a "$HERE/bin" "$HERE/web" "$HERE/systemd" "$HERE/config" "$HERE/RELEASE" "$HERE/SHA256SUMS" "$HERE/prune-releases.sh" "$HERE/prune-releases.py" "$HERE/install.sh" "$HERE/verify-release.sh" "$HERE/first-install.py" "$HERE/waf-state-directory.py" "$HERE/native-build-directories.py" "$HERE/release-file-modes.py" "$HERE/upgrade-release.py" "$HERE/development-upgrade.py" "$HERE/start-guard-install.py" "$RELEASE_DIR.tmp/"
+-for metadata in SOURCE_INPUTS.json BUILD_CHECKS.txt; do
++cp -a "$HERE/bin" "$HERE/web" "$HERE/systemd" "$HERE/config" "$HERE/RELEASE" "$HERE/SHA256SUMS" "$HERE/prune-releases.sh" "$HERE/managed-units.py" "$HERE/installer-guard.py" "$HERE/install.sh" "$HERE/verify-release.sh" "$HERE/first-install.py" "$HERE/fresh-install.py" "$HERE/recovery-guard.py" "$HERE/waf-state-directory.py" "$HERE/waf-build-directories.py" "$HERE/prune-releases.py" "$HERE/fresh-ssh-policy.py" "$HERE/native-build-directories.py" "$HERE/backup-directories.py" "$HERE/release-file-modes.py" "$HERE/upgrade-release.py" "$HERE/development-upgrade.py" "$HERE/start-guard-install.py" "$HERE/update-dependencies.py" "$HERE/updater" "$HERE/install-updater.py" "$RELEASE_DIR.tmp/"
++for metadata in SOURCE_INPUTS.json BUILD_CHECKS.txt LICENSE THIRD_PARTY_NOTICES.txt update-dependencies.py; do
+   [[ ! -f "$HERE/$metadata" ]] || cp -a "$HERE/$metadata" "$RELEASE_DIR.tmp/"
+ done
+ "$RELEASE_DIR.tmp/verify-release.sh" "$RELEASE_DIR.tmp"
+@@ -251,14 +301,6 @@
+ }
+ EOF
+   chmod 0640 /etc/panel/firewall.nft
+-  # Capture sshd's complete output before parsing it.  With pipefail enabled,
+-  # exiting awk early can SIGPIPE sshd and abort a fresh install halfway through.
+-  SSHD_EFFECTIVE_CONFIG="$(/usr/sbin/sshd -T 2>/dev/null)"
+-  SSH_LISTEN_PORT="$(awk '$1=="port" {print $2; exit}' <<< "$SSHD_EFFECTIVE_CONFIG")"
+-  [[ "$SSH_LISTEN_PORT" =~ ^[0-9]{1,5}$ ]] || SSH_LISTEN_PORT=22
+-  install -d -m 0755 /etc/fail2ban/jail.d
+-  printf '[sshd]\nbackend = systemd\nport = %s\n' "$SSH_LISTEN_PORT" > /etc/fail2ban/jail.d/panel-sshd.local
+-  chmod 0644 /etc/fail2ban/jail.d/panel-sshd.local
+ fi
+ enable_program_services(){
+   systemctl enable panel-terminal panel-terminal-root panel-executor panel panel-nginx-recovery panel-firewall-recovery panel-firewall
+@@ -280,6 +322,15 @@
+   # website gateway. Neither update nor rollback may restart that master.
+   systemctl restart panel-terminal panel-terminal-root panel-executor panel
+ }
++
++sync_fresh_install(){
++  # Service readiness only proves that the kernel can read its current cache.
++  # Flush the filesystems holding the installed programme, metadata, package
++  # state, and startup configuration before reporting first-install success.
++  sync -f -- "$RELEASE_DIR" "$MARKER" /etc/panel /etc/nginx /etc/fail2ban /etc/ssh \
++    /etc/systemd/system /usr /var/lib/dpkg /var/lib/panel /var/lib/panel-executor \
++    /var/lib/fail2ban /var/cache/panel-nginx /var/log/nginx /srv/panel
++}
+ systemctl daemon-reload
+ FAILED=0
+ enable_program_services
+@@ -292,15 +343,29 @@
+ install -d -m 0755 /run/panel-nginx
+ /usr/sbin/nginx -t || FAILED=1
+ systemctl restart panel-nginx-recovery panel-firewall-recovery panel-firewall || FAILED=1
+-if systemctl cat docker.service >/dev/null 2>&1; then
+-  systemctl restart panel-compose-recovery || FAILED=1
+-fi
+ restart_release_services || FAILED=1
+-if ((FRESH));then systemctl enable --now fail2ban || FAILED=1;fi
++if ((FRESH));then
++  systemctl enable --now fail2ban || FAILED=1
++  if ((FAILED==0));then
++    # The owned policy predates package installation and first daemon start.
++    # Verify the exact live readback without reloading or migrating any action.
++    /usr/bin/python3 -I -B "$HERE/fresh-ssh-policy.py" activate "$FRESH_SSH_PORTS" || FAILED=1
++  fi
++fi
+ for _ in {1..30};do curl -fsS --max-time 2 http://127.0.0.1:19100/api/ready >/dev/null 2>&1&&break;sleep 1;done
+ curl -fsS --max-time 3 http://127.0.0.1:19100/api/ready >/dev/null||FAILED=1
++# Compose recovery uses the initialized core database to admit mutations.
++# A fresh host with Docker already installed must first start the API and
++# finish its migrations. Keep the recovery and health failures fatal; never
++# bypass its transaction checks or run it after another startup check failed.
++if ((FAILED==0)) && systemctl cat docker.service >/dev/null 2>&1; then
++  systemctl restart panel-compose-recovery || FAILED=1
++fi
+ if ((FRESH))&&((FAILED==0));then
+   python3 "$HERE/first-install.py" || FAILED=1
++fi
++if ((FRESH))&&((FAILED==0));then
++  sync_fresh_install || FAILED=1
+ fi
+ if ((FAILED));then
+   systemctl stop panel panel-executor panel-terminal panel-terminal-root || true
+@@ -326,6 +391,6 @@
+ print(f'  http://127.0.0.1:19110/{entry}/')
+ print('For direct IP:port access, enable the public HTTP entry in Panel Settings after login.')
+ PY
+-    printf 'SSH tunnel command: ssh -p %s -N -L 127.0.0.1:19110:127.0.0.1:19100 SSH_USER@SERVER_IP\n' "$SSH_LISTEN_PORT"
+-  fi
+-fi
++    printf 'SSH tunnel command: ssh -p %s -N -L 127.0.0.1:19110:127.0.0.1:19100 SSH_USER@SERVER_IP\n' "${FRESH_SSH_PORTS%%,*}"
++  fi
++fi
 --- a/packaging/native-build-directories.py
 +++ b/packaging/native-build-directories.py
 @@ -1,9 +1,12 @@
@@ -7239,6 +8056,266 @@
          raise ValueError("existing native build lock is foreign, linked or invalid; not repaired")
  
  
+--- /dev/null
++++ b/packaging/test_fresh_install.py
+@@ -0,0 +1,257 @@
++import copy,importlib.util,json,os,pathlib,tempfile,types,unittest,base64,contextlib,io,fcntl,sys
++from unittest import mock
++
++def module(name,file):
++ spec=importlib.util.spec_from_file_location(name,pathlib.Path(__file__).with_name(file));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
++g=module('guard','installer-guard.py');f=module('fresh','fresh-install.py')
++class FreshTests(unittest.TestCase):
++ def test_actual_main_reports_guidance_only_after_successful_execution(self):
++  for failed,legacy in ((False,False),(True,False),(False,True)):
++   with self.subTest(failed=failed,legacy=legacy):
++    events=[];guard=mock.Mock();guard.release_lease.return_value=contextlib.nullcontext();guard.maintenance_lease.return_value=contextlib.nullcontext();fresh=mock.Mock();fresh.record=self.root/'no-pending-first.json';fresh.begin.return_value={'candidate':'0.1.0-dev.601'};fresh.release.return_value=self.source
++    def execute(r):
++     events.append('execute')
++     if failed:raise ValueError('owned failed install')
++    fresh.execute.side_effect=execute
++    guidance=types.SimpleNamespace() if legacy else types.SimpleNamespace(print_login_guidance=lambda:events.append('guidance'))
++    def load(path,name):
++     if name=='fresh_guard':return types.SimpleNamespace(Guard=lambda:guard,VERSION=g.VERSION)
++     self.assertEqual(path,self.source/'first-install.py');self.assertEqual(name,'fresh_login_guidance');return guidance
++    argv=['fresh-install.py','install','--source',str(self.source),'--version','0.1.0-dev.601','--arch','amd64','--platform','debian-12']
++    with mock.patch.object(f,'module',side_effect=load),mock.patch.object(f,'Fresh',return_value=fresh),mock.patch.object(f.os,'geteuid',return_value=0),mock.patch.object(f.os,'getsid',return_value=os.getpid()),mock.patch.object(f.sys,'argv',argv),contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
++     if failed:
++      with self.assertRaises(SystemExit):f.main()
++     else:f.main()
++    self.assertEqual(events,['execute'] if failed or legacy else ['execute','guidance'])
++ def setUp(self):
++  self.temp=tempfile.TemporaryDirectory();self.root=pathlib.Path(self.temp.name).resolve();self.proc=self.root/'proc';boot=self.proc/'sys/kernel/random/boot_id';boot.parent.mkdir(parents=True);boot.write_text('11111111-1111-1111-1111-111111111111')
++  self.calls=[];self.guard=g.Guard(self.root,os.getuid(),lambda *a:self.command(*a),self.proc);self.guard.prepare_lease();self.guard.mkdir(self.guard.directory);self.guard.mkdir(self.guard.mask.parent);self.fresh=f.Fresh(self.guard)
++  self.source=self.guard.path('/opt/panel/releases/0.1.0-dev.327');self.guard.mkdir(self.source/'systemd');(self.source/'systemd/panel.service').write_text('managed')
++  self.fresh.check_recovery=lambda source:None  # Model fixtures do not own a real root Linux tree.
++  self.pid(1234,1234);staged=self.guard.mask.parent/('.yunzhan-first-mask-'+'a'*32);staged.symlink_to('/dev/null')
++  self.r={'format':1,'kind':'first-install','nonce':'a'*32,'candidate':'0.1.0-dev.327','arch':'amd64','platform':'debian-12','boot':self.guard.boot(),'owner':g.process(1234,self.proc),'phase':'packages','mask_token':self.guard.link_token(staged),'mask_state':'prepared','files':{},'sums':'b'*64};self.fresh.save(self.r)
++ def command(self,*a):self.calls.append(a);return types.SimpleNamespace(returncode=0,stdout='',stderr='')
++ def test_recovery_gate_precedes_every_resumed_mutation(self):
++  self.fresh.verify_source=lambda r:self.source
++  def refused(source):raise ValueError('unfinished recovery retained')
++  self.fresh.check_recovery=refused
++  for phase in ('packages','writing','validating','published','complete'):
++   r=copy.deepcopy(self.r);r['phase']=phase
++   with mock.patch.object(self.fresh,'packages') as packages,mock.patch.object(self.fresh,'write_files') as writes,mock.patch.object(self.fresh,'validate') as validate,mock.patch.object(self.fresh,'published') as published,mock.patch.object(self.fresh,'finish') as finish:
++    with self.assertRaisesRegex(ValueError,'unfinished recovery'):self.fresh.execute(r)
++    for action in (packages,writes,validate,published,finish):action.assert_not_called()
++ def test_real_first_main_preflight_precedes_maintenance_directory_and_handoff_has_no_release_gap(self):
++  guard=self.guard;fresh=mock.Mock();fresh.record=self.root/'no-first-record.json';fresh.release.return_value=self.source
++  state=guard.path('/var/lib/panel-executor');events=[]
++  def assert_exclusive(path):
++   fd=os.open(path,os.O_RDONLY)
++   try:
++    with self.assertRaises(BlockingIOError):fcntl.flock(fd,fcntl.LOCK_SH|fcntl.LOCK_NB)
++   finally:os.close(fd)
++  def begin(*args):
++   self.assertFalse(state.exists(),'maintenance created foreign state before preflight')
++   assert_exclusive(guard.lease);events.append('preflight-under-release')
++   return {'candidate':'0.1.0-dev.628-m333'}
++  def execute(r):
++   self.assertTrue(state.is_dir());assert_exclusive(guard.lease);assert_exclusive(state/'control-maintenance.lock');events.append('execute-under-both')
++  fresh.begin.side_effect=begin;fresh.execute.side_effect=execute
++  def load(path,name):
++   return types.SimpleNamespace(Guard=lambda:guard,VERSION=g.VERSION) if name=='fresh_guard' else types.SimpleNamespace(print_login_guidance=lambda:events.append('guidance'))
++  argv=['fresh-install.py','install','--source',str(self.source),'--version','0.1.0-dev.628-m333','--arch','amd64','--platform','debian-12']
++  with mock.patch.object(f,'module',side_effect=load),mock.patch.object(f,'Fresh',return_value=fresh),mock.patch.object(f.os,'geteuid',return_value=0),mock.patch.object(f.os,'getsid',return_value=os.getpid()),mock.patch.object(f.sys,'argv',argv),contextlib.redirect_stdout(io.StringIO()):f.main()
++  self.assertEqual(events,['preflight-under-release','execute-under-both','guidance'])
++  with guard.recovery_lease():pass
++ def executable_updater_receipt(self):
++  (self.source/'install-updater.py').write_text('# owned fixture\n');r=copy.deepcopy(self.r);r['phase']='validating'
++  r['files']={name:{'before':None,'after':base64.b64encode(b'owned').decode(),'mode':0o755 if name=='/usr/local/sbin/yzpanel-update' else 0o644,'gid':os.getgid()} for name in self.fresh.file_names(self.source,'debian-12')|{'/etc/panel-release'}}
++  return r
++ def test_original_resume_accepts_fixed_updater_executable_without_changing_its_receipt(self):
++  r=self.executable_updater_receipt();self.fresh.save(r);before=self.fresh.record.read_bytes();self.assertEqual(self.fresh.load(),r);self.assertEqual(self.fresh.record.read_bytes(),before)
++ def test_original_resume_rejects_executable_configuration_and_wrong_updater_mode(self):
++  r=self.executable_updater_receipt()
++  for name,mode in (('/etc/nginx/nginx.conf',0o755),('/etc/systemd/system/panel.service',0o755),('/usr/local/sbin/yzpanel-update',0o644)):
++   with self.subTest(name=name,mode=mode):
++    changed=copy.deepcopy(r);changed['files'][name]['mode']=mode;self.fresh.save(changed);before=self.fresh.record.read_bytes()
++    with self.assertRaisesRegex(ValueError,'file payload'):self.fresh.load()
++    self.assertEqual(self.fresh.record.read_bytes(),before)
++ def test_first_preflight_checks_native_directories_read_only_before_host_work(self):
++  calls=[]
++  def load(path,name):
++   def prepare(root,create):
++    calls.append((path.name,root,create))
++    if path.name=='native-build-directories.py':raise ValueError('owned native preflight sentinel')
++   return types.SimpleNamespace(prepare=prepare)
++  with mock.patch.object(f,'module',side_effect=load),self.assertRaisesRegex(ValueError,'owned native preflight sentinel'):self.fresh.preflight(self.source,'debian-12')
++  self.assertEqual(calls,[(n,self.guard.root,False) for n in ('waf-state-directory.py','waf-build-directories.py','native-build-directories.py')]);self.assertEqual(self.calls,[]);self.assertFalse(self.guard.writing.exists())
++ def test_first_validate_prepares_fixed_native_mounts_after_config_validation_before_services(self):
++  for kind in ('success','foreign-config','foreign-native'):
++   with self.subTest(kind=kind):
++    r=copy.deepcopy(self.r);r['files']={'/etc/panel-release':{'before':None,'after':base64.b64encode(b'owned').decode(),'mode':0o644,'gid':0}};events=[]
++    def load(path,name):
++     self.assertEqual(path,self.source/'native-build-directories.py')
++     def prepare(root,create):
++      self.assertEqual(root,self.guard.root);self.assertIs(create,True);events.append('native')
++      if kind=='foreign-native':raise ValueError('foreign native directory')
++     return types.SimpleNamespace(prepare=prepare)
++    with mock.patch.object(f,'module',side_effect=load),mock.patch.object(f,'run',return_value=types.SimpleNamespace(returncode=0,stdout='')),mock.patch.object(self.fresh,'optional',return_value=b'foreign' if kind=='foreign-config' else b'owned'),mock.patch.object(self.fresh,'switch',side_effect=lambda r:events.append('switch')),mock.patch.object(self.fresh,'own_marker',side_effect=lambda *a:events.append('marker')),mock.patch.object(self.guard,'remove_marker'),mock.patch.object(self.fresh,'unmask'),mock.patch.object(self.guard,'checked',side_effect=lambda *a:events.append('service')),mock.patch.object(self.guard,'runner',return_value=types.SimpleNamespace(returncode=1)),mock.patch.object(self.fresh,'health'),mock.patch.object(self.fresh,'save'):
++     if kind=='success':self.fresh.validate(r);self.assertLess(events.index('native'),events.index('marker'));self.assertLess(events.index('native'),events.index('service'));self.assertEqual(r['phase'],'published')
++     else:
++      with self.assertRaises(ValueError):self.fresh.validate(r)
++      self.assertNotIn('marker',events);self.assertNotIn('service',events)
++      if kind=='foreign-config':self.assertNotIn('native',events)
++ def test_ordinary_helper_import_does_not_pollute_immutable_release_without_parent_bytecode_flags(self):
++  import subprocess
++  work=self.root/'bytecode-proof';work.mkdir();fresh=work/'fresh.py';fresh.write_bytes(pathlib.Path(f.__file__).read_bytes());helper=work/'owned_helper.py';helper.write_text('value = 729\n')
++  code="import runpy,sys,pathlib,importlib.util,shutil;r=pathlib.Path(sys.argv[1]).parent;sys.dont_write_bytecode=False;s=importlib.util.spec_from_file_location('owned_before',sys.argv[2]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);assert list(r.rglob('__pycache__/*')),'unprotected fixture did not produce bytecode';shutil.rmtree(r/'__pycache__');n=runpy.run_path(sys.argv[1],run_name='fresh_bytecode_probe');assert sys.dont_write_bytecode,'fresh helper did not disable bytecode';m=n['module'](pathlib.Path(sys.argv[2]),'owned_helper_probe');assert m.value==729;assert not list(r.rglob('__pycache__')),'signed payload was polluted'"
++  env={k:v for k,v in os.environ.items() if k not in ('PYTHONDONTWRITEBYTECODE','PYTHONPYCACHEPREFIX')}
++  result=subprocess.run([sys.executable,'-I','-c',code,str(fresh),str(helper)],env=env,capture_output=True,text=True,timeout=20)
++  self.assertEqual(result.returncode,0,result.stdout+result.stderr);self.assertEqual(sorted(p.name for p in work.iterdir()),['fresh.py','owned_helper.py'])
++ def test_real_release_unit_inventory_accepted_before_any_host_write(self):
++  import shutil
++  dev=pathlib.Path(__file__).resolve().parents[1]/'dev'
++  actual=[p for p in dev.iterdir() if p.suffix in ('.service','.timer','.mount') and not p.name.startswith('panel-pebble')]
++  self.assertTrue(actual);self.assertIn('panel.service',{p.name for p in actual})
++  for p in actual:shutil.copy2(p,self.source/'systemd'/p.name)
++  before=list(self.calls);names=self.fresh.file_names(self.source,'debian-12')
++  self.assertTrue({'/etc/systemd/system/'+p.name for p in actual}<=names);self.assertEqual(self.calls,before)
++  self.assertFalse(self.guard.path('/etc/panel-release').exists())
++  for p in actual:self.assertEqual(p.read_bytes(),(self.source/'systemd'/p.name).read_bytes())
++ def test_first_install_accepts_only_exact_signed_apache_cache_mount_name(self):
++  name=r'var-cache-panel\x2dapache\x2dbody.mount';p=self.source/'systemd'/name;p.write_text('[Mount]\nWhat=tmpfs\n')
++  self.assertIn('/etc/systemd/system/'+name,self.fresh.file_names(self.source,'debian-12'))
++  self.assertEqual(p.read_text(),'[Mount]\nWhat=tmpfs\n')
++ def test_first_install_rejects_foreign_or_linked_unit_before_host_mutation(self):
++  for name,kind in ((r'var-cache-panel\x2dapache\x2dbody2.mount','file'),('foreign.mount','file'),('panel-unreviewed.mount','file'),(r'var-cache-panel\x2dapache\x2dbody.mount','link'),(r'var-cache-panel\x2dapache\x2dbody.mount','dir'),('panel-extra.service','link'),('panel-extra.service','dir')):
++   with self.subTest(name=name,kind=kind):
++    p=self.source/'systemd'/name
++    if kind=='file':p.write_text('foreign')
++    elif kind=='link':p.symlink_to(self.source/'systemd/panel.service')
++    else:p.mkdir()
++    before=list(self.calls)
++    with self.assertRaises(ValueError):self.fresh.file_names(self.source,'debian-12')
++    self.assertEqual(self.calls,before);self.assertFalse(self.guard.path('/etc/panel-release').exists())
++    if kind=='dir':p.rmdir()
++    else:p.unlink()
++ def test_ssh_ports_preserve_all_distinct_custom_ports(self):
++  self.assertEqual(f.ssh_listen_ports('port 2883\nport 22\nport 2882\nport 2882\n'),'22,2882,2883')
++ def test_ssh_ports_reject_invalid_or_empty_instead_of_fallback(self):
++  for value in ('passwordauthentication yes\n','port\n','port 0\n','port 65536\n','port 22 junk\n','port 22\nport ssh\n','port -1\n'):
++   with self.subTest(value=value),self.assertRaises(ValueError):f.ssh_listen_ports(value)
++ def test_first_install_fail2ban_jail_records_all_ports_before_publication(self):
++  self.guard.mkdir(self.source/'config');(self.source/'config/nginx.conf').write_text('events {}');(self.source/'config/nginx-panel.conf').write_text('managed')
++  self.fresh.verify_source=lambda r:self.source
++  with mock.patch.object(f.grp,'getgrnam',return_value=types.SimpleNamespace(gr_gid=os.getgid())),mock.patch.object(f,'run',return_value=types.SimpleNamespace(stdout='port 2883\nport 22\nport 2882\n')):
++   self.fresh.prepare_files(self.r)
++  entry=self.r['files']['/etc/fail2ban/jail.d/panel-sshd.local']
++  self.assertEqual(b'[sshd]\nbackend = systemd\nbanaction = nftables\nport = 22,2882,2883\n',base64.b64decode(entry['after']))
++ def tearDown(self):self.temp.cleanup()
++ def pid(self,pid,sid):
++  p=self.proc/str(pid);p.mkdir(exist_ok=True);v=['0']*30;v[0]='S';v[3]=str(sid);v[19]='80';(p/'stat').write_text(str(pid)+' (install) '+' '.join(v))
++ def test_partial_mask_publication_and_removal_replay(self):
++  self.fresh.mask(self.r);self.assertEqual(self.guard.link_token(self.guard.mask),self.r['mask_token']);self.assertEqual(self.r['mask_state'],'masked')
++  self.r['mask_state']='removing';self.fresh.save(self.r);self.guard.mask.unlink();self.fresh.unmask(self.r);self.assertEqual(self.r['mask_state'],'removed')
++  self.fresh.unmask(self.r);self.assertFalse(self.guard.mask.is_symlink())
++ def test_changed_mask_is_never_removed(self):
++  self.fresh.mask(self.r);self.guard.mask.rename(self.guard.mask.parent/'original');self.guard.mask.symlink_to('/dev/null')
++  with self.assertRaisesRegex(ValueError,'changed'):self.fresh.unmask(self.r)
++  self.assertTrue(self.guard.mask.is_symlink())
++ def test_owner_and_reparented_package_child_defer_timer(self):
++  self.assertIn('child still active',self.fresh.schedule());(self.proc/'1234/stat').unlink();self.pid(1235,1234)
++  self.assertIn('child still active',self.fresh.schedule());self.assertEqual(self.calls,[])
++ def test_new_boot_schedules_resume_without_executing_in_timer(self):
++  (self.proc/'sys/kernel/random/boot_id').write_text('22222222-2222-2222-2222-222222222222');self.fresh.verify_source=lambda r:self.source
++  self.assertIn('scheduled',self.fresh.schedule());self.assertEqual(self.calls,[('start','--no-block','yunzhan-first-install-resume.service')])
++ def test_invalid_private_receipt_refuses(self):
++  self.fresh.record.chmod(0o644)
++  with self.assertRaisesRegex(ValueError,'private'):self.fresh.load()
++  self.fresh.record.chmod(0o600);os.link(self.fresh.record,self.root/'alias')
++  with self.assertRaisesRegex(ValueError,'unsafe'):self.fresh.load()
++ def test_unknown_configuration_never_clobbered(self):
++  p=self.guard.path('/etc/panel-release');self.guard.mkdir(p.parent);p.write_text('operator')
++  self.r['files']={'/etc/panel-release':{'before':None,'after':base64.b64encode(b'candidate').decode(),'mode':0o644,'gid':os.getgid()}}
++  with self.assertRaisesRegex(ValueError,'changed'):self.fresh.inspect_files(self.r)
++  self.assertEqual(p.read_text(),'operator')
++ def test_atomic_payload_preserves_final_permissions_at_publication(self):
++  p=self.guard.path('/etc/panel-release');self.fresh.atomic_payload(p,b'candidate',0o640,os.getgid());self.assertEqual(p.read_bytes(),b'candidate');self.assertEqual(p.stat().st_mode&0o777,0o640);self.assertEqual(p.stat().st_gid,os.getgid())
++ def test_current_partial_hardlink_alias_is_same_target(self):
++  self.fresh.switch(self.r);self.fresh.switch(self.r);self.assertEqual(os.readlink(self.fresh.current),str(self.source))
++  self.fresh.current.unlink();self.fresh.current.symlink_to('/foreign')
++  with self.assertRaisesRegex(ValueError,'changed'):self.fresh.switch(self.r)
++ def test_changed_barrier_is_retained(self):
++  self.guard.atomic(self.guard.writing,b'foreign')
++  with self.assertRaisesRegex(ValueError,'foreign'):self.fresh.own_marker(self.guard.writing,self.r['nonce'].encode())
++  self.assertEqual(self.guard.writing.read_bytes(),b'foreign')
++ def test_recovery_dispatch_never_replays_prior_phase(self):
++  for phase in f.PHASES:
++   r=copy.deepcopy(self.r);r['phase']=phase;calls=[];self.fresh.verify_source=lambda r:self.source
++   for name in ('packages','write_files','validate','published','finish'):setattr(self.fresh,name,lambda r,n=name:calls.append(n))
++   self.fresh.execute(r)
++   self.assertEqual(calls,[{'packages':'packages','writing':'write_files','validating':'validate','published':'published','complete':'finish'}[phase]])
++ def test_fresh_install_provisions_the_root_owned_script_spool(self):
++  groups = {name: index + 100 for index, name in enumerate((*f.USERS, 'root', 'www-data'))}
++  def account(name):
++   return types.SimpleNamespace(pw_dir=f.USERS.get(name), pw_shell='/usr/sbin/nologin',
++                                pw_uid=groups[name], pw_gid=groups[name])
++  with mock.patch.object(f.pwd,'getpwnam',side_effect=account), mock.patch.object(
++   f.grp,'getgrnam',side_effect=lambda name:types.SimpleNamespace(gr_gid=groups[name])
++  ), mock.patch.object(f.os,'chown'), mock.patch.object(f,'run',return_value=types.SimpleNamespace(stdout=b'')), mock.patch.object(
++   self.guard,'private_backup_roots'
++  ), mock.patch.object(self.fresh,'owned_directory') as owned:
++   self.fresh.accounts_and_directories()
++  owned.assert_any_call(self.guard.path('/var/lib/panel-tasks/jobs'), 0, groups['panel-task'], 0o750)
++ def test_owned_directory_is_complete_on_publication_and_replay_preserves_files(self):
++  p=self.guard.path('/var/lib/panel-data');self.fresh.owned_directory(p,os.getuid(),os.getgid(),0o750)
++  self.assertEqual(p.stat().st_mode&0o777,0o750);(p/'sentinel').write_text('keep');inode=p.stat().st_ino
++  self.fresh.owned_directory(p,os.getuid(),os.getgid(),0o750)
++  self.assertEqual(p.stat().st_ino,inode);self.assertEqual((p/'sentinel').read_text(),'keep')
++ def test_exclusive_publication_never_replaces_even_empty_foreign_directory(self):
++  source=self.guard.path('/var/lib/staged');target=self.guard.path('/var/lib/foreign');source.mkdir();target.mkdir();inode=target.stat().st_ino
++  with self.assertRaises(FileExistsError):f.rename_directory_exclusive(source,target)
++  self.assertTrue(source.exists());self.assertEqual(target.stat().st_ino,inode)
++ def test_owned_directory_rejects_links_and_wrong_permissions(self):
++  target=self.guard.path('/var/lib/owned');target.mkdir(mode=0o700)
++  with self.assertRaisesRegex(ValueError,'changed'):self.fresh.owned_directory(target,os.getuid(),os.getgid(),0o750)
++  target.rmdir();target.symlink_to('/foreign')
++  with self.assertRaisesRegex(ValueError,'changed'):self.fresh.owned_directory(target,os.getuid(),os.getgid(),0o750)
++ def test_owned_directory_refuses_foreign_creation_at_publication_boundary(self):
++  original=f.rename_directory_exclusive;target=self.guard.path('/var/lib/race')
++  def collided(source,p):
++   p.mkdir(mode=0o700);(p/'external').write_text('do not remove');return original(source,p)
++  f.rename_directory_exclusive=collided
++  try:
++   with self.assertRaises(FileExistsError):self.fresh.owned_directory(target,os.getuid(),os.getgid(),0o750)
++  finally:f.rename_directory_exclusive=original
++  self.assertEqual((target/'external').read_text(),'do not remove')
++ def namespace_source(self):
++  self.guard.mkdir(self.source/'config');path=self.source/g.MYSQL_RECOVERY_POLICY_SOURCE;path.write_bytes(g.MYSQL_RECOVERY_POLICY_BYTES);path.chmod(0o644);(self.source/'config/nginx.conf').write_text('events {}');(self.source/'config/nginx-panel.conf').write_text('managed');return path
++ def test_namespace_fresh_payload_claim_precedes_writes_and_reopens(self):
++  self.namespace_source();self.fresh.verify_source=lambda r:self.source
++  with mock.patch.object(f.grp,'getgrnam',return_value=types.SimpleNamespace(gr_gid=os.getgid())),mock.patch.object(f,'run',return_value=types.SimpleNamespace(stdout='port 22\n')):self.fresh.prepare_files(self.r)
++  entry=self.r['files'][g.MYSQL_RECOVERY_POLICY];self.assertEqual(entry,{'before':None,'after':base64.b64encode(g.MYSQL_RECOVERY_POLICY_BYTES).decode(),'mode':0o644,'gid':0});self.assertFalse(self.guard.path(g.MYSQL_RECOVERY_POLICY).exists());self.r['phase']='writing';self.fresh.save(self.r);self.assertEqual(self.fresh.load()['files'][g.MYSQL_RECOVERY_POLICY],entry)
++  self.r['files'][g.MYSQL_RECOVERY_POLICY]['after']=base64.b64encode(b'[Service]\nRestrictNamespaces=no\n').decode();self.fresh.save(self.r)
++  with self.assertRaisesRegex(ValueError,'namespace policy payload'):self.fresh.load()
++ def test_namespace_fresh_foreign_identical_file_is_not_adopted(self):
++  self.namespace_source();self.fresh.verify_source=lambda r:self.source;path=self.guard.path(g.MYSQL_RECOVERY_POLICY);path.parent.mkdir(parents=True);path.write_bytes(g.MYSQL_RECOVERY_POLICY_BYTES);path.chmod(0o644)
++  with mock.patch.object(f.grp,'getgrnam',return_value=types.SimpleNamespace(gr_gid=os.getgid())),mock.patch.object(f,'run',return_value=types.SimpleNamespace(stdout='port 22\n')):
++   with self.assertRaisesRegex(ValueError,'foreign first install file'):self.fresh.prepare_files(self.r)
++  self.assertEqual(path.read_bytes(),g.MYSQL_RECOVERY_POLICY_BYTES)
++ def test_namespace_fresh_rejects_foreign_sibling_before_payload(self):
++  self.namespace_source();self.fresh.verify_source=lambda r:self.source;path=self.guard.path(g.MYSQL_RECOVERY_POLICY);path.parent.mkdir(parents=True);other=path.parent/'foreign.conf';other.write_text('preserve')
++  with mock.patch.object(f.grp,'getgrnam',return_value=types.SimpleNamespace(gr_gid=os.getgid())),mock.patch.object(f,'run',return_value=types.SimpleNamespace(stdout='port 22\n')):
++   with self.assertRaisesRegex(ValueError,'foreign MySQL'):self.fresh.prepare_files(self.r)
++  self.assertEqual(other.read_text(),'preserve');self.assertEqual(self.r['files'],{})
++ def test_namespace_fresh_never_creates_or_repairs_policy_during_inspection(self):
++  self.namespace_source();self.fresh.verify_source=lambda r:self.source
++  with mock.patch.object(f.grp,'getgrnam',return_value=types.SimpleNamespace(gr_gid=os.getgid())),mock.patch.object(f,'run',return_value=types.SimpleNamespace(stdout='port 22\n')):self.fresh.prepare_files(self.r)
++  self.fresh.check_namespace_payload(self.r);self.assertFalse(self.guard.path(g.MYSQL_RECOVERY_POLICY).exists());self.r['files'][g.MYSQL_RECOVERY_POLICY]['before']=self.r['files'][g.MYSQL_RECOVERY_POLICY]['after']
++  with self.assertRaisesRegex(ValueError,'namespace policy payload'):self.fresh.inspect_files(self.r)
++
++ def test_namespace_fresh_actual_file_write_and_interrupted_replay(self):
++  if not sys.platform.startswith('linux') or os.geteuid()!=0:self.skipTest('actual root Linux first-file write acceptance')
++  self.namespace_source();self.fresh.verify_source=lambda r:self.source
++  with mock.patch.object(f.grp,'getgrnam',return_value=types.SimpleNamespace(gr_gid=os.getgid())),mock.patch.object(f,'run',return_value=types.SimpleNamespace(stdout='port 22\n')):self.fresh.prepare_files(self.r)
++  for name in self.r['files']:self.guard.mkdir(self.guard.path(name).parent)
++  self.fresh.write_files(self.r);path=self.guard.path(g.MYSQL_RECOVERY_POLICY);info=path.stat();self.assertEqual(path.read_bytes(),g.MYSQL_RECOVERY_POLICY_BYTES);self.assertEqual((info.st_uid,info.st_gid,info.st_mode&0o777),(0,0,0o644));self.assertEqual([p.name for p in path.parent.iterdir()],[path.name]);self.assertEqual(self.r['phase'],'validating')
++  self.r['phase']='writing';self.fresh.save(self.r);loaded=self.fresh.load();self.fresh.write_files(loaded);self.assertEqual(path.stat().st_ino,info.st_ino);self.assertEqual(path.read_bytes(),g.MYSQL_RECOVERY_POLICY_BYTES)
++
++if __name__=='__main__':unittest.main()
 --- a/packaging/test_native_build_directories.py
 +++ b/packaging/test_native_build_directories.py
 @@ -1,15 +1,57 @@
