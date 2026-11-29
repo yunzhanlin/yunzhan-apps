@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-27T06:22:17Z",
+  "generated_at": "2026-11-29T09:21:49Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -84,31 +84,31 @@
     },
     {
       "id": "daily-report",
-      "name": "aaPanel Daily Report",
+      "name": "每日运维报告",
       "category": "professional",
-      "version": "1.4.1",
-      "summary": "按所选时区和当地时间生成资源、任务、流量、安全与证书日报，保留历史与投递记录。支持签名 Webhook 与强制 TLS/STARTTLS 的 SMTP 脱敏通知。SMTP 250 表示中继接收。",
+      "version": "1.4.2",
+      "summary": "按所选时区和当地时间保存运维日报，首次打开自动读取历史并可核验导出 JSON。提供独立邮件与 Webhook 配置工作区、加密凭据、持久队列和实际发送记录；新邮件通道默认关闭。需支持生成时间与推送工作区的新版面板；SMTP 250 表示中继接收。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "panel-module",
       "target": "daily-report",
       "manage_route": "app-modules",
       "capabilities": [
-        "资源摘要",
-        "任务故障摘要",
-        "流量与安全摘要",
+        "资源与网站摘要",
+        "任务故障与安全摘要",
         "证书到期检查",
-        "每日持久化",
-        "按日期历史日报",
         "按时区和当地时间生成",
-        "执行历史",
-        "签名 Webhook 脱敏推送",
-        "持久队列与退避重试",
-        "接收端确认与投递记录",
-        "TLS/STARTTLS SMTP 与测试日报"
+        "按日期持久历史",
+        "核验后 JSON 导出",
+        "推送通道配置入口",
+        "TLS/STARTTLS SMTP",
+        "签名 Webhook",
+        "加密凭据与持久队列",
+        "失败重试与送达记录",
+        "窄屏网页管理"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/daily-report/1.4.1/manifest.json",
-      "sha256": "20b7504ac7d0c7b5092d08e7e15f5c0c92a12ecf8b0f158dd8d3ddd5ebf0f747"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/daily-report/1.4.2/manifest.json",
+      "sha256": "5302f386993adf41cd9a11ce2f8ad09522dfc552f627fb7ccd6b3fe8266b9e34"
     },
     {
       "id": "disk-analysis",
@@ -794,21 +794,24 @@
       "id": "redis",
       "name": "Redis",
       "category": "deployment",
-      "version": "8.2.11-compat1",
-      "summary": "安装 Redis 官方 8.2.11，支持回环监听的独立实例、ACL 凭据、AOF、内存限制和键浏览。现有实例保留原版本及数据。",
+      "version": "8.2.11-compat3",
+      "summary": "安装 Redis 官方 8.2.11，支持经过事务恢复兼容修复的 AOF、RDB 快照、应用 ACL 凭据及多类型键管理；旧实例启动前独立保留原配置，凭据和数据不变。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "runtime",
       "target": "redis-8.2.11",
       "manage_route": "databases",
       "capabilities": [
-        "多实例",
-        "AOF",
+        "独立实例与回环监听",
+        "应用 ACL 凭据",
+        "AOF 与 RDB 快照",
         "内存限额",
-        "键浏览"
+        "键扫描与多类型预览",
+        "文本及哈希字段编辑",
+        "AOF 事务恢复兼容修复"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/redis/8.2.11-compat1/manifest.json",
-      "sha256": "5855414bbdde16d61e9a05d17c056f295d6c9ee9671b865f7789cd3cf830ea03"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/redis/8.2.11-compat3/manifest.json",
+      "sha256": "fd023315b7a5a3daffce364b70997ccf3150c6be2ffdcaec84f485e747da0e54"
     },
     {
       "id": "site-diagnosis",

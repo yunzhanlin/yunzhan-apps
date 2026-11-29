@@ -1,3 +1,4 @@
+import {validateNewWebManifest} from './new-web-releases-contract.mjs';
 import{currentCandidateSchema,assertCurrentContracts}from'./current-contract-schema.mjs';
 import { ACTIVE_APPLICATION_COUNT, assertActiveApplications } from './active-apps.mjs';
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -27,7 +28,7 @@ if(source.apps.length!==ACTIVE_APPLICATION_COUNT)throw Error('active catalogue m
 await mkdir(path.join(output, "dist"), { recursive: true });
 const catalog = { schema_version: 1, generated_at: source.generated_at, repository: source.repository, apps: [] };
 for (const app of [...source.apps].sort((a, b) => a.id.localeCompare(b.id))) {
-  const errors = validateManifest(app);
+  const errors = validateNewWebManifest(app);
   if (errors.length) throw new Error(`${app.id || "<unknown>"}: ${errors.join(", ")}`);
   const relative = `apps/${app.id}/${app.version}/manifest.json`;
   const body = pretty(app);

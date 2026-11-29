@@ -1,3 +1,4 @@
+import {historicalWebPredecessor} from './historical-web-predecessor.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -27,7 +28,7 @@ export function pm2MaintenanceCases(root){
  for(const [name,mutate]of mutations){const manifest=structuredClone(current);mutate(manifest);cases.push({name,manifest,valid:false});}
  for(const version of ['7.0.4.0','7.0.4-compat9.0','7.0.4-compat11','7.0.5','99.0.0']){const manifest=structuredClone(current);manifest.version=version;delete manifest.required_panel_features;cases.push({name:'unbound-new-version:'+version,manifest,valid:false});}
  for(const a of stable.apps)cases.push({name:'stable50:'+a.id,manifest:a,valid:true});
- for(const a of candidateSource(stable,overrides).apps)cases.push({name:'candidate50:'+a.id,manifest:a,valid:true});
+ for(const a of historicalWebPredecessor(root).apps)cases.push({name:'candidate50:'+a.id,manifest:a,valid:true});
  return cases;
 }
 

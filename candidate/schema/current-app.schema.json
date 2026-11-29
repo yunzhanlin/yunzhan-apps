@@ -198,7 +198,9 @@
           "website-analytics-geography-v1",
           "website-analytics-layout-heatmap-v1",
           "website-analytics-period-comparison-v1",
-          "website-analytics-session-activity-v1"
+          "website-analytics-session-activity-v1",
+          "daily-report-outbound-workspace-v1",
+          "redis-aof-transaction-replay-v1"
         ]
       }
     },
@@ -598,7 +600,7 @@
           "const": "daily-report"
         },
         "version": {
-          "const": "1.4.1"
+          "const": "1.4.2"
         },
         "stage": {
           "const": "ready"
@@ -645,7 +647,8 @@
         },
         "required_panel_features": {
           "const": [
-            "daily-report-schedule-v1"
+            "daily-report-schedule-v1",
+            "daily-report-outbound-workspace-v1"
           ]
         }
       },
@@ -3329,14 +3332,15 @@
         "delivery",
         "compatibility",
         "health",
-        "uninstall"
+        "uninstall",
+        "required_panel_features"
       ],
       "properties": {
         "id": {
           "const": "redis"
         },
         "version": {
-          "const": "8.2.11-compat1"
+          "const": "8.2.11-compat3"
         },
         "stage": {
           "const": "ready"
@@ -3380,15 +3384,15 @@
             "preserve_data": true,
             "reference_check": true
           }
+        },
+        "required_panel_features": {
+          "const": [
+            "redis-aof-transaction-replay-v1"
+          ]
         }
       },
       "not": {
         "anyOf": [
-          {
-            "required": [
-              "required_panel_features"
-            ]
-          },
           {
             "required": [
               "rule_feeds"
