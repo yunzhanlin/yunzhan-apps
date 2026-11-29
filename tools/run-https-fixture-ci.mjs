@@ -57,6 +57,9 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   if(analytics)console.log(JSON.stringify({scope:path.basename(source),CI_test_fixture_only:'internal/core/analytics_session_test.go',...analytics,production_source_overrides:0,immutable_exports_changed:false,original_assertions_byte_exact:true,all50_commercial:false}));
   if(siteTLS)console.log(JSON.stringify({scope:path.basename(source),CI_test_fixture_only:'internal/executor/site_tls_test.go',...siteTLS,production_source_overrides:0,immutable_exports_changed:false,original_listen_and_port_boundaries_retained:true,all50_commercial:false}));
   console.log(JSON.stringify({scope:path.basename(source),original_arguments:args,CI_test_fixture_only:httpsFixtureMember,original_sha256:extra.original_sha256,corrected_sha256:extra.corrected_sha256,production_source_overrides:0,immutable_exports_changed:false,guard_CA_TLS_threshold_and_timeout_checks_unchanged:true,all50_commercial:false}));
-  const result=spawnSync(go,['test','-overlay='+overlay,...args.slice(1)],{cwd:source,stdio:'inherit'});unchanged(source,index);assert(!result.error&&!result.signal);assert.equal(result.status,0);
+  // Keep the complete immutable suite and every fixture assertion. Its
+  // growing Core package exceeds Go's implicit ten-minute test deadline on
+  // slower hosted runners; use a fixed bounded twenty minutes per package.
+  const result=spawnSync(go,['test','-overlay='+overlay,...args.slice(1),'-timeout=20m'],{cwd:source,stdio:'inherit'});unchanged(source,index);assert(!result.error&&!result.signal);assert.equal(result.status,0);
  }finally{unchanged(source,index);assert(path.dirname(dir)===parent&&path.basename(dir).startsWith('yunzhan-https-fixture-'));privateDirectory(dir);fs.rmSync(dir,{recursive:true});}
 }

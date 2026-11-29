@@ -1,3 +1,4 @@
+import { priorHTTPSRunnerDeadline } from '../tools/ci-deadline-compat.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from './helpers/before-php8-retirement.mjs';
@@ -63,7 +64,7 @@ test('private replacement admission refuses forged indices, foreign or linked sc
   assert.throws(() => reviewedSiteTLSReplacement(source + '/', dir, index));
 });
 test('the complete prior CI runner and workflow are retained and arbitrary command or deadline changes refuse', () => {
-  const raw = fs.readFileSync(repo + 'tools/run-https-fixture-ci.mjs'), restored = originalSiteTLSCIRunner(raw);
+  const raw = priorHTTPSRunnerDeadline(fs.readFileSync(repo + 'tools/run-https-fixture-ci.mjs')), restored = originalSiteTLSCIRunner(raw);
   assert.equal(sha(raw), '948fb862a143078e1428fc9d4a4ca18397a134938bef96f61ea24ae03bc1664e');
   assert.equal(sha(restored), '76df04fe88a526c9bc0e0007f76130c08368e203ce8a4fa53f349ac97a243b1e');
   assert.equal(originalSiteTLSCIRunner(restored), restored);

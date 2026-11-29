@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  actual-current40-abi:
+  historical-before-redis-aof-abi:
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -32,8 +32,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Actual current40 original-key manifests with exact current SDK and zero skip
-        run: node tools/run-active40-abi-ci.mjs "$(command -v go)" "$GITHUB_WORKSPACE/.ci/current-source/candidate/panel-integration-compose-signed-image"
+      - name: Historical signed40 before Redis AOF with exact older SDK and zero skip
+        run: node tools/run-active40-abi-ci.mjs "$(command -v go)" "$GITHUB_WORKSPACE/.ci/current-source/candidate/panel-integration-compose-signed-image" --historical-before-redis-aof
+  actual-current40-published-abi:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 1.27.2
+          cache: false
+      - name: Current40 with complete original-key authenticated programme source and zero skip
+        run: python3 tools/run-published40-abi-ci.py "$(command -v go)"
   memcached-retirement-handler-models-amd64:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

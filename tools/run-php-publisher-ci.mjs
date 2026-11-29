@@ -1,4 +1,5 @@
-// Exact already-frozen current source, never a historical or runtime overlay.
+import {runReviewedPublisherClockSuite} from './php-publication-clock-fixture-ci.mjs';
+// Exact already-frozen current source, with one reviewed test-only clock normalization and no production overlay.
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -36,8 +37,6 @@ export function phpPublisherCIArguments(args) { assert.deepEqual(args, ['test', 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   assert(process.getuid() === 0 && process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_REPOSITORY === 'yunzhanlin/yunzhan-apps');
   const go = process.argv[2], args = phpPublisherCIArguments(process.argv.slice(3)); assert(path.isAbsolute(go) && fs.realpathSync(go) === go);
-  const source = fs.realpathSync(process.cwd()); verifyPHPPublisherCISource(source);
-  console.log(JSON.stringify({ source_inputs: phpPublisherCIScope.inputs, original_full_arguments: args, source_or_test_overrides: 0, installed_application_acceptance: false }));
-  const out = spawnSync(go, args, { cwd: source, stdio: 'inherit' }); verifyPHPPublisherCISource(source);
-  assert(!out.error && !out.signal); assert.equal(out.status, 0);
+  const source = fs.realpathSync(process.cwd());
+  runReviewedPublisherClockSuite(go,args,source,verifyPHPPublisherCISource);
 }

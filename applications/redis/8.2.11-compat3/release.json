@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "application": "redis",
+  "application_version": "8.2.11-compat3",
+  "required_panel_feature": "redis-aof-transaction-replay-v1",
+  "panel_version": "0.1.0-dev.731-m808",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "programme_tag": "v0.1.0-dev.731-m808",
+  "base_repository_commit": "afd0ddf73a28f524fec81647630b4605657bc686",
+  "base_source_prefix": "panel-integration",
+  "overlay_files": {
+    "cmd/executor/main.go": "99d34e443923b8e8af02c77d5c7b0df8cd6fca57ad8c54f3ece8884ab283971c",
+    "dev/panel-redis@.service": "39b7cc04cf4cec02cf712d69fa684f71a30cc2081343bcda27a66e25a58cc25a",
+    "internal/appcatalog/panel_features.go": "8326ef0b5d5cb1ede323a895eef40c6bb1b8e7a0cce2f2e958edce6249f134ca",
+    "internal/appcatalog/redis_aof_features.go": "502e1f8617233e655f4da1f4332a3bea072aad592f6010d38516ea9809e4d372",
+    "internal/appcatalog/redis_aof_features_test.go": "6766cf11f1f9f65aaf0ffa7e124f7ff3d491f01881a1fd775f095bdaa256ce9a",
+    "internal/core/app_registry_install_replay.go": "792fbd4652204daf90d7fffcbe69715b17b8caaad2c17c6499f8a50694a7a681",
+    "internal/core/app_registry_pending_binding_test.go": "49ff4af9ad1f01b0bc00629e0d35c9a030eba951e5ca0e4c346e50a51a6fc0d0",
+    "internal/core/load_balance_stream_install_upgrade.go": "bcf85e8d9ad5e1d7fd7276b7dced9a76d4447c153f9554760094f923b5461ce9",
+    "internal/core/load_balance_stream_install_upgrade_test.go": "40a7f5fc2c4588eb17bfde59ddf64651fa6210557461a168160c3de8f8ac234a",
+    "internal/core/redis.go": "2f76a57558fbb7b592b67fb84b6531573da9cdac9214668c069e24d02b632d28",
+    "internal/core/redis_auth.go": "31d93d7c984909795b8998f7510d2728666b998cf857057734918df2352876ad",
+    "internal/core/redis_auth_test.go": "7c42b31e01f039204d4aa6e4e483abce1e836b43d051d4eaa79702c18de2fd99",
+    "internal/core/redis_persistence.go": "d24e46da048ef5c36d9efd3083a695fe153acbb92b724d9374ce6776db59a78c",
+    "internal/core/redis_persistence_test.go": "a15750bde258664f067c4f1c8a0e005e8e151e06da9c6136660f9fb2c68eb7ba",
+    "internal/executor/redis_aof_replay_linux.go": "7e52d0deb6fe1fb3a055fab03cfc0cd93d980ec24007a43b605bc8460e6bbd17",
+    "internal/executor/redis_aof_replay_linux_test.go": "ca16766499da0d75b0ac65f909811760648ec0dade79ec1179041c93235874ea",
+    "internal/executor/redis_auth_linux.go": "9732d5a9fac1456d7e7af0f6a6ebdec53b0f9ab181b562a970fd6d997b0897a7",
+    "internal/executor/redis_auth_linux_test.go": "b2a6b526b33aec2cdf54a633811cd45c246deb5b74a090db2406463758609ddc",
+    "internal/executor/redis_auth_native_qa_linux_test.go": "a8e3f6d3258412ec94c6828db3ae52d4aba5257fd190ba36afd5115b64ac3db5",
+    "internal/executor/redis_key_transport_native_linux_test.go": "6ef7d251e91acabf21a99cb236558f103b9e3bb2d5100b811e03b3a5cad1570b",
+    "internal/executor/redis_keys_linux.go": "ef7b97394f04b7db6dc812f275597f10f33b3bef55b6491ada303c3244e195e3",
+    "internal/executor/redis_linux.go": "cd428e7fae5d03a73ec3b655e42526f43e11125a217de7425f10669bff193f66",
+    "internal/executor/redis_peer_kernel_linux_test.go": "23ed8c0c77e674d17909c6d7d6c34c768683ef58b4b5c7622d5c4c35d1a47f33",
+    "internal/executor/redis_peer_linux_test.go": "dfd525e8b2687303c8a0aa9a7fd3533d47bd737f62e6370ea59ad9d436877ab6",
+    "internal/executor/redis_peer_state_linux.go": "14c308d63d4d2bd7fe8ada402bbb493860e5e87d45fe860d282156bbe9e324fc",
+    "internal/executor/redis_peer_transport_linux.go": "4a758cf4f0fa2b651ba188c695dc8e4a04dcb198fc003eb497d54463c3c3a7ec",
+    "internal/executor/redis_persistence_linux.go": "3bd934ac71c28c5d17e92fba0c1f099e53eea4eeec6c9591bab9112d04eb218a",
+    "internal/executor/redis_persistence_linux_test.go": "1037afa15401f91280f9e45506d6c63f34fc84cac0c090dcdfcf0a50562fb21f",
+    "internal/executor/redis_privilege_linux.go": "584a1acb53895b7f66b0992bb4fe445ddd5b3674528fb2c106fca8e55bf5d119",
+    "internal/executor/redis_privilege_linux_test.go": "37794da267051538c5f5d94ef556526851a4cca98aba8db1fd9719344df944ff",
+    "internal/executor/redis_privilege_native_qa_linux_test.go": "a664ba1c84dd1bd53d0e3297cd8fd0ab7bbddf42e2b4065cd26824eb466d55d6",
+    "internal/executor/redis_resp_linux.go": "877f84d141ed46a62e7a3b70aa12aaa425fbbe2ebea7502a4d89fddc1578e7cb",
+    "internal/runtimecatalog/node_redis_test.go": "f4cfaec33e636af541edbb197abe30682b74f79da5906e2f5be249727c7fb075",
+    "internal/runtimecatalog/redis.go": "1877389a2f53d60c8ed4d7eebf7b08d51e91a206729585cea1671b4061143d6f",
+    "packaging/build-release.sh": "8422c03b2e39973aa3b4d46c0519229f364a6419ce2dbaf47476c2b84e0a6613",
+    "packaging/fresh-install.py": "8bc4e784f22d9979de5b51385fe529b873bb9e2417bfa6490fdc2224febb528c",
+    "packaging/install.sh": "4efb01b40a8397b9377ebcb5b2bfb7f99277680f195034244fb356b6c8a98d1d",
+    "packaging/native-build-directories.py": "288047fd4492fe78332e5a34f7601273b278a4390dd5c78edd842f5b976797ee",
+    "packaging/test_fresh_install.py": "1a82bb6b0b924cffac6bf478febf3ef598d0b8fd84be031d38beca61ca845945",
+    "packaging/test_native_build_directories.py": "2f47156d41b80fe95f71aa9fe182954ff2d0d0e820ec9e26927587d78ddf8b9c",
+    "scripts/historical-contract-file.mjs": "c8ae4e8619569d56d89f958d3ee2342f711977023ad94beb5867313826cd03bd",
+    "scripts/integration-baseline-hunks.json": "8942d46f93e4481fa77e211eac13e99414e9a11a7743d4bbdb817364c723a40b",
+    "scripts/integration-baseline.mjs": "037f9effe450b8a99ff1e7d3e4cca6f874421880e95ea5a33bb59a4bdbe74ac5",
+    "scripts/test-redis-aof-replay.mjs": "f41e6278956b940f5c6f842815e4e9a7f5119131aa855ede744cfc91ed9c894b",
+    "scripts/test-redis-credentials.mjs": "e091d390c57005f7465c0824816775deffc0bbb1d0d6eb52dde8b3251f4c2abf",
+    "scripts/test-redis-scope.mjs": "26926d2e6c9e4bcbe4cdabd5612e1c567b6caddf238210e2b25c029f1017f8fb",
+    "scripts/test-software-routing.mjs": "52786f06157f8f834847ea2e90a848819fdb21e571d71d56202da38d3b7e1e3b",
+    "web/src/App.vue": "3bdaf72500e1c8e17f759790e36a8b70db13a1bf92324c04b515ccabc5cc5d9d",
+    "web/src/RedisManager.vue": "a34134f5c5160d6cd8dbbfa698eee85f1286f3e31727088e46a593c0b6c01357"
+  },
+  "review_overlay_requires_complete_source_archive": true,
+  "programme_archives": {
+    "arm64": {
+      "archive": "panel-0.1.0-dev.731-m808-linux-arm64.tar.gz",
+      "bytes": 31664530,
+      "sha256": "cb181980fa1f1566f954e3d05f94f2d18c980900f3120105dadc121f431fb915",
+      "inputs_sha256": "c855665716b3588671fa955093768747f63465d3660a1b26ed0d3d46329bc3c5",
+      "build_exit": 0
+    },
+    "amd64": {
+      "archive": "panel-0.1.0-dev.731-m808-linux-amd64.tar.gz",
+      "bytes": 33815722,
+      "sha256": "1f4942e7337d9087c0cc80592afda2ffe5679f109ebdd82689eb30d370304c1c",
+      "inputs_sha256": "c855665716b3588671fa955093768747f63465d3660a1b26ed0d3d46329bc3c5",
+      "build_exit": 0
+    }
+  },
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.731-m808-source.tar.gz",
+    "bytes": 14112273,
+    "sha256": "a6b8c63457b73c25f376a50a714a1bc1ef3b57d7496d9bcf43a2635054a68fe6",
+    "source_files": 4389,
+    "inputs_sha256": "c855665716b3588671fa955093768747f63465d3660a1b26ed0d3d46329bc3c5"
+  },
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "application_catalogue_channel": "stable",
+  "full_frozen_builds_passed": true,
+  "native_root_regressions_passed": [
+    "arm64",
+    "amd64"
+  ],
+  "native_original_AOF_copy_replay_passed": [
+    "arm64",
+    "amd64"
+  ],
+  "native_original_absolute_expiry_preserved": true,
+  "default_user_remains_disabled_and_app_admin_denial_tested": true,
+  "serving_unit_configuration_remains_read_only": true,
+  "native_mobile_apps_in_scope": false,
+  "online_acceptance_completed": false,
+  "all40_commercial_accepted": false,
+  "clean_automatic_first_install_passed": [
+    "arm64"
+  ],
+  "clean_first_install_was_private_officially_signed_candidate": true,
+  "clean_first_install_downloaded_from_GitHub": false,
+  "first_install_native_Root_fixture_tests": {
+    "arm64": 34,
+    "amd64": 34,
+    "skipped": 0
+  }
+}
