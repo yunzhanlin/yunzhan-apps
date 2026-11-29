@@ -5,3 +5,5 @@ panel-integration/internal/executor/assets/*.patch -whitespace
 # Immutable release review data retains the exact signed source bytes.
 applications/daily-report/1.4.2/source/** -whitespace
 applications/daily-report/1.4.2/implementation.patch -whitespace
+applications/task-manager/1.3.2/source/** -whitespace
+applications/task-manager/1.3.2/implementation.patch -whitespace

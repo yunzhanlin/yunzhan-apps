@@ -19,5 +19,5 @@ test('an incomplete, aliased, or borrowed Daily capability cannot be published',
 });
 test('current schema retains historical features and exact ordered Daily revision bindings',()=>{
  const schema=JSON.parse(fs.readFileSync(new URL('../schema/current-app.schema.json',import.meta.url)));const features=schema.properties.required_panel_features.items.enum;for(const f of[dailyScheduleFeature,dailyWorkspaceFeature,'redis-aof-transaction-replay-v1'])assert(features.includes(f));
- const condition=schema.allOf.find(c=>JSON.stringify(c).includes('daily-report-outbound-workspace-v1'));assert(condition);assert.equal(condition.then.properties.delivery.properties.target.const,'daily-report');assert.deepEqual(condition.then.oneOf[1].properties.required_panel_features.const,[dailyScheduleFeature,dailyWorkspaceFeature]);
+ const condition=schema.allOf.find(c=>c.then?.properties?.id?.const==='daily-report');assert(condition);assert.equal(condition.then.properties.delivery.properties.target.const,'daily-report');assert.deepEqual(condition.then.oneOf[1].properties.required_panel_features.const,[dailyScheduleFeature,dailyWorkspaceFeature]);
 });

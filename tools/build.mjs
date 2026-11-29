@@ -1,3 +1,4 @@
+import {taskManagerErrors} from './task-manager-contract.mjs';
 import {ACTIVE_APPLICATION_COUNT,assertActiveApplications} from './active-apps.mjs';
 import {dailyReportErrors} from './daily-report-contract.mjs';
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -10,6 +11,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 export const redisAOFReplayFeature = "redis-aof-transaction-replay-v1";
 export function validatePublishedManifest(app) {
   if (!app || typeof app !== "object") return ["manifest object required"];
+  const taskErrors=taskManagerErrors(app);
+  if(taskErrors!==null)return taskErrors;
   const dailyErrors=dailyReportErrors(app);
   if(dailyErrors!==null)return dailyErrors;
   const historical = ["8.2.11", "8.2.11-compat1", "8.2.11-compat2"].includes(app.version);

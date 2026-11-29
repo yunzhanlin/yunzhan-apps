@@ -50,6 +50,11 @@ jobs:
         with:
           go-version: 1.27.2
           cache: false
+      - name: Independent current40 and exact Task/Daily publication schema
+        run: |
+          python3 -m venv "$RUNNER_TEMP/task-publication-schema"
+          "$RUNNER_TEMP/task-publication-schema/bin/pip" install --disable-pip-version-check jsonschema==4.25.1
+          "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-task-schema.py
       - name: Current40 with complete original-key authenticated programme source and zero skip
         run: python3 tools/run-published40-abi-ci.py "$(command -v go)"
   memcached-retirement-handler-models-amd64:
