@@ -1,3 +1,4 @@
+import{candidateCatalogBeforeFTP9}from'../tools/ftp-candidate-predecessor.mjs';
 import {historicalWebPredecessor} from '../tools/historical-web-predecessor.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ test('candidate publication preserves every other app and the original stable so
   assert.equal(current.apps.length,40);
   const stable=execFileSync('git',['show','HEAD:registry/apps.json'],{cwd:root});
   assert(stable.equals(fs.readFileSync(new URL('../registry/apps.json',import.meta.url))));
-  const catalog=read('candidate/dist/catalog-v1.json');
+  const catalog=candidateCatalogBeforeFTP9(read('candidate/dist/catalog-v1.json'));
   for(const old of oldCatalog.apps){
     const app=catalog.apps.find(app=>app.id===old.id);assert(app);
     if(['daily-report','redis'].includes(old.id))continue;

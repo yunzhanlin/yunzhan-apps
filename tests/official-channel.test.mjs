@@ -1,3 +1,4 @@
+import{candidateCatalogBeforeFTP9,candidateSourceBeforeFTP9}from'../tools/ftp-candidate-predecessor.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -25,7 +26,7 @@ test('actual catalogue URLs agree with the publisher channel and immutable versi
 
 test('separate candidate catalogue changes exactly its declared known identities and never mutates stable metadata',async()=>{
   const stable=JSON.parse(await read('registry/apps.json')),patch=JSON.parse(await read('registry/candidate-apps.json'));
-  const before=JSON.stringify(stable),source=candidateSource(stable,patch),catalog=JSON.parse(await read('candidate/dist/catalog-v1.json'));
+  const before=JSON.stringify(stable),source=candidateSourceBeforeFTP9(candidateSource(stable,patch)),catalog=candidateCatalogBeforeFTP9(JSON.parse(await read('candidate/dist/catalog-v1.json')));
   assert.equal(JSON.stringify(stable),before);assert.equal(source.apps.length,40);
   const changes=source.apps.filter((a,i)=>JSON.stringify(a)!==JSON.stringify(stable.apps[i])).map(a=>a.id);
   const expectedOverrides = [

@@ -47,3 +47,6 @@ for app_id, version, old_version in [('daily-report', '1.4.2', '1.4.1'), ('redis
         negative += 1
 assert positive == 4 and negative == 28
 print(json.dumps({'independent_Draft202012': True, 'new_and_original_versions': positive, 'invalid_new_identity_cases_refused': negative, 'historical_schema_unchanged': True}))
+# The same independent validator also checks the subsequently published FTP9.
+import runpy
+runpy.run_path(str(root / 'tools/check-ftp-candidate-schema.py'), run_name='__main__')
