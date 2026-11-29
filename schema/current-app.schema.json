@@ -168,7 +168,9 @@
           "daily-report-schedule-v1",
           "daily-report-outbound-workspace-v1",
           "task-openssh-inventory-v1",
-          "disk-host-cancel-seal-v1"
+          "disk-host-cancel-seal-v1",
+          "pure-ftpd-transfer-history-v1",
+          "pure-ftpd-confined-build-v1"
         ]
       }
     },
@@ -1067,6 +1069,55 @@
               "health",
               "required_panel_features"
             ]
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "pure-ftpd"
+              },
+              "version": {
+                "const": "1.0.54-compat9"
+              },
+              "delivery": {
+                "required": [
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "panel-module"
+                  },
+                  "target": {
+                    "const": "pure-ftpd"
+                  },
+                  "manage_route": {
+                    "const": "app-modules"
+                  }
+                }
+              },
+              "health": {
+                "required": [
+                  "probe",
+                  "target"
+                ],
+                "properties": {
+                  "probe": {
+                    "const": "panel-api"
+                  },
+                  "target": {
+                    "const": "/api/app-modules/pure-ftpd"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "pure-ftpd-transfer-history-v1",
+                  "pure-ftpd-confined-build-v1"
+                ]
+              }
+            }
           }
         ]
       }
@@ -2817,6 +2868,132 @@
           "health",
           "required_panel_features"
         ]
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "id"
+                    ],
+                    "properties": {
+                      "id": {
+                        "const": "pure-ftpd"
+                      }
+                    }
+                  },
+                  {
+                    "required": [
+                      "delivery"
+                    ],
+                    "properties": {
+                      "delivery": {
+                        "required": [
+                          "target"
+                        ],
+                        "properties": {
+                          "target": {
+                            "const": "pure-ftpd"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "required": [
+                  "version"
+                ],
+                "properties": {
+                  "version": {
+                    "not": {
+                      "enum": [
+                        "1.0.50",
+                        "1.0.50-compat1",
+                        "1.0.50-compat2",
+                        "1.0.50-compat3",
+                        "1.0.50-compat4",
+                        "1.0.52",
+                        "1.0.54-compat5",
+                        "1.0.54-compat6"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "enum": [
+                    "pure-ftpd-transfer-history-v1",
+                    "pure-ftpd-confined-build-v1"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "required_panel_features"
+        ],
+        "properties": {
+          "id": {
+            "const": "pure-ftpd"
+          },
+          "version": {
+            "const": "1.0.54-compat9"
+          },
+          "delivery": {
+            "required": [
+              "manage_route"
+            ],
+            "properties": {
+              "provider": {
+                "const": "panel-module"
+              },
+              "target": {
+                "const": "pure-ftpd"
+              },
+              "manage_route": {
+                "const": "app-modules"
+              }
+            }
+          },
+          "health": {
+            "required": [
+              "probe",
+              "target"
+            ],
+            "properties": {
+              "probe": {
+                "const": "panel-api"
+              },
+              "target": {
+                "const": "/api/app-modules/pure-ftpd"
+              }
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "pure-ftpd-transfer-history-v1",
+              "pure-ftpd-confined-build-v1"
+            ]
+          }
+        }
       }
     }
   ]

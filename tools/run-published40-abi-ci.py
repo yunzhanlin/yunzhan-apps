@@ -87,15 +87,27 @@ def main():
     # Retain the original verified731 record. The newer Daily package must
     # be consumed by its independently signed complete732 source, never by
     # rewriting an older release record or adding production overlays.
-    record = json.loads((ROOT / 'applications/daily-report/1.4.2/release.json').read_bytes())
-    assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
-    assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
+    registry = json.loads((ROOT / 'registry/apps.json').read_bytes())
+    ftp = [item for item in registry['apps'] if item['id'] == 'pure-ftpd']
+    assert len(ftp) == 1
+    if ftp[0]['version'] == '1.0.54-compat9':
+        release_root = ROOT / 'applications/pure-ftpd/1.0.54-compat9'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == 'pure-ftpd' and record['application_version'] == ftp[0]['version']
+        assert record['required_panel_features'] == ['pure-ftpd-transfer-history-v1','pure-ftpd-confined-build-v1']
+        assert record['panel_version'] == '0.1.0-dev.738-m808'
+        assert record['source_inputs_sha256'] == 'e102d4386df6bab68fb8d66604529380d05ad989185652c56cbbd6dfe1cda6cc'
+    else:
+        release_root = ROOT / 'applications/daily-report/1.4.2'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
+        assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
     assert record['programme_tag'] == 'v' + version
     assert record['official_programme_publisher_key_sha256'] == KEY_SHA
-    key = ROOT / 'applications/daily-report/1.4.2/panel-release-signing.pub'
+    key = release_root / 'panel-release-signing.pub'
     assert sha(key.read_bytes()) == KEY_SHA
     native, full = record['programme_archives'][arch], record['complete_source_archive']
     assert native['archive'] == 'panel-' + version + '-linux-' + arch + '.tar.gz'
