@@ -382,7 +382,7 @@ func TestRedisPeerKernelWrongOwnerAndUnknownDirectoryNeverRepairOrConnect(t *tes
 				t.Fatal("unsafe peer authorized")
 			}
 			after, _ := os.Lstat(dir)
-			if !redisStableFileInfo(before, after) || server.count(t) != 0 {
+			if !geoStoreStableInfo(before, after) || server.count(t) != 0 {
 				t.Fatal("unsafe state repaired or contacted")
 			}
 			if scenario == "unknown-file" {

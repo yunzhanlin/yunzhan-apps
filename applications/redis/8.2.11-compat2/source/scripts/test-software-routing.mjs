@@ -42,7 +42,7 @@ test('actual Redis store route waits for the mounted manager and drops obsolete 
   const start=app.indexOf('watch([redisManager, view, pendingRedisOpen,');
   const end=app.indexOf('async function openSiteBackup',start);
   const routeStart=app.indexOf('function openRegistryApp('),routeEnd=app.indexOf('async function installRegistryApp',routeStart);
-  const clearStart=app.indexOf('function clearAccessData('),clearEnd=app.indexOf('  cancelAppModuleLoad();',clearStart);
+  const clearStart=app.indexOf('function clearAccessData('),clearEnd=app.indexOf('  inventoryRefreshGate.reset()',clearStart);
   assert(start>=0&&end>start&&routeStart>=0&&routeEnd>routeStart&&clearStart>=0&&clearEnd>clearStart);
   const pending=app.match(/^const pendingRedisOpen = ref<number \| null>\(null\);$/m)?.[0];assert(pending);
   const body=`let accessEpoch=3;${pending}\n${app.slice(start,end)}\n${app.slice(routeStart,routeEnd)}\n${app.slice(clearStart,clearEnd)}}\nreturn {open:openRegistryApp,clear:clearAccessData,pending:pendingRedisOpen};`;

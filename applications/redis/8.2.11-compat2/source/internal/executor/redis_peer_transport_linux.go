@@ -170,7 +170,7 @@ func dialRedisVerifiedAt(ctx context.Context, dir string, account redisServiceAc
 	after, err := observe(ctx)
 	socketAfter, socketErr := redisManagementSocketInfo(directory, account)
 	current, dirErr := os.Lstat(dir)
-	if err != nil || after != before || socketErr != nil || !redisStableFileInfo(socketBefore, socketAfter) ||
+	if err != nil || after != before || socketErr != nil || !geoStoreStableInfo(socketBefore, socketAfter) ||
 		dirErr != nil || !os.SameFile(dirInfo, current) || !redisRuntimeDirectoryInfo(current, account) ||
 		!redisPeerPIDAlive(pidfd) || ctx.Err() != nil {
 		return nil, nil, -1, errRedisPeer
@@ -231,7 +231,7 @@ func redisManagementLease() (*os.File, error) {
 		return nil, errRedisPeer
 	}
 	named, err := os.Lstat(path)
-	if err != nil || !redisStableFileInfo(info, named) {
+	if err != nil || !geoStoreStableInfo(info, named) {
 		return nil, errRedisPeer
 	}
 	ok = true

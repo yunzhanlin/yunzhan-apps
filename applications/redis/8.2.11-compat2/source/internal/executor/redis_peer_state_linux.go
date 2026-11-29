@@ -274,7 +274,7 @@ func redisPeerProcessAt(ctx context.Context, procRoot, binary, config string, ac
 	namedExe, nameErr := os.Lstat(binary)
 	if err != nil || parseErr != nil || next.StartTime != process.StartTime || next.State == "Z" || next.State == "X" || next.State == "x" ||
 		statErr != nil || pathErr != nil || !os.SameFile(before, after) || !os.SameFile(before, named) ||
-		exeErr != nil || nameErr != nil || !redisStableFileInfo(expected, finalExe) || !redisStableFileInfo(finalExe, namedExe) || ctx.Err() != nil {
+		exeErr != nil || nameErr != nil || !geoStoreStableInfo(expected, finalExe) || !geoStoreStableInfo(finalExe, namedExe) || ctx.Err() != nil {
 		return zero, errRedisPeer
 	}
 	procStat, ok := before.Sys().(*syscall.Stat_t)
@@ -300,14 +300,4 @@ func redisManagementIdentity(ctx context.Context, instance core.RedisInstance, a
 		return empty, errRedisPeer
 	}
 	return redisPeerProcessAt(ctx, "/proc", release.Prefix()+"/bin/redis-server", filepath.Join(redisConfig(instance.ID), "redis.conf"), account, unit)
-}
-
-
-func redisStableFileInfo(a, b os.FileInfo) bool {
-	if a == nil || b == nil || !os.SameFile(a, b) || a.Size() != b.Size() || a.ModTime() != b.ModTime() || a.Mode() != b.Mode() {
-		return false
-	}
-	x, xok := a.Sys().(*syscall.Stat_t)
-	y, yok := b.Sys().(*syscall.Stat_t)
-	return xok && yok && x.Uid == y.Uid && x.Gid == y.Gid && x.Nlink == y.Nlink && x.Ctim == y.Ctim
 }

@@ -2,7 +2,9 @@
   "format": 1,
   "application": "redis",
   "application_version": "8.2.11-compat2",
-  "panel_version": "0.1.0-dev.724-m808",
+  "panel_version": "0.1.0-dev.725-m808",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "programme_tag": "v0.1.0-dev.725-m808",
   "base_repository_commit": "afd0ddf73a28f524fec81647630b4605657bc686",
   "base_source_prefix": "panel-integration",
   "overlay_files": {
@@ -12,9 +14,9 @@
     "internal/executor/redis_linux.go": "cd428e7fae5d03a73ec3b655e42526f43e11125a217de7425f10669bff193f66",
     "internal/runtimecatalog/node_redis_test.go": "f4cfaec33e636af541edbb197abe30682b74f79da5906e2f5be249727c7fb075",
     "internal/runtimecatalog/redis.go": "1877389a2f53d60c8ed4d7eebf7b08d51e91a206729585cea1671b4061143d6f",
-    "packaging/build-release.sh": "9ce4751b190315b31a796541b396dd298fe223ca927fe771da3371e87369bf91",
-    "scripts/test-software-routing.mjs": "c137fd002355e3535b2e3ebbf98a385bac1889bc88b3220bcc9202c096d0e9d0",
-    "web/src/App.vue": "5e329bbd566c5068f38767594016bf501d8e6bebc8b4923183edeade4371ae50",
+    "packaging/build-release.sh": "806f83e297ff7537fd06b989ca74d1052d587605b342596e5fedcbebdfd3dfbd",
+    "scripts/test-software-routing.mjs": "52786f06157f8f834847ea2e90a848819fdb21e571d71d56202da38d3b7e1e3b",
+    "web/src/App.vue": "3bdaf72500e1c8e17f759790e36a8b70db13a1bf92324c04b515ccabc5cc5d9d",
     "web/src/RedisManager.vue": "6885ffebef29fe725555e617a3b1dda23005f0c76c521e55f9ae896f81fefc95",
     "internal/core/redis_auth.go": "31d93d7c984909795b8998f7510d2728666b998cf857057734918df2352876ad",
     "internal/core/redis_auth_test.go": "7c42b31e01f039204d4aa6e4e483abce1e836b43d051d4eaa79702c18de2fd99",
@@ -24,10 +26,10 @@
     "internal/executor/redis_auth_linux_test.go": "28349d8cd5a939dc5dc575d24a98701a9556d014c0770e60e89577322725ebd9",
     "internal/executor/redis_auth_native_qa_linux_test.go": "a8e3f6d3258412ec94c6828db3ae52d4aba5257fd190ba36afd5115b64ac3db5",
     "internal/executor/redis_key_transport_native_linux_test.go": "6ef7d251e91acabf21a99cb236558f103b9e3bb2d5100b811e03b3a5cad1570b",
-    "internal/executor/redis_peer_kernel_linux_test.go": "2bb11950cf9566363a8024096bc448e399d01605172a3192794491fe44fff134",
+    "internal/executor/redis_peer_kernel_linux_test.go": "23ed8c0c77e674d17909c6d7d6c34c768683ef58b4b5c7622d5c4c35d1a47f33",
     "internal/executor/redis_peer_linux_test.go": "dfd525e8b2687303c8a0aa9a7fd3533d47bd737f62e6370ea59ad9d436877ab6",
-    "internal/executor/redis_peer_state_linux.go": "ece6c6e475608cb3c5fdccd871c86cfb3b9beca2df231c2ac054a105ee6db695",
-    "internal/executor/redis_peer_transport_linux.go": "3334ec4a92ec22443bedfd0bb05a81505f773da40f6bec71c49abecf65715615",
+    "internal/executor/redis_peer_state_linux.go": "14c308d63d4d2bd7fe8ada402bbb493860e5e87d45fe860d282156bbe9e324fc",
+    "internal/executor/redis_peer_transport_linux.go": "4a758cf4f0fa2b651ba188c695dc8e4a04dcb198fc003eb497d54463c3c3a7ec",
     "internal/executor/redis_persistence_linux.go": "5240bfc68277e5ee772ae2fecd3fa0123501b31d0fffd48b4b365dfbb45b9d19",
     "internal/executor/redis_persistence_linux_test.go": "1037afa15401f91280f9e45506d6c63f34fc84cac0c090dcdfcf0a50562fb21f",
     "internal/executor/redis_privilege_linux.go": "584a1acb53895b7f66b0992bb4fe445ddd5b3674528fb2c106fca8e55bf5d119",
@@ -38,33 +40,41 @@
     "scripts/test-redis-credentials.mjs": "e091d390c57005f7465c0824816775deffc0bbb1d0d6eb52dde8b3251f4c2abf",
     "scripts/test-redis-scope.mjs": "26926d2e6c9e4bcbe4cdabd5612e1c567b6caddf238210e2b25c029f1017f8fb"
   },
+  "review_overlay_requires_complete_source_archive": true,
   "programme_archives": {
     "arm64": {
-      "archive": "panel-0.1.0-dev.724-m808-linux-arm64.tar.gz",
-      "bytes": 18496264,
-      "sha256": "a21f7445531e0ca25cf095d04749e41b2af10bef8ebfd0573ed84b24b177b6da",
-      "inputs_sha256": "48db7f290756f8fcae8e9fc033bd55a12c5370a4b58053805c17faf99f7a42b8",
+      "archive": "panel-0.1.0-dev.725-m808-linux-arm64.tar.gz",
+      "bytes": 31647602,
+      "sha256": "0f5e20d7d1e224a14dab89f2aad34ca73c7539ba7fb8150c730de0ab833e2007",
+      "inputs_sha256": "335d20f10272a87319abdac872529ca1bf304e8af52c5e25036f97adc9942582",
       "build_exit": 0
     },
     "amd64": {
-      "archive": "panel-0.1.0-dev.724-m808-linux-amd64.tar.gz",
-      "bytes": 19946777,
-      "sha256": "3f4fbe693b6faf00b7e39c8c1c75beeb4af41ca4291473e23abd0e9501737e8d",
-      "inputs_sha256": "48db7f290756f8fcae8e9fc033bd55a12c5370a4b58053805c17faf99f7a42b8",
+      "archive": "panel-0.1.0-dev.725-m808-linux-amd64.tar.gz",
+      "bytes": 33800145,
+      "sha256": "77f687a7d584841eabd07800077f31aa2d6188615b70bf5c2f18f7fd1cd8f874",
+      "inputs_sha256": "335d20f10272a87319abdac872529ca1bf304e8af52c5e25036f97adc9942582",
       "build_exit": 0
     }
   },
   "complete_source_archive": {
-    "name": "panel-0.1.0-dev.724-m808-source.tar.gz",
-    "sha256": "1d30c391b369b23910b514ac8225187720b4ad3d142babe739ce9214dc519c31",
-    "source_files": 1271,
-    "inputs_sha256": "48db7f290756f8fcae8e9fc033bd55a12c5370a4b58053805c17faf99f7a42b8"
+    "name": "panel-0.1.0-dev.725-m808-source.tar.gz",
+    "sha256": "fb06b52da8eed0a372e91519dd9d7816074591a56106d0ea1e7743b029047dfb",
+    "source_files": 4383,
+    "inputs_sha256": "335d20f10272a87319abdac872529ca1bf304e8af52c5e25036f97adc9942582"
   },
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "application_catalogue_channel": "stable",
   "full_frozen_builds_passed": true,
   "native_root_regressions_passed": [
     "arm64",
     "amd64"
   ],
+  "native_actual_redis_key_business_passed": [
+    "arm64",
+    "amd64"
+  ],
   "online_acceptance_completed": false,
-  "native_mobile_apps_in_scope": false
+  "native_mobile_apps_in_scope": false,
+  "previous_724_pre_release_withdrawn_after_preflight_rejection": true
 }
