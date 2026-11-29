@@ -1,3 +1,4 @@
+import {verifiedTaskPredecessor} from '../tools/task-predecessor.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {validatePublishedManifest,redisAOFReplayFeature}from'../tools/build.mjs';
 import {validateManifest as historicalValidate}from'../tools/lib.mjs';
@@ -12,6 +13,6 @@ test('current publisher admits only the exact repaired Redis package while the h
  for(const {kind,manifest}of redisAOFNegativeManifests())assert(validatePublishedManifest(manifest).length>0,kind);
 });
 test('all other current applications use the unchanged historical validator',()=>{
- const apps=JSON.parse(fs.readFileSync(new URL('../registry/apps.json',import.meta.url))).apps;
+ const apps=verifiedTaskPredecessor().registry.apps;
  for(const current of apps.filter(a=>a.id!=='redis')){const m=current.id==='daily-report'?JSON.parse(fs.readFileSync(new URL('../dist/apps/daily-report/1.4.0/manifest.json',import.meta.url))):current;assert.deepEqual(validatePublishedManifest(m),historicalValidate(m),m.id);}
 });

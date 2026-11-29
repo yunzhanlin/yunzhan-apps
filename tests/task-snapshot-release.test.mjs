@@ -1,3 +1,4 @@
+import {verifiedTaskPredecessor} from '../tools/task-predecessor.mjs';
 import {catalogBeforeStatistics241} from './previous-statistics-catalog.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ test('Task snapshot patch is independently versioned, preserving the original pa
  assert.equal(sum(JSON.stringify(other)),'d20234c1fa053a58c7b3390be8926260092765baac464697eebfa3ecb7d6102c');
  const old=await read('dist/apps/task-manager/1.2.0/manifest.json');assert.equal(sum(old),'210dc302db5f1c87915a3f20dc96d5c94232cfbd66da229e50ae30e9c7be0600');
  const current=await read('dist/apps/task-manager/1.2.1/manifest.json');assert.equal(sum(current),task.sha256);
- const manifest=JSON.parse(current),registry=JSON.parse(await read('registry/apps.json'));
+ const manifest=JSON.parse(current),registry=verifiedTaskPredecessor().registry;
  assert.deepEqual(manifest,registry.apps.find(a=>a.id==='task-manager'));
  assert(manifest.summary.includes('需要支持 1.2.1 的签名面板'));assert(manifest.capabilities.some(s=>s.includes('不重新采样或改变权限')));
 });
