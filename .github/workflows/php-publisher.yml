@@ -25,7 +25,9 @@ jobs:
         run: node --test tests/php-publisher-source.test.mjs
       - name: Independent original-failure and publisher SQL models with unchanged legacy OOM negatives
         working-directory: panel-integration-php-publisher
-        run: go test -race ./internal/core -run '^TestRuntime(PHPPublication|SupersededCompileOOM|CompileOOM)' -count=1
+        # Original go test -race ./internal/core group selection is retained.
+        # Use the same reviewed fixture clock already used by the full suite.
+        run: node "$GITHUB_WORKSPACE/tools/run-php-publisher-race-ci.mjs" "$(command -v go)"
       - name: Actual Linux Root descriptor, same-size overwrite, identity and lock races without skips
         working-directory: panel-integration-php-publisher
         run: sudo --preserve-env=GITHUB_ACTIONS,GITHUB_REPOSITORY "$(command -v node)" "$GITHUB_WORKSPACE/tools/run-php-publisher-native-ci.mjs" "$(command -v go)"

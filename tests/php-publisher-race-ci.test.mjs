@@ -1,0 +1,10 @@
+import test from'node:test';import assert from'node:assert/strict';import fs from'node:fs';
+import{publisherCoreRaceArguments,publisherCoreRaceTests,verifyPublisherCoreRaceEvents}from'../tools/run-php-publisher-race-ci.mjs';
+test('PHP original five Core groups retain race detection, full original regex, count1 and every actual event',()=>{
+ assert.deepEqual(publisherCoreRaceArguments(),['test','-race','-json','./internal/core','-run','^TestRuntime(PHPPublication|SupersededCompileOOM|CompileOOM)','-count=1']);const events=[];
+ for(const Test of publisherCoreRaceTests){events.push({Action:'run',Test});for(let i=0;i<25;i++)events.push({Action:'run',Test:Test+'/case'+i},{Action:'pass',Test:Test+'/case'+i});events.push({Action:'pass',Test});}events.push({Action:'pass',Package:'local/panel/internal/core'});assert.deepEqual(verifyPublisherCoreRaceEvents(events),{top_level:5,including_subtests:130,failures:0,skips:0});
+ for(const changed of[[],events.slice(1),[...events,{Action:'skip'}],[...events,{Action:'fail'}],events.filter(e=>e.Test!==publisherCoreRaceTests[0]),events.map(e=>e.Test===publisherCoreRaceTests[0]?{...e,Test:'ForeignTest'}:e),[...events.slice(0,-1),{Action:'pass',Package:'foreign'}]])assert.throws(()=>verifyPublisherCoreRaceEvents(changed));
+});
+test('PHP Core race CI actually invokes the reviewed clock helper and keeps every frozen production check',()=>{
+ const runner=fs.readFileSync(new URL('../tools/run-php-publisher-race-ci.mjs',import.meta.url),'utf8'),workflow=fs.readFileSync(new URL('../.github/workflows/php-publisher.yml',import.meta.url),'utf8');assert(workflow.includes('run: node "$GITHUB_WORKSPACE/tools/run-php-publisher-race-ci.mjs" "$(command -v go)"'));assert(runner.includes('reviewedPublisherClockReplacement(source,dir,index)'));assert(runner.includes('verifyPHPPublisherCISource(source)'));assert(runner.includes('verifyPublisherCoreRaceEvents(events)'));assert(runner.includes('assert.equal(result.status,0)'));assert(!/continue-on-error|TestNone|reset-failed/.test(runner+workflow));
+});
