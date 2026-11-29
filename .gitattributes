@@ -1,3 +1,7 @@
 # Unified diffs retain a single-space marker for context-only blank lines.
 # These vendored patch assets are data; stripping that marker breaks patching.
 panel-integration/internal/executor/assets/*.patch -whitespace
+
+# Immutable release review data retains the exact signed source bytes.
+applications/daily-report/1.4.2/source/** -whitespace
+applications/daily-report/1.4.2/implementation.patch -whitespace

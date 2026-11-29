@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {validatePublishedManifest}from '../tools/build.mjs';
+import {validateManifest as historical}from '../tools/lib.mjs';
+import {dailyScheduleFeature,dailyWorkspaceFeature}from '../tools/daily-report-contract.mjs';
+const app=JSON.parse(fs.readFileSync(new URL('../registry/apps.json',import.meta.url))).apps.find(a=>a.id==='daily-report');
+test('published Daily142 requires exactly the real schedule and outbound workspace handlers',()=>{
+ assert.equal(app.version,'1.4.2');assert.deepEqual(app.required_panel_features,[dailyScheduleFeature,dailyWorkspaceFeature]);assert.deepEqual(validatePublishedManifest(app),[]);assert(historical(app).length>0);
+ const old=JSON.parse(fs.readFileSync(new URL('../dist/apps/daily-report/1.4.0/manifest.json',import.meta.url)));assert.deepEqual(validatePublishedManifest(old),historical(old));assert.deepEqual(historical(old),[]);
+ const schedule=structuredClone(app);schedule.version='1.4.1';schedule.required_panel_features=[dailyScheduleFeature];assert.deepEqual(validatePublishedManifest(schedule),[]);
+});
+test('an incomplete, aliased, or borrowed Daily capability cannot be published',()=>{
+ for(const kind of['missing','empty','schedule-only','workspace-only','duplicate','reordered','unknown-feature','foreign-id','foreign-target','foreign-provider','foreign-route','future','version-alias','old-label','extra-field']){
+  const m=structuredClone(app);
+  switch(kind){case'missing':delete m.required_panel_features;break;case'empty':m.required_panel_features=[];break;case'schedule-only':m.required_panel_features=[dailyScheduleFeature];break;case'workspace-only':m.required_panel_features=[dailyWorkspaceFeature];break;case'duplicate':m.required_panel_features=[dailyScheduleFeature,dailyScheduleFeature];break;case'reordered':m.required_panel_features.reverse();break;case'unknown-feature':m.required_panel_features.push('daily-unknown-v1');break;case'foreign-id':m.id='other';break;case'foreign-target':m.delivery.target='other';break;case'foreign-provider':m.delivery.provider='runtime';break;case'foreign-route':m.delivery.manage_route='settings';break;case'future':m.version='1.4.3';delete m.required_panel_features;break;case'version-alias':m.version='1.4.2-compat1';break;case'old-label':m.version='1.4.0';break;case'extra-field':m.accepted=true;break;}
+  assert(validatePublishedManifest(m).length>0,kind);
+ }
+});
+test('current schema retains historical features and exact ordered Daily revision bindings',()=>{
+ const schema=JSON.parse(fs.readFileSync(new URL('../schema/current-app.schema.json',import.meta.url)));const features=schema.properties.required_panel_features.items.enum;for(const f of[dailyScheduleFeature,dailyWorkspaceFeature,'redis-aof-transaction-replay-v1'])assert(features.includes(f));
+ const condition=schema.allOf.find(c=>JSON.stringify(c).includes('daily-report-outbound-workspace-v1'));assert(condition);assert.equal(condition.then.properties.delivery.properties.target.const,'daily-report');assert.deepEqual(condition.then.oneOf[1].properties.required_panel_features.const,[dailyScheduleFeature,dailyWorkspaceFeature]);
+});

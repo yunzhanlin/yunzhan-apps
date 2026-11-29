@@ -55,7 +55,9 @@ test('published manifest OS values are permitted by the schema',async()=>{
 });
 test('daily SMTP publishes independent version and truthful transport/security boundaries',async()=>{
  const [registry,contracts]=await Promise.all([load('../registry/apps.json'),load('../registry/functional-contracts.json')]);
- const manifest=registry.apps.find(a=>a.id==='daily-report'),contract=contracts.apps.find(a=>a.id===manifest.id);
+ const manifest=await load('../dist/apps/daily-report/1.4.0/manifest.json'),contract=contracts.apps.find(a=>a.id===manifest.id);
+ // Preserve the original SMTP1.4.0 assertions against its immutable published endpoint.
+ const current=registry.apps.find(a=>a.id==='daily-report');assert.equal(current.version,'1.4.2');assert.deepEqual(current.required_panel_features,['daily-report-schedule-v1','daily-report-outbound-workspace-v1']);
  assert.equal(manifest.version,'1.4.0');
  assert(manifest.capabilities.some(s=>s.includes('TLS/STARTTLS SMTP')));
  assert.match(manifest.summary,/250.*中继接收/);

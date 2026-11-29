@@ -84,15 +84,18 @@ def main():
     arch = {'x86_64': 'amd64', 'aarch64': 'arm64'}[platform.machine()]
     go = Path(sys.argv[1]).resolve(strict=True)
     assert go.is_file()
-    record = json.loads((ROOT / 'applications/redis/8.2.11-compat3/release.json').read_bytes())
-    assert record['application_version'] == '8.2.11-compat3'
-    assert record['required_panel_feature'] == 'redis-aof-transaction-replay-v1'
+    # Retain the original verified731 record. The newer Daily package must
+    # be consumed by its independently signed complete732 source, never by
+    # rewriting an older release record or adding production overlays.
+    record = json.loads((ROOT / 'applications/daily-report/1.4.2/release.json').read_bytes())
+    assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
+    assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
     assert record['programme_tag'] == 'v' + version
     assert record['official_programme_publisher_key_sha256'] == KEY_SHA
-    key = ROOT / 'applications/redis/8.2.11-compat3/panel-release-signing.pub'
+    key = ROOT / 'applications/daily-report/1.4.2/panel-release-signing.pub'
     assert sha(key.read_bytes()) == KEY_SHA
     native, full = record['programme_archives'][arch], record['complete_source_archive']
     assert native['archive'] == 'panel-' + version + '-linux-' + arch + '.tar.gz'
@@ -142,7 +145,7 @@ def main():
                     dest.chmod(item.mode)
         assert json.loads((source / 'SOURCE_INPUTS.json').read_bytes()) == index
         count = verify_source(source, index)
-        assert count == full['source_files'] and count >= 4389
+        assert count == full['source_files'] and count >= 4392
         observer = source / 'internal/appcatalog/current_active40_external_observer_test.go'
         with observer.open('xb') as out:
             out.write((ROOT / 'tests/active40-consumer-observer.go').read_bytes())
