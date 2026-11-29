@@ -97,3 +97,5 @@ test('CI preserves the entire original workflow, full Go arguments and every oth
   assert.equal(driver.split(added).length, 2); driver = driver.replace(added, () => original);
   assert.equal(sha(driver), '001e9cf0bc075ecc215b49f6ac72d001bc87da018c65c82dfff3517551f27a30');
 });
+
+test('historical report matrix follows the actual fixture day across later CI months without changing assertion bytes',()=>{assert(analyticsFixturePlan.insert.includes('fixtureClock := time.Now().UTC()'));assert(analyticsFixturePlan.insert.includes('fixtureYear, fixtureMonth, fixtureDay := fixtureClock.Date()'));assert(!analyticsFixturePlan.insert.includes('time.Date(2026,'));assert(analyticsFixturePlan.insert.includes('fixtureDay-1'));assert(originalAnalyticsSessionFixture(correctAnalyticsSessionFixture(raw)).equals(raw));});
