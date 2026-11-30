@@ -98,7 +98,19 @@ def main():
     docker = next(item for item in catalog['apps'] if item['id'] == 'docker-manager')
     pma = next(item for item in catalog['apps'] if item['id'] == 'phpmyadmin')
     openlitespeed = next(item for item in catalog['apps'] if item['id'] == 'openlitespeed')
-    if pma['version'] == '5.2.3-compat3' and openlitespeed['version'] == '1.9.4-compat3':
+    elastic = next(item for item in catalog['apps'] if item['id'] == 'elasticsearch')
+    if elastic['version'] == '9.5.7-compat1':
+        release_root = ROOT / 'applications/elasticsearch/9.5.7-compat1'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == elastic['id'] and record['application_version'] == elastic['version']
+        assert record['application_catalogue_channel'] == CHANNEL and record['required_panel_features'] == []
+        assert record['panel_version'] == '0.1.0-dev.767-c808candidate11'
+        assert record['source_commit'] == 'fe20cc69bebe8cd602319e1d59d57591ba6827e1'
+        assert record['source_inputs_sha256'] == 'f0b8e4f76e7786d0ae276045e3d2de6a77f5f3adebe29a526fa03584008f2728'
+        manifest = PUBLICATION / 'dist/apps/elasticsearch/9.5.7-compat1/manifest.json'
+        assert sha(manifest.read_bytes()) == record['manifest_sha256'] == elastic['sha256'] == '82774c39afa10bd72a2829df3b571138cfa5382135dc7a701f1fa29e651517f2'
+        assert json.loads(manifest.read_bytes())['delivery']['target'] == 'elasticsearch-957-snapshot'
+    elif pma['version'] == '5.2.3-compat3' and openlitespeed['version'] == '1.9.4-compat3':
         release_root = ROOT / 'applications/phpmyadmin/5.2.3-compat3'
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['panel_version'] == '0.1.0-dev.765-c808candidate10'
