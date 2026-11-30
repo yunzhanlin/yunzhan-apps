@@ -170,7 +170,11 @@
           "task-openssh-inventory-v1",
           "disk-host-cancel-seal-v1",
           "pure-ftpd-transfer-history-v1",
-          "pure-ftpd-confined-build-v1"
+          "pure-ftpd-confined-build-v1",
+          "nfs-site-archive-preflight-v1",
+          "nfs-fixed-service-entry-v1",
+          "nfs-native-client-config-v1",
+          "nfs-native-store-update-v1"
         ]
       }
     },
@@ -1117,6 +1121,103 @@
                   "pure-ftpd-confined-build-v1"
                 ]
               }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "stage",
+              "category",
+              "risk",
+              "delivery",
+              "compatibility",
+              "health",
+              "uninstall",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "nfs-manager"
+              },
+              "version": {
+                "const": "1.3.4"
+              },
+              "stage": {
+                "const": "ready"
+              },
+              "category": {
+                "const": "professional"
+              },
+              "risk": {
+                "const": "privileged"
+              },
+              "delivery": {
+                "const": {
+                  "provider": "panel-module",
+                  "target": "nfs-manager",
+                  "manage_route": "app-modules"
+                }
+              },
+              "compatibility": {
+                "const": {
+                  "os": [
+                    "debian-12",
+                    "debian-13",
+                    "ubuntu-22.04",
+                    "ubuntu-24.04",
+                    "ubuntu-26.04"
+                  ],
+                  "architectures": [
+                    "amd64",
+                    "arm64"
+                  ]
+                }
+              },
+              "health": {
+                "const": {
+                  "probe": "panel-api",
+                  "target": "/api/app-modules/nfs-manager"
+                }
+              },
+              "uninstall": {
+                "const": {
+                  "preserve_data": true,
+                  "reference_check": true
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "nfs-site-archive-preflight-v1",
+                  "nfs-fixed-service-entry-v1",
+                  "nfs-native-client-config-v1",
+                  "nfs-native-store-update-v1"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "rule_feeds"
+                  ]
+                },
+                {
+                  "required": [
+                    "rule_data_channel"
+                  ]
+                },
+                {
+                  "required": [
+                    "geo_data_channel"
+                  ]
+                },
+                {
+                  "required": [
+                    "country_data_channel"
+                  ]
+                }
+              ]
             }
           }
         ]
@@ -2993,6 +3094,135 @@
               "pure-ftpd-confined-build-v1"
             ]
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "nfs-manager"
+              },
+              "version": {
+                "const": "1.3.4"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "nfs-native-store-update-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "stage",
+          "category",
+          "risk",
+          "delivery",
+          "compatibility",
+          "health",
+          "uninstall",
+          "required_panel_features"
+        ],
+        "properties": {
+          "id": {
+            "const": "nfs-manager"
+          },
+          "version": {
+            "const": "1.3.4"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "category": {
+            "const": "professional"
+          },
+          "risk": {
+            "const": "privileged"
+          },
+          "delivery": {
+            "const": {
+              "provider": "panel-module",
+              "target": "nfs-manager",
+              "manage_route": "app-modules"
+            }
+          },
+          "compatibility": {
+            "const": {
+              "os": [
+                "debian-12",
+                "debian-13",
+                "ubuntu-22.04",
+                "ubuntu-24.04",
+                "ubuntu-26.04"
+              ],
+              "architectures": [
+                "amd64",
+                "arm64"
+              ]
+            }
+          },
+          "health": {
+            "const": {
+              "probe": "panel-api",
+              "target": "/api/app-modules/nfs-manager"
+            }
+          },
+          "uninstall": {
+            "const": {
+              "preserve_data": true,
+              "reference_check": true
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "nfs-site-archive-preflight-v1",
+              "nfs-fixed-service-entry-v1",
+              "nfs-native-client-config-v1",
+              "nfs-native-store-update-v1"
+            ]
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "rule_feeds"
+              ]
+            },
+            {
+              "required": [
+                "rule_data_channel"
+              ]
+            },
+            {
+              "required": [
+                "geo_data_channel"
+              ]
+            },
+            {
+              "required": [
+                "country_data_channel"
+              ]
+            }
+          ]
         }
       }
     }

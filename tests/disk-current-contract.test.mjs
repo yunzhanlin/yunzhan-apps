@@ -4,7 +4,7 @@ import {validateManifest as historical} from '../tools/lib.mjs';
 import {diskCurrentFeatures} from '../tools/disk-current-contract.mjs';
 import {verifiedDiskPredecessor} from '../tools/disk-predecessor.mjs';
 import {registryBeforeFTP9} from '../tools/ftp-predecessor.mjs';
-const current=registryBeforeFTP9(JSON.parse(fs.readFileSync(new URL('../registry/apps.json',import.meta.url)))),app=current.apps.find(a=>a.id==='disk-analysis');
+const current=registryBeforeFTP9(JSON.parse(fs.readFileSync(new URL('../registry/reviewed-catalogs/before-NFS134-stable-20261130/registry/apps.json',import.meta.url)))),app=current.apps.find(a=>a.id==='disk-analysis');
 test('Disk141 keeps the exact existing cancellation capability and original140 manifest unchanged',()=>{
  assert.equal(app.version,'1.4.1');assert.deepEqual(app.required_panel_features,diskCurrentFeatures);assert.deepEqual(validatePublishedManifest(app),[]);assert(historical(app).length>0);
  const old=verifiedDiskPredecessor().registry.apps.find(a=>a.id==='disk-analysis');assert.equal(old.version,'1.4.0');assert.deepEqual(validatePublishedManifest(old),historical(old));assert.deepEqual(historical(old),[]);
