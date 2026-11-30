@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T05:15:50Z",
+  "generated_at": "2026-11-30T15:46:28Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -661,13 +661,13 @@
       "id": "elasticsearch",
       "name": "Elasticsearch",
       "category": "deployment",
-      "version": "9-compat1",
-      "summary": "部署单节点 Elasticsearch，限制内存并仅通过回环端口提供服务。",
+      "version": "9.1.4-compat2",
+      "summary": "Elasticsearch 9.1.4 单节点检索。按索引创建快照，在新索引验证恢复，索引与快照使用独立命名卷。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
         "provider": "compose",
-        "target": "elasticsearch",
+        "target": "elasticsearch-snapshot",
         "image": "docker.elastic.co/elasticsearch/elasticsearch:9.1.4@sha256:62a245d92e8d14440e1e43a1b4f08d37aef316d82f198b4f878985948aa2d1d8",
         "manage_route": "docker"
       },
@@ -685,10 +685,11 @@
         ]
       },
       "capabilities": [
-        "单节点",
-        "内存限额",
-        "持久卷",
-        "HTTP 健康检查"
+        "认证与回环连接",
+        "可持久索引及检索",
+        "独立快照卷",
+        "创建指定索引快照",
+        "恢复到新索引并核对健康"
       ],
       "health": {
         "probe": "http",
