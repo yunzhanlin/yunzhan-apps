@@ -43,6 +43,7 @@ export function validateManifest(app) {
   const identity="statistics-request-identity-v1";
   const geography="statistics-geodata-v2";
   const maintenance="platform-maintenance-v1";
+  const maintenanceFleet="platform-maintenance-fleet-check-v1";
   const disk="disk-inode-usage-v1";
   const hostDisk="disk-host-jobs-v1";
   const memcached="compose-memcached-digest-v1";
@@ -62,13 +63,13 @@ export function validateManifest(app) {
   errors.push(...(boundedErrors===null?phpSecurityErrors(app):boundedErrors));
   if(Object.hasOwn(app,"required_panel_features")){
     if(!Array.isArray(requirements)||requirements.length<1||requirements.length>8||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!phpSecurityScope&&!phpBoundedScope))errors.push("invalid required panel features");
-    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&feature!==analyticsSession&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature))errors.push("required panel feature has no reviewed implementation");
+    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&feature!==analyticsSession&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature))errors.push("required panel feature has no reviewed implementation");
     if(Array.isArray(requirements)&&requirements.includes(wafHealth)&&(app.id!=="nginx-waf"||app.version!=="2.5.2"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("site-bound health handler belongs only to exact Nginx WAF2.5.2");
     if(Array.isArray(requirements)&&requirements.includes(intrusion)&&(app.id!=="anti-intrusion"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!=="intrusion-prevention"||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("preserving intrusion journal belongs only to exact anti-intrusion1.1.0 and its fixed executor target");
     if(Array.isArray(requirements)&&requirements.includes(hardening)&&(app.id!=="system-hardening"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("reversible hardening journal handler belongs only to exact system-hardening1.1.0");
     if(Array.isArray(requirements)&&requirements.includes(analyticsSession)&&(app.id!=="website-analytics"||app.version!=="2.3.1"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="app-modules"||requirements.length!==1))errors.push("analytics session handler belongs only to exact website-analytics2.3.1");
     if(Array.isArray(requirements)&&requirements.some(feature=>feature===retirement||feature===identity||feature===geography)&&(app.id!=="website-statistics-v2"||app.delivery?.target!==app.id))errors.push("statistics handler requirement belongs only to website-statistics-v2");
-    if(Array.isArray(requirements)&&requirements.includes(maintenance)&&(app.id!=="platform-ops"||app.version!=="1.3.0"||app.delivery?.target!==app.id))errors.push("maintenance handler belongs only to exact platform-ops1.3.0");
+    if(Array.isArray(requirements)&&requirements.includes(maintenance)&&(app.id!=="platform-ops"||!["1.3.0","1.3.1"].includes(app.version)||app.delivery?.target!==app.id))errors.push("maintenance handler belongs only to exact platform-ops1.3.0");
     if(Array.isArray(requirements)&&requirements.includes(disk)&&(app.id!=="disk-analysis"||!["1.3.0","1.4.0"].includes(app.version)||app.delivery?.target!==app.id||app.delivery?.manage_route!=="app-modules"))errors.push("inode usage handler belongs only to exact disk-analysis1.3.0 or1.4.0");
     if(Array.isArray(requirements)&&requirements.includes(hostDisk)&&(app.id!=="disk-analysis"||app.version!=="1.4.0"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="app-modules"))errors.push("host disk handler belongs only to exact disk-analysis1.4.0");
   }
@@ -137,11 +138,23 @@ export function validateManifest(app) {
       }else errors.push("disk analysis new format requires exact reviewed1.3.0 or1.4.0, not aliases or unreviewed revisions");
     }
   }
+  if (app.id==="platform-ops" && app.version==="1.3.1" || Array.isArray(requirements) && requirements.includes(maintenanceFleet)) {
+    const expected={
+      id:"platform-ops", version:"1.3.1", name:"Platform Ops", category:"professional", stage:"ready", risk:"privileged",
+      delivery:{provider:"panel-module",target:"platform-ops",manage_route:"app-modules"},
+      health:{probe:"panel-api",target:"/api/app-modules/platform-ops"},
+      uninstall:{preserve_data:true,reference_check:true},
+      compatibility:{os:["debian-12","debian-13","ubuntu-22.04","ubuntu-24.04","ubuntu-26.04"],architectures:["amd64","arm64"]},
+      required_panel_features:[maintenance,maintenanceFleet],
+    };
+    for(const [key,value] of Object.entries(expected))
+      if(canonical(app[key])!==canonical(value))errors.push("platform fleet maintenance requires exact " + key);
+  }
   if(app.id==="platform-ops"&&typeof app.version==="string"&&/^[0-9]+(?:\.[0-9]+){0,3}(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?$/.test(app.version)){
     const parts=app.version.split("-")[0].split(".").map(BigInt),floor=[1n,3n,0n];let comparison=0;
     if(parts.some(value=>value>18446744073709551615n))errors.push("maintenance version cannot be safely compared");
     for(let i=0;i<Math.max(parts.length,floor.length);i++){const a=parts[i]??0n,b=floor[i]??0n;if(a!==b){comparison=a>b?1:-1;break;}}
-    if(comparison>=0&&(app.version!=="1.3.0"||!Array.isArray(requirements)||!requirements.includes(maintenance)))errors.push("maintenance1.3 needs exact version and independent authorization/original-native-receipt handler");
+    if(comparison>=0&&(!["1.3.0","1.3.1"].includes(app.version)||!Array.isArray(requirements)||!requirements.includes(maintenance)))errors.push("maintenance1.3 needs exact version and independent authorization/original-native-receipt handler");
   }
   if(app.id==="website-statistics-v2"&&typeof app.version==="string"&&/^[0-9]+(?:\.[0-9]+){0,3}(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?$/.test(app.version)){
     const parts=app.version.split("-")[0].split(".").map(BigInt),floor=[2n,4n,1n];let comparison=0;

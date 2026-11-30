@@ -1,0 +1,95 @@
+{
+  "application": "platform-ops",
+  "application_version": "1.3.1",
+  "previous_version": "1.3.0",
+  "manifest_sha256": "ac1f9da58bd25e563ea2fdd6be43f071bfbe25823a7017eb41a69fb31be58ae5",
+  "required_panel_features": [
+    "platform-maintenance-v1",
+    "platform-maintenance-fleet-check-v1"
+  ],
+  "source_commit": "fdd0bd741596bd132bd4736ff1983cb237a7fe73",
+  "source_inputs_sha256": "1477392c30568aebe3611a992866f1eaf539520d9460975024d1b16d9bc8324f",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "programme_tag": "v0.1.0-dev.744-m808",
+  "application_catalogue_channel": "stable",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.744-m808-source.tar.gz",
+    "sha256": "f591f7a8ffa52d10ddab52c242e75c11b1bb17c1387e3c0f69451599c804dd37",
+    "bytes": 14211902,
+    "source_files": 4425,
+    "inputs_sha256": "1477392c30568aebe3611a992866f1eaf539520d9460975024d1b16d9bc8324f",
+    "independent_all_source_bytes_modes_roundtrip_verified": true
+  },
+  "programme_archives": {
+    "arm64": {
+      "archive": "panel-0.1.0-dev.744-m808-linux-arm64.tar.gz",
+      "sha256": "39840144b9333d17d6f345facd74f6ac693cf531b0ff408558289eae3a237f85",
+      "bytes": 31764076,
+      "inputs_sha256": "1477392c30568aebe3611a992866f1eaf539520d9460975024d1b16d9bc8324f",
+      "build_exit": 0
+    },
+    "amd64": {
+      "archive": "panel-0.1.0-dev.744-m808-linux-amd64.tar.gz",
+      "sha256": "38ccc36f1293f726de72e6fb8b562c93668376f8747418b1103bef25b0d01fa0",
+      "bytes": 33916126,
+      "inputs_sha256": "1477392c30568aebe3611a992866f1eaf539520d9460975024d1b16d9bc8324f",
+      "build_exit": 0
+    }
+  },
+  "published_stable_programme_744_and_tested_candidate_745_platform_files_identical": true,
+  "source_files": {
+    "internal/appcatalog/platform_maintenance_features_test.go": "2e50ab0904010118755190c44616f31166a798f0b132e090cf6f49b170245030",
+    "internal/core/platform_health.go": "20f4dad2558710fae46569e462245439279a7fec2d6f9ecf4e361679007d894f",
+    "internal/core/platform_health_fleet.go": "0c1dc2e95e72bdc2a758e9a6a0fd9f457b8986ccebc4b14dd6aba30d86559b3c",
+    "internal/core/platform_health_fleet_test.go": "45498c232987b6610520ff4dbcd6256ca5ba93f6433310fddf571a1d905c7b85",
+    "internal/core/platform_health_test.go": "30cc671ded549fdb4072a2109938b9e679992666f68d58d2c5aca1246358738c",
+    "internal/core/platform_maintenance.go": "d47b208436fd1452fb11e1aa78f60cc57810b039bcabf08f99f58692e77bb723",
+    "internal/core/platform_maintenance_contract.go": "dc066f814ba0dc80cefd71a5ff77524df520fbd57a98e940224dc5f383c011df",
+    "internal/core/platform_maintenance_fleet_check.go": "2c8a68cd119ecfdae78a33798ba5996f2e3be2dc5388cb70022b8e7e01c47758",
+    "internal/core/platform_maintenance_fleet_check_test.go": "401457a9b4e398199f62d9eea1746e9a580fd380cabb10aaf18a8b19d09b85fc",
+    "internal/core/platform_maintenance_http_test.go": "fe165055fed2cf7c7fe646ea30583d470efafae407d96a6dfc64ac2de46166c3",
+    "internal/core/platform_maintenance_peer_http_test.go": "66969d0f5e99d9865643de108fa75e151e3b5ce3c966896d8e0e4b1929be9b84",
+    "internal/core/platform_maintenance_remote.go": "b583a97b37b6bbef9b24cb8be5cc0c5769e6c0917bced8b1b698a0a565c772ef",
+    "internal/core/platform_maintenance_test.go": "d33181eabcbcda6c88f6bd295970711b37e71f5d85dce9360ce58d57fa285bfb",
+    "internal/core/platform_maintenance_version_test.go": "c07cd9c8f50a4c4efba5dc36e632a349ddc370162461f22a0bcc3c4de82980cf",
+    "internal/executor/platform_maintenance_linux.go": "2095b09dc230a07d7e53ee57e35812aef53c2dbe95c45593b51c96ce92106488",
+    "internal/executor/platform_maintenance_linux_test.go": "8265f43b84d4f000dd6c1c028c3ac503095fce6cc94074fa0c9ab2e6721b7770",
+    "internal/executor/platform_maintenance_other.go": "1afa5d3fc8f402f06f96a712701b374e5a43d0e4052ef22ada6968c0d3d27c18",
+    "internal/executor/platform_maintenance_version_linux_test.go": "e68f3a2ae79e3be9237218c864c272851d11f4f034558341eb7beb2f08b2be09",
+    "web/src/PlatformHealthReport.vue": "287f195af3ba390c0b2741b4262cb1dc35880131c86e0940235e75681b8e68ed",
+    "web/src/PlatformMaintenance.vue": "a802620e5b2eec08fbc18a5a50073aa899797965cee1e4d7981662a92ad125b8",
+    "web/src/PlatformMaintenanceFleetCheck.vue": "f179dbea6897ef8927b9d39d47d3b27c189374276ebfb7034acb98e9aad9b932",
+    "web/src/platformFleetRecovery.ts": "afb174235e51d8f3bb3e97d4d0f1d955153327ff5c16d048182fc14dd7664b53",
+    "web/src/platformHealthSnapshot.ts": "82b49e20a8b6785fbc0f0b92357aacd548554d2e4416e5ccb701da501c8d493f",
+    "web/src/platformHealthView.ts": "96edd7d93c14799630a49a93f15170d07ba139f8548181c3138847b926887d68"
+  },
+  "actual_candidate_real_two_host_browser_verification": {
+    "actual_candidate_version": "1.3.1",
+    "architectures": [
+      "arm64",
+      "amd64"
+    ],
+    "actual_tls_peers": 2,
+    "real_browser_controls": true,
+    "actual_native_read_only_nginx_checks": [
+      {
+        "request_id": "c9e42bd1be5f4022d575f2e2409e554c",
+        "state": "completed",
+        "outcome": "config_valid"
+      },
+      {
+        "request_id": "3856e5fa9b85a7874b268a777954d3b6",
+        "state": "completed",
+        "outcome": "config_valid"
+      }
+    ],
+    "native_stored_receipts_match": true,
+    "nginx_never_reloaded": true,
+    "no_public_or_online_host_changed": true,
+    "temporary_maintenance_grants_revoked": 2,
+    "temporary_TLS_trust_and_tunnels_restored": true
+  },
+  "actual_stable_online_store_verification_pending": true,
+  "general_script_library_and_metric_orchestration_available": false,
+  "all40_commercial": false
+}
