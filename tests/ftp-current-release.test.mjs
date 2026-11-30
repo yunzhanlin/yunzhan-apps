@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import{registryBeforeFTP9,verifiedFTPPredecessor}from'../tools/ftp-predecessor.mjs';
 const repo=fileURLToPath(new URL('../',import.meta.url)),root=path.join(repo,'applications/pure-ftpd/1.0.54-compat9'),read=n=>fs.readFileSync(path.join(root,n)),sha=raw=>createHash('sha256').update(raw).digest('hex');
 test('FTP9 publication changes only FTP after the exact signed Disk141 boundary',()=>{
- const current=JSON.parse(fs.readFileSync(path.join(repo,'registry/apps.json'))),prior=verifiedFTPPredecessor().registry;assert.deepEqual(registryBeforeFTP9(current),prior);assert.equal(current.apps.length,40);assert.deepEqual(current.apps.filter(a=>a.id!=='pure-ftpd'),prior.apps.filter(a=>a.id!=='pure-ftpd'));
+ const current=JSON.parse(fs.readFileSync(path.join(repo,'registry/reviewed-catalogs/before-NFS134-stable-20261130/registry/apps.json'))),prior=verifiedFTPPredecessor().registry;assert.deepEqual(registryBeforeFTP9(current),prior);assert.equal(current.apps.length,40);assert.deepEqual(current.apps.filter(a=>a.id!=='pure-ftpd'),prior.apps.filter(a=>a.id!=='pure-ftpd'));
  for(const change of[a=>a.apps.find(x=>x.id==='redis').summary+=' changed',a=>a.apps.find(x=>x.id==='pure-ftpd').version='1.0.54-compat10',a=>a.apps.find(x=>x.id==='pure-ftpd').required_panel_features.reverse(),a=>a.apps.pop(),a=>a.generated_at='2026-10-01T00:00:00Z',a=>a.repository='foreign',a=>a.extra=true]){const bad=structuredClone(current);change(bad);assert.throws(()=>registryBeforeFTP9(bad));}
 });
 test('FTP9 review source and exact programme738 complete archive share one source identity',()=>{
