@@ -170,7 +170,10 @@
           "task-openssh-inventory-v1",
           "disk-host-cancel-seal-v1",
           "pure-ftpd-transfer-history-v1",
-          "pure-ftpd-confined-build-v1"
+          "pure-ftpd-confined-build-v1",
+          "nfs-site-archive-preflight-v1",
+          "nfs-fixed-service-entry-v1",
+          "nfs-native-client-config-v1"
         ]
       }
     },
@@ -1116,6 +1119,98 @@
                   "pure-ftpd-transfer-history-v1",
                   "pure-ftpd-confined-build-v1"
                 ]
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features",
+              "health",
+              "uninstall"
+            ],
+            "properties": {
+              "id": {
+                "const": "nfs-manager"
+              },
+              "version": {
+                "const": "1.3.3"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "panel-module"
+                  },
+                  "target": {
+                    "const": "nfs-manager"
+                  },
+                  "manage_route": {
+                    "const": "app-modules"
+                  }
+                }
+              },
+              "health": {
+                "required": [
+                  "probe",
+                  "target"
+                ],
+                "properties": {
+                  "probe": {
+                    "const": "panel-api"
+                  },
+                  "target": {
+                    "const": "/api/app-modules/nfs-manager"
+                  }
+                }
+              },
+              "uninstall": {
+                "required": [
+                  "preserve_data",
+                  "reference_check"
+                ],
+                "properties": {
+                  "preserve_data": {
+                    "const": true
+                  },
+                  "reference_check": {
+                    "const": true
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "nfs-site-archive-preflight-v1",
+                  "nfs-fixed-service-entry-v1",
+                  "nfs-native-client-config-v1"
+                ]
+              },
+              "stage": {
+                "const": "ready"
+              },
+              "category": {
+                "const": "professional"
+              },
+              "risk": {
+                "const": "privileged"
+              },
+              "compatibility": {
+                "const": {
+                  "os": [
+                    "debian-12",
+                    "debian-13",
+                    "ubuntu-22.04",
+                    "ubuntu-24.04",
+                    "ubuntu-26.04"
+                  ],
+                  "architectures": [
+                    "amd64",
+                    "arm64"
+                  ]
+                }
               }
             }
           }
@@ -2992,6 +3087,140 @@
               "pure-ftpd-transfer-history-v1",
               "pure-ftpd-confined-build-v1"
             ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "nfs-manager"
+              },
+              "version": {
+                "not": {
+                  "enum": [
+                    "1.0",
+                    "1.0-compat1",
+                    "1.1.0",
+                    "1.2.0",
+                    "1.3.0",
+                    "1.3.1",
+                    "1.3.2"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "nfs-fixed-service-entry-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "required_panel_features",
+          "health",
+          "uninstall"
+        ],
+        "properties": {
+          "id": {
+            "const": "nfs-manager"
+          },
+          "version": {
+            "const": "1.3.3"
+          },
+          "delivery": {
+            "required": [
+              "provider",
+              "target",
+              "manage_route"
+            ],
+            "properties": {
+              "provider": {
+                "const": "panel-module"
+              },
+              "target": {
+                "const": "nfs-manager"
+              },
+              "manage_route": {
+                "const": "app-modules"
+              }
+            }
+          },
+          "health": {
+            "required": [
+              "probe",
+              "target"
+            ],
+            "properties": {
+              "probe": {
+                "const": "panel-api"
+              },
+              "target": {
+                "const": "/api/app-modules/nfs-manager"
+              }
+            }
+          },
+          "uninstall": {
+            "required": [
+              "preserve_data",
+              "reference_check"
+            ],
+            "properties": {
+              "preserve_data": {
+                "const": true
+              },
+              "reference_check": {
+                "const": true
+              }
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "nfs-site-archive-preflight-v1",
+              "nfs-fixed-service-entry-v1",
+              "nfs-native-client-config-v1"
+            ]
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "category": {
+            "const": "professional"
+          },
+          "risk": {
+            "const": "privileged"
+          },
+          "compatibility": {
+            "const": {
+              "os": [
+                "debian-12",
+                "debian-13",
+                "ubuntu-22.04",
+                "ubuntu-24.04",
+                "ubuntu-26.04"
+              ],
+              "architectures": [
+                "amd64",
+                "arm64"
+              ]
+            }
           }
         }
       }

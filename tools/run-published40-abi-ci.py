@@ -90,7 +90,16 @@ def main():
     registry = json.loads((ROOT / 'registry/apps.json').read_bytes())
     ftp = [item for item in registry['apps'] if item['id'] == 'pure-ftpd']
     assert len(ftp) == 1
-    if ftp[0]['version'] == '1.0.54-compat9':
+    nfs = [item for item in registry['apps'] if item['id'] == 'nfs-manager']
+    assert len(nfs) == 1
+    if nfs[0]['version'] == '1.3.3':
+        release_root = ROOT / 'applications/nfs-manager/1.3.3'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == 'nfs-manager' and record['application_version'] == '1.3.3'
+        assert record['required_panel_features'] == ['nfs-site-archive-preflight-v1', 'nfs-fixed-service-entry-v1', 'nfs-native-client-config-v1']
+        assert record['panel_version'] == '0.1.0-dev.743-m808'
+        assert record['source_inputs_sha256'] == '633587ffc61b2da8bda4f1737fc261a6b111e82d8e4a920b8e1390d9f71cb5b5'
+    elif ftp[0]['version'] == '1.0.54-compat9':
         release_root = ROOT / 'applications/pure-ftpd/1.0.54-compat9'
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'pure-ftpd' and record['application_version'] == ftp[0]['version']
