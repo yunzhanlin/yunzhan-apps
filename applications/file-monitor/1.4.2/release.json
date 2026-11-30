@@ -71,5 +71,6 @@
   },
   "native_file_monitor_tests_passed_each_arch": 19,
   "native_file_monitor_tests_skipped": 0,
-  "actual_site_policy_store_update_pending": true
+  "actual_site_policy_store_update_pending": true,
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f"
 }
