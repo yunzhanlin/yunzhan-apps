@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "channel": "candidate",
-  "generated_at": "2026-11-30T00:13:32Z",
+  "generated_at": "2026-11-30T16:36:53Z",
   "apps": [
     {
       "schema_version": 1,
@@ -317,14 +317,14 @@
       "id": "elasticsearch",
       "name": "Elasticsearch",
       "category": "deployment",
-      "version": "9.1.4-compat2",
-      "summary": "Elasticsearch 9.1.4 单节点检索。按索引创建快照，在新索引验证恢复，索引与快照使用独立命名卷。",
+      "version": "9.5.7-compat1",
+      "summary": "Elasticsearch 9.5.7 单节点检索。按索引创建快照，在新索引验证恢复，索引与快照使用独立命名卷。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
         "provider": "compose",
-        "target": "elasticsearch-snapshot",
-        "image": "docker.elastic.co/elasticsearch/elasticsearch:9.1.4@sha256:62a245d92e8d14440e1e43a1b4f08d37aef316d82f198b4f878985948aa2d1d8",
+        "target": "elasticsearch-957-snapshot",
+        "image": "docker.elastic.co/elasticsearch/elasticsearch:9.5.7@sha256:8aa3b18f6a26880f4c2fa1ffb37a48213e201b0b6a1a47412c66b1f5d533de91",
         "manage_route": "docker"
       },
       "compatibility": {
@@ -877,14 +877,14 @@
       "id": "openlitespeed",
       "name": "OpenLiteSpeed",
       "category": "deployment",
-      "version": "1.9.4-compat2",
-      "summary": "OpenLiteSpeed 1.9.4 提供 PHP 8.3.36 网站和回环 HTTPS WebAdmin，使用独立站点、配置和管理卷。",
+      "version": "1.9.4-compat3",
+      "summary": "OpenLiteSpeed 1.9.4 与 PHP 8.3.37。管理网站、监听器和虚拟主机，WebAdmin 使用主机回环 HTTPS 端口。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
         "provider": "compose",
-        "target": "openlitespeed-194",
-        "image": "ghcr.io/yunzhanlin/yunzhan-apps-openlitespeed:1.9.4-lsphp83-compat2@sha256:a3f4cdafd5581e83d3deb4d50ef1b003a1164142f545652f7ae540bf18c2fd82",
+        "target": "openlitespeed-194-php8337",
+        "image": "litespeedtech/openlitespeed:1.9.4-lsphp83@sha256:628ae67acd413213d28bfa553bd333e1bd2f655aad0919a2f000eb16103dda83",
         "manage_route": "docker"
       },
       "compatibility": {
@@ -1068,14 +1068,14 @@
       "id": "phpmyadmin",
       "name": "phpMyAdmin",
       "category": "deployment",
-      "version": "5.2.3-compat2",
-      "summary": "使用 PHP 8.3.36 的 phpMyAdmin 5.2.3。通过主机回环端口管理云栈 MySQL 或外部数据库，可与旧版并行运行。",
+      "version": "5.2.3-compat3",
+      "summary": "使用 PHP 8.3.37 的 phpMyAdmin 5.2.3。通过主机回环端口管理云栈 MySQL 或外部数据库，可与旧版并行运行。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
         "provider": "compose",
-        "target": "phpmyadmin-523",
-        "image": "phpmyadmin:5.2.3-apache@sha256:f54a37b908b26caa7032c4eb0c7f3495fdd90208a06eed9c4b2c8e691dd1662c",
+        "target": "phpmyadmin-523-php8337",
+        "image": "phpmyadmin:5.2.3-apache@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd",
         "manage_route": "databases"
       },
       "compatibility": {

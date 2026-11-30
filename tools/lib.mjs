@@ -385,6 +385,16 @@ export function validateManifest(app) {
       errors.push("phpMyAdmin 5.2.3 requires its exact official patched dual-architecture recipe");
     }
   }
+  if ((app.id === "phpmyadmin" && app.version === "5.2.3-compat3") || app.delivery?.target === "phpmyadmin-523-php8337") {
+    const d = app.delivery;
+    const arch = app.compatibility?.architectures;
+    if (app.id !== "phpmyadmin" || app.version !== "5.2.3-compat3" || app.risk !== "maintained" ||
+        d?.provider !== "compose" || d?.target !== "phpmyadmin-523-php8337" || d?.manage_route !== "databases" ||
+        d?.image !== "phpmyadmin:5.2.3-apache@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd" || Object.keys(d).sort().join(",") !== "image,manage_route,provider,target" ||
+        !Array.isArray(arch) || arch.length !== 2 || !arch.includes("amd64") || !arch.includes("arm64")) {
+      errors.push("phpMyAdmin 5.2.3 requires its exact official PHP 8.3.37 recipe");
+    }
+  }
   if ((app.id === "openlitespeed" && app.version === "1.9.4-compat2") || app.delivery?.target === "openlitespeed-194") {
     const d = app.delivery;
     const arch = app.compatibility?.architectures;
@@ -393,6 +403,16 @@ export function validateManifest(app) {
         d?.image !== "ghcr.io/yunzhanlin/yunzhan-apps-openlitespeed:1.9.4-lsphp83-compat2@sha256:a3f4cdafd5581e83d3deb4d50ef1b003a1164142f545652f7ae540bf18c2fd82" || Object.keys(d).sort().join(",") !== "image,manage_route,provider,target" ||
         !Array.isArray(arch) || arch.length !== 2 || !arch.includes("amd64") || !arch.includes("arm64")) {
       errors.push("OpenLiteSpeed 1.9.4 requires its exact patched dual-architecture recipe");
+    }
+  }
+  if ((app.id === "openlitespeed" && app.version === "1.9.4-compat3") || app.delivery?.target === "openlitespeed-194-php8337") {
+    const d = app.delivery;
+    const arch = app.compatibility?.architectures;
+    if (app.id !== "openlitespeed" || app.version !== "1.9.4-compat3" || app.risk !== "maintained" ||
+        d?.provider !== "compose" || d?.target !== "openlitespeed-194-php8337" || d?.manage_route !== "docker" ||
+        d?.image !== "litespeedtech/openlitespeed:1.9.4-lsphp83@sha256:628ae67acd413213d28bfa553bd333e1bd2f655aad0919a2f000eb16103dda83" || Object.keys(d).sort().join(",") !== "image,manage_route,provider,target" ||
+        !Array.isArray(arch) || arch.length !== 2 || !arch.includes("amd64") || !arch.includes("arm64")) {
+      errors.push("OpenLiteSpeed 1.9.4 requires its official PHP 8.3.37 recipe");
     }
   }
   if ((app.id === "rabbitmq" && app.version === "4.4.0-compat1") || app.delivery?.target === "rabbitmq-440") {
@@ -421,6 +441,16 @@ export function validateManifest(app) {
     if (app.id !== "elasticsearch" || app.version !== "9.1.4-compat2" || app.risk !== "maintained" ||
         d?.provider !== "compose" || d?.target !== "elasticsearch-snapshot" || d?.manage_route !== "docker" ||
         d?.image !== "docker.elastic.co/elasticsearch/elasticsearch:9.1.4@sha256:62a245d92e8d14440e1e43a1b4f08d37aef316d82f198b4f878985948aa2d1d8" || Object.keys(d).sort().join(",") !== "image,manage_route,provider,target" ||
+        !Array.isArray(arch) || arch.length !== 2 || !arch.includes("amd64") || !arch.includes("arm64")) {
+      errors.push("Elasticsearch 9.1.4 snapshots requires its exact official dual-architecture image");
+    }
+  }
+  if ((app.id === "elasticsearch" && app.version === "9.5.7-compat1") || app.delivery?.target === "elasticsearch-957-snapshot") {
+    const d = app.delivery;
+    const arch = app.compatibility?.architectures;
+    if (app.id !== "elasticsearch" || app.version !== "9.5.7-compat1" || app.risk !== "maintained" ||
+        d?.provider !== "compose" || d?.target !== "elasticsearch-957-snapshot" || d?.manage_route !== "docker" ||
+        d?.image !== "docker.elastic.co/elasticsearch/elasticsearch:9.5.7@sha256:8aa3b18f6a26880f4c2fa1ffb37a48213e201b0b6a1a47412c66b1f5d533de91" || Object.keys(d).sort().join(",") !== "image,manage_route,provider,target" ||
         !Array.isArray(arch) || arch.length !== 2 || !arch.includes("amd64") || !arch.includes("arm64")) {
       errors.push("Elasticsearch 9.1.4 snapshots requires its exact official dual-architecture image");
     }

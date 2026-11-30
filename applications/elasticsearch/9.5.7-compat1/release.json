@@ -1,0 +1,34 @@
+{
+  "application": "elasticsearch",
+  "application_version": "9.5.7-compat1",
+  "manifest_sha256": "82774c39afa10bd72a2829df3b571138cfa5382135dc7a701f1fa29e651517f2",
+  "required_panel_features": [],
+  "source_commit": "fe20cc69bebe8cd602319e1d59d57591ba6827e1",
+  "source_inputs_sha256": "f0b8e4f76e7786d0ae276045e3d2de6a77f5f3adebe29a526fa03584008f2728",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "programme_tag": "v0.1.0-dev.767-c808candidate11",
+  "panel_version": "0.1.0-dev.767-c808candidate11",
+  "application_catalogue_channel": "candidate",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "programme_archives": {
+    "arm64": {
+      "archive": "panel-0.1.0-dev.767-c808candidate11-linux-arm64.tar.gz",
+      "sha256": "4c38ad5644d517206ea9df562edcdf6234603629b083152b265ebd5693b04a64",
+      "bytes": 31804373,
+      "inputs_sha256": "f0b8e4f76e7786d0ae276045e3d2de6a77f5f3adebe29a526fa03584008f2728"
+    },
+    "amd64": {
+      "archive": "panel-0.1.0-dev.767-c808candidate11-linux-amd64.tar.gz",
+      "sha256": "a546e0765eda8adde8fbb91663e09746f671cc7faed1cbab217769b076c5df4f",
+      "bytes": 33961605,
+      "inputs_sha256": "f0b8e4f76e7786d0ae276045e3d2de6a77f5f3adebe29a526fa03584008f2728"
+    }
+  },
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.767-c808candidate11-source.tar.gz",
+    "sha256": "59e937455f73060447d52c9f97a6ebe06cab00d3c99666340c03c958db3aa7fa",
+    "bytes": 14271596,
+    "source_files": 4431,
+    "inputs_sha256": "f0b8e4f76e7786d0ae276045e3d2de6a77f5f3adebe29a526fa03584008f2728"
+  }
+}
