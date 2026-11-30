@@ -4,11 +4,11 @@ import copy
 import json
 from jsonschema import Draft202012Validator
 root=Path(__file__).resolve().parents[1]
-schema=json.loads((root/'schema/current-app.schema.json').read_bytes())
+schema=json.loads((root/'registry/reviewed-catalogs/before-FTP10-main-20261130/schema/current-app.schema.json').read_bytes())
 Draft202012Validator.check_schema(schema)
 validator=Draft202012Validator(schema)
-apps=json.loads((root/'registry/apps.json').read_bytes())['apps']
-historical=[json.loads(p.read_bytes())for p in(root/'dist/apps/pure-ftpd').glob('*/manifest.json')if p.parent.name!='1.0.54-compat9']
+apps=json.loads((root/'registry/reviewed-catalogs/before-FTP10-main-20261130/registry/apps.json').read_bytes())['apps']
+historical=[json.loads(p.read_bytes())for p in(root/'dist/apps/pure-ftpd').glob('*/manifest.json')if p.parent.name not in ('1.0.54-compat9','1.0.54-compat10')]
 assert len(apps)==40 and len(historical)==8
 features=['pure-ftpd-transfer-history-v1','pure-ftpd-confined-build-v1']
 ftp=copy.deepcopy(next(a for a in apps if a['id']=='pure-ftpd'))

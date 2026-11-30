@@ -1,7 +1,36 @@
-import {validateManifest as historicalValidate} from './lib.mjs';
+import {canonical, validateManifest as historicalValidate} from './lib.mjs';
 export const ftpCurrentFeatures=['pure-ftpd-transfer-history-v1','pure-ftpd-confined-build-v1'];
 export const ftpHistoricalVersions=['1.0.50','1.0.50-compat1','1.0.50-compat2','1.0.50-compat3','1.0.50-compat4','1.0.52','1.0.54-compat5','1.0.54-compat6'];
+const accountWorkspace = 'pure-ftpd-account-workspace-v1';
+const workspaceVersion = '1.0.54-compat10';
+const workspaceFeatures = [...ftpCurrentFeatures, accountWorkspace];
+
+function ftpAccountWorkspaceErrors(app) {
+  const {required_panel_features, ...base} = app;
+  const errors = historicalValidate({...base, version: '1.0.54-compat9'});
+  const expected = {
+    id: 'pure-ftpd', version: workspaceVersion, name: 'Pure-FTPd',
+    stage: 'ready', category: 'deployment', risk: 'privileged',
+    delivery: {provider: 'panel-module', target: 'pure-ftpd', manage_route: 'app-modules'},
+    health: {probe: 'panel-api', target: '/api/app-modules/pure-ftpd'},
+    uninstall: {preserve_data: true, reference_check: true},
+    compatibility: {os: ['debian-12', 'debian-13', 'ubuntu-22.04', 'ubuntu-24.04', 'ubuntu-26.04'],
+      architectures: ['amd64', 'arm64']},
+    required_panel_features: workspaceFeatures,
+  };
+  const allowed = new Set([...Object.keys(expected), 'schema_version', 'summary', 'capabilities']);
+  if (Object.keys(app).some((key) => !allowed.has(key))) errors.push('Unknown FTP application manifest field');
+  for (const [key, value] of Object.entries(expected)) {
+    if (canonical(app[key]) !== canonical(value)) errors.push('FTP account workspace requires the exact ' + key);
+  }
+  return errors;
+}
+
 export function ftpCurrentErrors(app){
+ if ((app?.id === 'pure-ftpd' && app.version === workspaceVersion) ||
+     (Array.isArray(app?.required_panel_features) && app.required_panel_features.includes(accountWorkspace))) {
+   return ftpAccountWorkspaceErrors(app);
+ }
  const requested=Array.isArray(app?.required_panel_features)&&app.required_panel_features.some(feature=>ftpCurrentFeatures.includes(feature));
  const scope=app?.id==='pure-ftpd'||app?.delivery?.target==='pure-ftpd';
  if(!requested&&!(scope&&!ftpHistoricalVersions.includes(app.version)))return null;
