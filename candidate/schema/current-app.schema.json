@@ -304,7 +304,7 @@
     }
   },
   "$comment": "Current candidate contracts are independent of the preserved historical app.schema.json. Each version binds delivery, ordered handler features, compatibility and data channels. Descriptions and display names remain structural metadata.",
-  "x-yunzhan-contract-kind": "current40-retained-native132-134-ftp11-file-monitor142",
+  "x-yunzhan-contract-kind": "current40-retained-native132-134-ftp11-file-monitor142-phpmyadmin8337",
   "oneOf": [
     {
       "required": [
@@ -2989,6 +2989,100 @@
             "provider": "compose",
             "target": "phpmyadmin-523",
             "image": "phpmyadmin:5.2.3-apache@sha256:f54a37b908b26caa7032c4eb0c7f3495fdd90208a06eed9c4b2c8e691dd1662c",
+            "manage_route": "databases"
+          }
+        },
+        "compatibility": {
+          "const": {
+            "os": [
+              "debian-12",
+              "debian-13",
+              "ubuntu-22.04",
+              "ubuntu-24.04",
+              "ubuntu-26.04"
+            ],
+            "architectures": [
+              "amd64",
+              "arm64"
+            ]
+          }
+        },
+        "health": {
+          "const": {
+            "probe": "http",
+            "target": "/"
+          }
+        },
+        "uninstall": {
+          "const": {
+            "preserve_data": false,
+            "reference_check": false
+          }
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "required_panel_features"
+            ]
+          },
+          {
+            "required": [
+              "rule_feeds"
+            ]
+          },
+          {
+            "required": [
+              "rule_data_channel"
+            ]
+          },
+          {
+            "required": [
+              "geo_data_channel"
+            ]
+          },
+          {
+            "required": [
+              "country_data_channel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "id",
+        "version",
+        "stage",
+        "category",
+        "risk",
+        "delivery",
+        "compatibility",
+        "health",
+        "uninstall"
+      ],
+      "properties": {
+        "id": {
+          "const": "phpmyadmin"
+        },
+        "version": {
+          "const": "5.2.3-compat3"
+        },
+        "stage": {
+          "const": "ready"
+        },
+        "category": {
+          "const": "deployment"
+        },
+        "risk": {
+          "const": "maintained"
+        },
+        "delivery": {
+          "const": {
+            "provider": "compose",
+            "target": "phpmyadmin-523-php8337",
+            "image": "phpmyadmin:5.2.3-apache@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd",
             "manage_route": "databases"
           }
         },

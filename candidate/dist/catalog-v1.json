@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T00:13:32Z",
+  "generated_at": "2026-11-30T16:10:21Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -667,12 +667,12 @@
       "id": "phpmyadmin",
       "name": "phpMyAdmin",
       "category": "deployment",
-      "version": "5.2.3-compat2",
-      "summary": "使用 PHP 8.3.36 的 phpMyAdmin 5.2.3。通过主机回环端口管理云栈 MySQL 或外部数据库，可与旧版并行运行。",
+      "version": "5.2.3-compat3",
+      "summary": "使用 PHP 8.3.37 的 phpMyAdmin 5.2.3。通过主机回环端口管理云栈 MySQL 或外部数据库，可与旧版并行运行。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "compose",
-      "target": "phpmyadmin-523",
+      "target": "phpmyadmin-523-php8337",
       "manage_route": "databases",
       "capabilities": [
         "MySQL 管理",
@@ -681,8 +681,8 @@
         "访问审计",
         "本机 MySQL 安全连接"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/phpmyadmin/5.2.3-compat2/manifest.json",
-      "sha256": "f60c7e5892dea28a647b4323e045fd94c907c618cd327ef97bd515ae0eb76945"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/phpmyadmin/5.2.3-compat3/manifest.json",
+      "sha256": "583aa19e9b6434162e09417ee0f4050efe595d6e6f041f47ea50e4ea6ca3603a"
     },
     {
       "id": "platform-ops",
