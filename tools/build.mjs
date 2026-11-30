@@ -1,4 +1,5 @@
 import {ftpCurrentErrors} from './ftp-current-contract.mjs';
+import {nfsCurrentErrors} from './nfs-current-contract.mjs';
 import {diskCurrentErrors} from './disk-current-contract.mjs';
 import {taskManagerErrors} from './task-manager-contract.mjs';
 import {ACTIVE_APPLICATION_COUNT,assertActiveApplications} from './active-apps.mjs';
@@ -13,6 +14,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 export const redisAOFReplayFeature = "redis-aof-transaction-replay-v1";
 export function validatePublishedManifest(app) {
   if (!app || typeof app !== "object") return ["manifest object required"];
+  const nfsErrors=nfsCurrentErrors(app);
+  if(nfsErrors!==null)return nfsErrors;
   const ftpErrors=ftpCurrentErrors(app);
   if(ftpErrors!==null)return ftpErrors;
   const diskErrors=diskCurrentErrors(app);
