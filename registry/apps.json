@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T03:43:24Z",
+  "generated_at": "2026-11-30T05:15:50Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -185,8 +185,8 @@
       "id": "pure-ftpd",
       "name": "Pure-FTPd",
       "category": "deployment",
-      "version": "1.0.54-compat9",
-      "summary": "独立 Pure-FTPd 1.0.54，网站 chroot 与双通道 FTPS、账户限速和容量/数量软配额、真实传输日志；首次源码构建使用固定受限服务并保留原失败证据和升级互锁。已有校验通过的运行时保留复用。",
+      "version": "1.0.54-compat11",
+      "summary": "独立 Pure-FTPd 1.0.54，支持双通道 FTPS、网站 chroot、限速、软配额和真实传输日志。管理页由服务器核对日志能力，账户操作保留当前表单。更新保留账户、证书、原运行时与文件。",
       "stage": "ready",
       "risk": "privileged",
       "delivery": {
@@ -214,12 +214,12 @@
         "真实 FTPS 上传下载与传输日志",
         "FTP 容量与数量软配额",
         "客户端 IPv4/CIDR 访问控制",
-        "双文件失败恢复",
+        "双文件配置回滚与重启恢复",
         "被动端口与 NAT 通告",
         "系统信任的域名证书",
         "账户会话与服务连接限额",
-        "真实 TLS、在线事务验证、配置回滚与运行时重启恢复",
-        "独立固定最小权限编译服务、稳定进程回收与升级互锁"
+        "独立固定最小权限编译服务、稳定进程回收与升级互锁",
+        "按操作保留账户表单并清空一次性敏感字段"
       ],
       "health": {
         "probe": "panel-api",
@@ -231,7 +231,9 @@
       },
       "required_panel_features": [
         "pure-ftpd-transfer-history-v1",
-        "pure-ftpd-confined-build-v1"
+        "pure-ftpd-confined-build-v1",
+        "pure-ftpd-account-workspace-v1",
+        "pure-ftpd-server-transfer-capability-v1"
       ]
     },
     {
