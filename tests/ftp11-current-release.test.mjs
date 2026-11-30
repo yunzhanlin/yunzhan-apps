@@ -27,7 +27,9 @@ function signedCatalog(directory) {
 
 test('Pure-FTPd compat11 publication changes one signed entry and retains the original inventory', () => {
   const before = signedCatalog(snapshot);
-  const current = signedCatalog(prefix);
+  const current = signedCatalog('registry/reviewed-catalogs/before-FileMonitor142-stable-20261130/');
+  const live = signedCatalog(prefix);
+  assert.deepEqual(live.apps.find(app=>app.id==='pure-ftpd'),current.apps.find(app=>app.id==='pure-ftpd'));
   assert.equal(before.apps.length,40);
   assert.equal(current.apps.length,40);
   assert.deepEqual(current.apps.filter(a=>a.id!=='pure-ftpd'), before.apps.filter(a=>a.id!=='pure-ftpd'));

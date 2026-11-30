@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "file-monitor",
+  "name": "File monitor",
+  "category": "professional",
+  "version": "1.4.2",
+  "summary": "Linux inotify 实时文件与权限变更监控，支持网站级策略、签名基线、排除规则和持久历史。可按网站暂停和恢复，操作核对当前修订及实际回执。保留现有历史和推送记录。",
+  "stage": "ready",
+  "risk": "privileged",
+  "delivery": {
+    "provider": "panel-module",
+    "target": "file-monitor",
+    "manage_route": "app-modules"
+  },
+  "compatibility": {
+    "os": [
+      "debian-12",
+      "debian-13",
+      "ubuntu-22.04",
+      "ubuntu-24.04",
+      "ubuntu-26.04"
+    ],
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  "capabilities": [
+    "哈希检查点",
+    "变更检测",
+    "权限变化",
+    "排除规则",
+    "Linux inotify 实时监控",
+    "动态目录与溢出补查",
+    "监听状态与资源降级",
+    "365 天有界历史分页",
+    "按网站暂停恢复与执行历史",
+    "签名 Webhook 脱敏推送",
+    "持久队列与退避重试",
+    "实际送达记录"
+  ],
+  "health": {
+    "probe": "panel-api",
+    "target": "/api/app-modules/file-monitor"
+  },
+  "uninstall": {
+    "preserve_data": true,
+    "reference_check": true
+  },
+  "required_panel_features": [
+    "file-monitor-policy-workspace-v1"
+  ]
+}
