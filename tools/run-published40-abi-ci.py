@@ -95,7 +95,19 @@ def main():
     nfs = [item for item in catalog['apps'] if item['id'] == 'nfs-manager']
     assert len(nfs) == 1
     monitor = next(item for item in catalog['apps'] if item['id'] == 'file-monitor')
-    if monitor['version'] == '1.4.2':
+    docker = next(item for item in catalog['apps'] if item['id'] == 'docker-manager')
+    if docker['version'] == '29.10.1-compat1':
+        release_root = ROOT / 'applications/docker-manager/29.10.1-compat1'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == 'docker-manager' and record['application_version'] == docker['version']
+        assert record['required_panel_features'] == ['docker-container-metrics-v1', 'docker-engine-29101-v1']
+        assert record['panel_version'] == '0.1.0-dev.754-c808candidate7'
+        assert record['source_commit'] == '644a0c66a492599f6d5ca7b4c9bac7dda7653cbd'
+        assert record['source_inputs_sha256'] == '82b50d81ab80ddd5511fbc131c6665cf7158543119cdd58fadb5690c1ab8b90e'
+        manifest = PUBLICATION / 'dist/apps/docker-manager/29.10.1-compat1/manifest.json'
+        assert sha(manifest.read_bytes()) == record['manifest_sha256'] == docker['sha256']
+        assert json.loads(manifest.read_bytes())['required_panel_features'] == record['required_panel_features']
+    elif monitor['version'] == '1.4.2':
         release_root = ROOT / 'applications/file-monitor/1.4.2'
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'file-monitor' and record['application_version'] == '1.4.2'
