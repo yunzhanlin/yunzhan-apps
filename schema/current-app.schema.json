@@ -201,7 +201,9 @@
           "website-analytics-session-activity-v1",
           "daily-report-outbound-workspace-v1",
           "redis-aof-transaction-replay-v1",
-          "pure-ftpd-confined-build-v1"
+          "pure-ftpd-confined-build-v1",
+          "nfs-fixed-service-entry-v1",
+          "nfs-native-client-config-v1"
         ]
       }
     },
@@ -1831,7 +1833,7 @@
           "const": "nfs-manager"
         },
         "version": {
-          "const": "1.3.2"
+          "const": "1.3.3"
         },
         "stage": {
           "const": "ready"
@@ -1878,7 +1880,9 @@
         },
         "required_panel_features": {
           "const": [
-            "nfs-site-archive-preflight-v1"
+            "nfs-site-archive-preflight-v1",
+            "nfs-fixed-service-entry-v1",
+            "nfs-native-client-config-v1"
           ]
         }
       },
