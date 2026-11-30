@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T05:15:50Z",
+  "generated_at": "2026-11-30T16:34:05Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -748,14 +748,14 @@
       "id": "rabbitmq",
       "name": "RabbitMQ",
       "category": "deployment",
-      "version": "4.1-compat1",
-      "summary": "部署带管理界面、随机凭据和持久卷的 RabbitMQ 单节点。",
+      "version": "4.4.0-compat1",
+      "summary": "RabbitMQ 4.4.0 单节点提供持久消息队列、回环 AMQP 与管理后台。新装使用独立数据卷，旧实例可查看迁移预检。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
         "provider": "compose",
-        "target": "rabbitmq",
-        "image": "rabbitmq:4.1.4-management-alpine@sha256:5cbd7145b0306399ad68422c3350b6cbd1bb95704b39f5896480e5b6d4238a04",
+        "target": "rabbitmq-440",
+        "image": "rabbitmq:4.4.0-management-alpine@sha256:4841f6384ef8313c3594cd3f2e9f40c10805f8a61c45f08a9a5d9ddea8199267",
         "manage_route": "docker"
       },
       "compatibility": {
@@ -772,10 +772,11 @@
         ]
       },
       "capabilities": [
-        "AMQP",
-        "管理界面",
-        "随机凭据",
-        "持久卷"
+        "回环 AMQP 与管理后台",
+        "独立持久数据卷",
+        "随机初始凭据",
+        "按虚拟主机查看队列与积压",
+        "旧实例的只读迁移预检"
       ],
       "health": {
         "probe": "http",
