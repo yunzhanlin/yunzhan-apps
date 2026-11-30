@@ -1,3 +1,4 @@
+import {registryBeforeFTP10} from './ftp10-predecessor.mjs';
 import fs from 'node:fs';import assert from 'node:assert/strict';import{createHash,createPublicKey,verify}from'node:crypto';
 export const ftpPredecessorRoot='registry/reviewed-catalogs/before-FTP9-20261130/';
 const sha=raw=>createHash('sha256').update(raw).digest('hex');
@@ -13,6 +14,7 @@ export function verifiedFTPPredecessor(){
 // An exact subsequent FTP-only publication restores the authentic Disk141
 // boundary for its unchanged other39 assertion. No other edit is normalized.
 export function registryBeforeFTP9(current){
+ current=registryBeforeFTP10(current);
  const {registry}=verifiedFTPPredecessor();
  if(JSON.stringify(current)===JSON.stringify(registry))return registry;
  assert.deepEqual(Object.keys(current).sort(),Object.keys(registry).sort());assert.equal(current.schema_version,registry.schema_version);assert.equal(current.repository,registry.repository);assert(Number.isFinite(Date.parse(current.generated_at))&&Date.parse(current.generated_at)>=Date.parse(registry.generated_at));assert.equal(current.apps.length,40);
