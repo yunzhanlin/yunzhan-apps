@@ -205,7 +205,8 @@
           "nfs-fixed-service-entry-v1",
           "nfs-native-client-config-v1",
           "pure-ftpd-account-workspace-v1",
-          "nfs-native-store-update-v1"
+          "nfs-native-store-update-v1",
+          "pure-ftpd-server-transfer-capability-v1"
         ]
       }
     },
@@ -301,7 +302,7 @@
     }
   },
   "$comment": "Current candidate contracts are independent of the preserved historical app.schema.json. Each version binds delivery, ordered handler features, compatibility and data channels. Descriptions and display names remain structural metadata.",
-  "x-yunzhan-contract-kind": "current40-retained-native132-134",
+  "x-yunzhan-contract-kind": "current40-retained-native132-134-ftp11",
   "oneOf": [
     {
       "required": [
@@ -4352,6 +4353,103 @@
             "nfs-fixed-service-entry-v1",
             "nfs-native-client-config-v1",
             "nfs-native-store-update-v1"
+          ]
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "rule_feeds"
+            ]
+          },
+          {
+            "required": [
+              "rule_data_channel"
+            ]
+          },
+          {
+            "required": [
+              "geo_data_channel"
+            ]
+          },
+          {
+            "required": [
+              "country_data_channel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "id",
+        "version",
+        "stage",
+        "category",
+        "risk",
+        "delivery",
+        "compatibility",
+        "health",
+        "uninstall",
+        "required_panel_features"
+      ],
+      "properties": {
+        "id": {
+          "const": "pure-ftpd"
+        },
+        "version": {
+          "const": "1.0.54-compat11"
+        },
+        "stage": {
+          "const": "ready"
+        },
+        "category": {
+          "const": "deployment"
+        },
+        "risk": {
+          "const": "privileged"
+        },
+        "delivery": {
+          "const": {
+            "provider": "panel-module",
+            "target": "pure-ftpd",
+            "manage_route": "app-modules"
+          }
+        },
+        "compatibility": {
+          "const": {
+            "os": [
+              "debian-12",
+              "debian-13",
+              "ubuntu-22.04",
+              "ubuntu-24.04",
+              "ubuntu-26.04"
+            ],
+            "architectures": [
+              "amd64",
+              "arm64"
+            ]
+          }
+        },
+        "health": {
+          "const": {
+            "probe": "panel-api",
+            "target": "/api/app-modules/pure-ftpd"
+          }
+        },
+        "uninstall": {
+          "const": {
+            "preserve_data": true,
+            "reference_check": true
+          }
+        },
+        "required_panel_features": {
+          "const": [
+            "pure-ftpd-transfer-history-v1",
+            "pure-ftpd-confined-build-v1",
+            "pure-ftpd-account-workspace-v1",
+            "pure-ftpd-server-transfer-capability-v1"
           ]
         }
       },
