@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "pure-ftpd",
+  "name": "Pure-FTPd",
+  "category": "deployment",
+  "version": "1.0.54-compat11",
+  "summary": "独立 Pure-FTPd 1.0.54，支持双通道 FTPS、网站 chroot、限速、软配额和真实传输日志。管理页由服务器核对日志能力，账户操作保留当前表单。更新保留账户、证书、原运行时与文件。",
+  "stage": "ready",
+  "risk": "privileged",
+  "delivery": {
+    "provider": "panel-module",
+    "target": "pure-ftpd",
+    "manage_route": "app-modules"
+  },
+  "compatibility": {
+    "os": [
+      "debian-12",
+      "debian-13",
+      "ubuntu-22.04",
+      "ubuntu-24.04",
+      "ubuntu-26.04"
+    ],
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  "capabilities": [
+    "双通道 FTPS 与 chroot",
+    "虚拟账户与密码轮换",
+    "账户上传下载限速",
+    "真实 FTPS 上传下载与传输日志",
+    "FTP 容量与数量软配额",
+    "客户端 IPv4/CIDR 访问控制",
+    "双文件配置回滚与重启恢复",
+    "被动端口与 NAT 通告",
+    "系统信任的域名证书",
+    "账户会话与服务连接限额",
+    "独立固定最小权限编译服务、稳定进程回收与升级互锁",
+    "按操作保留账户表单并清空一次性敏感字段"
+  ],
+  "health": {
+    "probe": "panel-api",
+    "target": "/api/app-modules/pure-ftpd"
+  },
+  "uninstall": {
+    "preserve_data": true,
+    "reference_check": true
+  },
+  "required_panel_features": [
+    "pure-ftpd-transfer-history-v1",
+    "pure-ftpd-confined-build-v1",
+    "pure-ftpd-account-workspace-v1",
+    "pure-ftpd-server-transfer-capability-v1"
+  ]
+}
