@@ -96,7 +96,28 @@ def main():
     assert len(nfs) == 1
     monitor = next(item for item in catalog['apps'] if item['id'] == 'file-monitor')
     docker = next(item for item in catalog['apps'] if item['id'] == 'docker-manager')
-    if docker['version'] == '29.10.1-compat1':
+    pma = next(item for item in catalog['apps'] if item['id'] == 'phpmyadmin')
+    openlitespeed = next(item for item in catalog['apps'] if item['id'] == 'openlitespeed')
+    if pma['version'] == '5.2.3-compat3' and openlitespeed['version'] == '1.9.4-compat3':
+        release_root = ROOT / 'applications/phpmyadmin/5.2.3-compat3'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['panel_version'] == '0.1.0-dev.765-c808candidate10'
+        assert record['source_commit'] == '9d7721dee0914c3358abc743b430b5dc0df5cbd4'
+        assert record['source_inputs_sha256'] == 'eccca1c9bf3748a4f467b85ef2c768a23fb7f6be94e93dd564d7661b3cbe7370'
+        for item, expected in ((pma, '583aa19e9b6434162e09417ee0f4050efe595d6e6f041f47ea50e4ea6ca3603a'),
+                               (openlitespeed, 'f4c2495ef5467661f499eba1aec2ef72ca5dbd7425e2dbf6108febdf3b28b0ae')):
+            metadata = ROOT / 'applications' / item['id'] / item['version']
+            bound = json.loads((metadata / 'release.json').read_bytes())
+            manifest = PUBLICATION / 'dist/apps' / item['id'] / item['version'] / 'manifest.json'
+            assert bound['application'] == item['id'] and bound['application_version'] == item['version']
+            assert bound['application_catalogue_channel'] == CHANNEL and bound['required_panel_features'] == []
+            assert sha(manifest.read_bytes()) == bound['manifest_sha256'] == item['sha256'] == expected
+            assert bound['source_commit'] == record['source_commit'] and bound['source_inputs_sha256'] == record['source_inputs_sha256']
+            assert bound['programme_archives'] == record['programme_archives']
+            assert bound['complete_source_archive'] == record['complete_source_archive']
+            assert bound['programme_tag'] == record['programme_tag'] and bound['panel_version'] == record['panel_version']
+            assert sha((metadata / 'panel-release-signing.pub').read_bytes()) == KEY_SHA
+    elif docker['version'] == '29.10.1-compat1':
         release_root = ROOT / 'applications/docker-manager/29.10.1-compat1'
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'docker-manager' and record['application_version'] == docker['version']
