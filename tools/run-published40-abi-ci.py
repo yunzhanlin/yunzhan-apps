@@ -90,7 +90,7 @@ def main():
     registry = json.loads((ROOT / 'registry/apps.json').read_bytes())
     ftp = [item for item in registry['apps'] if item['id'] == 'pure-ftpd']
     assert len(ftp) == 1
-    nfs = [item for item in catalog['apps'] if item['id'] == 'nfs-manager']
+    nfs = [item for item in registry['apps'] if item['id'] == 'nfs-manager']
     assert len(nfs) == 1
     if nfs[0]['version'] == '1.3.4':
         release_root = ROOT / 'applications/nfs-manager/1.3.4'
