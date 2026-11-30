@@ -304,7 +304,7 @@
     }
   },
   "$comment": "Current candidate contracts are independent of the preserved historical app.schema.json. Each version binds delivery, ordered handler features, compatibility and data channels. Descriptions and display names remain structural metadata.",
-  "x-yunzhan-contract-kind": "current40-retained-native132-134-ftp11-file-monitor142-phpmyadmin8337",
+  "x-yunzhan-contract-kind": "current40-retained-native132-134-ftp11-file-monitor142-phpmyadmin8337-openlitespeed8337",
   "oneOf": [
     {
       "required": [
@@ -2231,6 +2231,100 @@
             "provider": "compose",
             "target": "openlitespeed-194",
             "image": "ghcr.io/yunzhanlin/yunzhan-apps-openlitespeed:1.9.4-lsphp83-compat2@sha256:a3f4cdafd5581e83d3deb4d50ef1b003a1164142f545652f7ae540bf18c2fd82",
+            "manage_route": "docker"
+          }
+        },
+        "compatibility": {
+          "const": {
+            "os": [
+              "debian-12",
+              "debian-13",
+              "ubuntu-22.04",
+              "ubuntu-24.04",
+              "ubuntu-26.04"
+            ],
+            "architectures": [
+              "amd64",
+              "arm64"
+            ]
+          }
+        },
+        "health": {
+          "const": {
+            "probe": "http",
+            "target": "/"
+          }
+        },
+        "uninstall": {
+          "const": {
+            "preserve_data": true,
+            "reference_check": true
+          }
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "required_panel_features"
+            ]
+          },
+          {
+            "required": [
+              "rule_feeds"
+            ]
+          },
+          {
+            "required": [
+              "rule_data_channel"
+            ]
+          },
+          {
+            "required": [
+              "geo_data_channel"
+            ]
+          },
+          {
+            "required": [
+              "country_data_channel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "id",
+        "version",
+        "stage",
+        "category",
+        "risk",
+        "delivery",
+        "compatibility",
+        "health",
+        "uninstall"
+      ],
+      "properties": {
+        "id": {
+          "const": "openlitespeed"
+        },
+        "version": {
+          "const": "1.9.4-compat3"
+        },
+        "stage": {
+          "const": "ready"
+        },
+        "category": {
+          "const": "deployment"
+        },
+        "risk": {
+          "const": "maintained"
+        },
+        "delivery": {
+          "const": {
+            "provider": "compose",
+            "target": "openlitespeed-194-php8337",
+            "image": "litespeedtech/openlitespeed:1.9.4-lsphp83@sha256:628ae67acd413213d28bfa553bd333e1bd2f655aad0919a2f000eb16103dda83",
             "manage_route": "docker"
           }
         },

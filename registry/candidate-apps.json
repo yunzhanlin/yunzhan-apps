@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "channel": "candidate",
-  "generated_at": "2026-11-30T16:10:21Z",
+  "generated_at": "2026-11-30T16:22:32Z",
   "apps": [
     {
       "schema_version": 1,
@@ -877,14 +877,14 @@
       "id": "openlitespeed",
       "name": "OpenLiteSpeed",
       "category": "deployment",
-      "version": "1.9.4-compat2",
-      "summary": "OpenLiteSpeed 1.9.4 提供 PHP 8.3.36 网站和回环 HTTPS WebAdmin，使用独立站点、配置和管理卷。",
+      "version": "1.9.4-compat3",
+      "summary": "OpenLiteSpeed 1.9.4 与 PHP 8.3.37。管理网站、监听器和虚拟主机，WebAdmin 使用主机回环 HTTPS 端口。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
         "provider": "compose",
-        "target": "openlitespeed-194",
-        "image": "ghcr.io/yunzhanlin/yunzhan-apps-openlitespeed:1.9.4-lsphp83-compat2@sha256:a3f4cdafd5581e83d3deb4d50ef1b003a1164142f545652f7ae540bf18c2fd82",
+        "target": "openlitespeed-194-php8337",
+        "image": "litespeedtech/openlitespeed:1.9.4-lsphp83@sha256:628ae67acd413213d28bfa553bd333e1bd2f655aad0919a2f000eb16103dda83",
         "manage_route": "docker"
       },
       "compatibility": {

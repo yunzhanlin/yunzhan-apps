@@ -405,6 +405,16 @@ export function validateManifest(app) {
       errors.push("OpenLiteSpeed 1.9.4 requires its exact patched dual-architecture recipe");
     }
   }
+  if ((app.id === "openlitespeed" && app.version === "1.9.4-compat3") || app.delivery?.target === "openlitespeed-194-php8337") {
+    const d = app.delivery;
+    const arch = app.compatibility?.architectures;
+    if (app.id !== "openlitespeed" || app.version !== "1.9.4-compat3" || app.risk !== "maintained" ||
+        d?.provider !== "compose" || d?.target !== "openlitespeed-194-php8337" || d?.manage_route !== "docker" ||
+        d?.image !== "litespeedtech/openlitespeed:1.9.4-lsphp83@sha256:628ae67acd413213d28bfa553bd333e1bd2f655aad0919a2f000eb16103dda83" || Object.keys(d).sort().join(",") !== "image,manage_route,provider,target" ||
+        !Array.isArray(arch) || arch.length !== 2 || !arch.includes("amd64") || !arch.includes("arm64")) {
+      errors.push("OpenLiteSpeed 1.9.4 requires its official PHP 8.3.37 recipe");
+    }
+  }
   if ((app.id === "rabbitmq" && app.version === "4.4.0-compat1") || app.delivery?.target === "rabbitmq-440") {
     const d = app.delivery;
     const arch = app.compatibility?.architectures;
