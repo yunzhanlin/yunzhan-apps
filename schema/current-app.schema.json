@@ -178,7 +178,9 @@
           "nfs-native-store-update-v1",
           "platform-maintenance-fleet-check-v1",
           "pure-ftpd-account-workspace-v1",
-          "pure-ftpd-server-transfer-capability-v1"
+          "pure-ftpd-server-transfer-capability-v1",
+          "docker-container-metrics-v1",
+          "docker-engine-29101-v1"
         ]
       }
     },
@@ -1401,6 +1403,61 @@
                 "const": {
                   "preserve_data": true,
                   "reference_check": true
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features",
+              "health"
+            ],
+            "properties": {
+              "id": {
+                "const": "docker-manager"
+              },
+              "version": {
+                "const": "29.10.1-compat1"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "runtime"
+                  },
+                  "target": {
+                    "const": "docker-auto"
+                  },
+                  "manage_route": {
+                    "const": "docker"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "docker-container-metrics-v1",
+                  "docker-engine-29101-v1"
+                ]
+              },
+              "health": {
+                "required": [
+                  "probe",
+                  "target"
+                ],
+                "properties": {
+                  "probe": {
+                    "const": "systemd"
+                  },
+                  "target": {
+                    "const": "docker.service"
+                  }
                 }
               }
             }
@@ -3643,6 +3700,96 @@
             "const": {
               "preserve_data": true,
               "reference_check": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "docker-manager"
+              },
+              "version": {
+                "const": "29.10.1-compat1"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "enum": [
+                    "docker-container-metrics-v1",
+                    "docker-engine-29101-v1"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "delivery",
+          "required_panel_features",
+          "health"
+        ],
+        "properties": {
+          "id": {
+            "const": "docker-manager"
+          },
+          "version": {
+            "const": "29.10.1-compat1"
+          },
+          "delivery": {
+            "required": [
+              "provider",
+              "target",
+              "manage_route"
+            ],
+            "properties": {
+              "provider": {
+                "const": "runtime"
+              },
+              "target": {
+                "const": "docker-auto"
+              },
+              "manage_route": {
+                "const": "docker"
+              }
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "docker-container-metrics-v1",
+              "docker-engine-29101-v1"
+            ]
+          },
+          "health": {
+            "required": [
+              "probe",
+              "target"
+            ],
+            "properties": {
+              "probe": {
+                "const": "systemd"
+              },
+              "target": {
+                "const": "docker.service"
+              }
             }
           }
         }

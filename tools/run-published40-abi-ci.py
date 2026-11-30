@@ -92,7 +92,21 @@ def main():
     assert len(ftp) == 1
     nfs = [item for item in registry['apps'] if item['id'] == 'nfs-manager']
     assert len(nfs) == 1
-    if ftp[0]['version'] == '1.0.54-compat11':
+    docker = next(item for item in registry['apps'] if item['id'] == 'docker-manager')
+    if docker['version'] == '29.10.1-compat1':
+        release_root = ROOT / 'applications/docker-manager/29.10.1-compat1'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == 'docker-manager' and record['application_version'] == docker['version']
+        assert record['required_panel_features'] == ['docker-container-metrics-v1', 'docker-engine-29101-v1']
+        assert record['panel_version'] == '0.1.0-dev.764-m808'
+        assert record['source_commit'] == 'bbef49ec1eadca45f1c30d175d0c9f47150759e9'
+        assert record['source_inputs_sha256'] == '26e7b759a238c7b7218a44bf848d745ccffa951633bb229715c81bd2c20551c9'
+        catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in catalogue['apps'] if item['id'] == 'docker-manager')
+        manifest = ROOT / 'dist/apps/docker-manager/29.10.1-compat1/manifest.json'
+        assert sha(manifest.read_bytes()) == record['manifest_sha256'] == entry['sha256']
+        assert json.loads(manifest.read_bytes())['required_panel_features'] == record['required_panel_features']
+    elif ftp[0]['version'] == '1.0.54-compat11':
         release_root = ROOT / 'applications/pure-ftpd/1.0.54-compat11'
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'pure-ftpd' and record['application_version'] == '1.0.54-compat11'
