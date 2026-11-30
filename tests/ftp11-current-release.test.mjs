@@ -27,7 +27,9 @@ function signedCatalog(directory) {
 
 test('Pure-FTPd compat11 publication changes one signed entry and retains the original inventory', () => {
   const before = signedCatalog(snapshot);
-  const current = signedCatalog(prefix);
+  const releaseCatalogue = release.application_catalogue_channel === 'candidate' ? prefix :
+    'registry/reviewed-catalogs/before-MobileWeb140-stable-20261130/';
+  const current = signedCatalog(releaseCatalogue);
   assert.equal(before.apps.length,40);
   assert.equal(current.apps.length,40);
   assert.deepEqual(current.apps.filter(a=>a.id!=='pure-ftpd'), before.apps.filter(a=>a.id!=='pure-ftpd'));
@@ -39,6 +41,7 @@ test('Pure-FTPd compat11 publication changes one signed entry and retains the or
   const app = current.apps.find(app=>app.id==='pure-ftpd');
   assert.equal(app.version,'1.0.54-compat11');
   assert.equal(app.sha256,'22ac8bbb72c1c2e7b8e7b87a0f0937705bd97830c55985e6ca7b57903c81096a');
+  assert.equal(sha(read(releaseCatalogue+manifestPath)),app.sha256);
   assert.equal(sha(read(prefix+manifestPath)),app.sha256);
   assert.equal(sha(read('applications/pure-ftpd/1.0.54-compat11/manifest.json')),app.sha256);
 });
