@@ -94,7 +94,16 @@ def main():
     assert len(ftp) == 1
     nfs = [item for item in catalog['apps'] if item['id'] == 'nfs-manager']
     assert len(nfs) == 1
-    if ftp[0]['version'] == '1.0.54-compat11':
+    monitor = next(item for item in catalog['apps'] if item['id'] == 'file-monitor')
+    if monitor['version'] == '1.4.2':
+        release_root = ROOT / 'applications/file-monitor/1.4.2'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == 'file-monitor' and record['application_version'] == '1.4.2'
+        assert record['required_panel_features'] == ['file-monitor-policy-workspace-v1']
+        assert record['panel_version'] == '0.1.0-dev.746-c808candidate1'
+        assert record['source_inputs_sha256'] == 'b3ce55af357826ba953ddba8d16ca25cd4dfd75873aaecd280ece70b05108ffe'
+        assert sha((release_root / 'manifest.json').read_bytes()) == '445eb64dece26468d6b357a8b9f378f3afcde6331bfae905ca54bf6b30674c04'
+    elif ftp[0]['version'] == '1.0.54-compat11':
         release_root = ROOT / 'applications/pure-ftpd/1.0.54-compat11'
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'pure-ftpd' and record['application_version'] == '1.0.54-compat11'
