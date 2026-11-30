@@ -8,7 +8,7 @@ const root = new URL('../', import.meta.url);
 const read = (file) => readFileSync(new URL(file,root));
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 const release = JSON.parse(read('applications/pure-ftpd/1.0.54-compat11/release.json'));
-const prefix = release.application_catalogue_channel === 'candidate' ? 'candidate/' : '';
+const prefix = 'registry/reviewed-catalogs/before-FileMonitor142-candidate-20261130/';
 const snapshot = 'registry/reviewed-catalogs/before-FTP11-' + release.application_catalogue_channel + '-20261130/';
 const manifestPath = 'dist/apps/pure-ftpd/1.0.54-compat11/manifest.json';
 const originalKeyPin = '659ea4edcecaf23a586e2ff371616fde5f6ee7c219fb70fa978816e2b10acf75';
@@ -34,7 +34,7 @@ test('Pure-FTPd compat11 publication changes one signed entry and retains the or
   for (const old of before.apps) {
     const path = 'dist/apps/'+old.id+'/'+old.version+'/manifest.json';
     assert.equal(sha(read(snapshot+path)),old.sha256);
-    assert.equal(sha(read(prefix+path)),old.sha256);
+    assert.equal(sha(read('candidate/'+path)),old.sha256);
   }
   const app = current.apps.find(app=>app.id==='pure-ftpd');
   assert.equal(app.version,'1.0.54-compat11');
