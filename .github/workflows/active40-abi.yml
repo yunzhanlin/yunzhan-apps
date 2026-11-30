@@ -50,7 +50,7 @@ jobs:
           "$RUNNER_TEMP/yunzhan-current-web-schema/bin/python3" -I -B tools/check-ftp10-schema.py
           "$RUNNER_TEMP/yunzhan-current-web-schema/bin/python3" -I -B tools/check-ftp11-schema.py
           "$RUNNER_TEMP/yunzhan-current-web-schema/bin/python3" -I -B tools/check-file-monitor142-schema.py
-      - name: Actual current40 on authenticated public732 complete source, both native architectures and zero skip
+      - name: Actual current40 on authenticated complete programme source, both native architectures and zero skip
         run: python3 -I -B tools/run-published40-abi-ci.py "$(command -v go)"
       - name: Preserved pre Daily142 and Redis3 signed catalogue on its exact2699 source and zero skip
         run: node tools/run-active40-abi-ci.mjs "$(command -v go)" "$GITHUB_WORKSPACE/.ci/current-source/candidate/panel-integration-compose-signed-image" current

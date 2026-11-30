@@ -144,12 +144,19 @@ export function validateManifest(app) {
   const wafCountry="waf-country-signed-data-v1";
   const runtimePackage="runtime-package-version-v1";
   const dockerMetricsFeature = "docker-container-metrics-v1";
+  const dockerEngineFeature = "docker-engine-29101-v1";
+  const dockerEngineVersion = "29.10.1-compat1";
   const ftpHistoryFeature = "pure-ftpd-transfer-history-v1";
   const dailyReportScheduleFeature = "daily-report-schedule-v1";
   const dockerMetricsScope = app.id === "docker-manager" && app.version === "1-compat2" &&
     app.delivery?.provider === "runtime" && app.delivery?.target === "docker-auto" &&
     app.delivery?.manage_route === "docker" && Array.isArray(requirements) &&
     requirements.length === 1 && requirements[0] === dockerMetricsFeature;
+  const dockerEngineScope = app.id === "docker-manager" && app.version === dockerEngineVersion &&
+    app.delivery?.provider === "runtime" && app.delivery?.target === "docker-auto" &&
+    app.delivery?.manage_route === "docker" && app.health?.probe === "systemd" && app.health?.target === "docker.service" &&
+    Array.isArray(requirements) && requirements.length === 2 &&
+    requirements[0] === dockerMetricsFeature && requirements[1] === dockerEngineFeature;
   const siteDiagnosisApacheFeature="site-diagnosis-apache-v1";
   const taskOpenSSHFeature="task-openssh-inventory-v1";
   const taskSysVFeature="task-sysv-startup-v1";
@@ -171,8 +178,8 @@ export function validateManifest(app) {
   const phpBoundedScope=exactPHPBoundedPackage(app),boundedErrors=phpBoundedErrors(app);
   errors.push(...(boundedErrors===null?phpSecurityErrors(app):boundedErrors));
   if(Object.hasOwn(app,"required_panel_features")){
-    if(!Array.isArray(requirements)||requirements.length<1||requirements.length>(analyticsScope&&app.version==="2.4.6"?9:8)||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!dockerMetricsScope&&!phpSecurityScope&&!phpBoundedScope))errors.push("invalid required panel features");
-    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==nfsArchiveFeature&&feature!==archiveIDSFeature&&feature!==durableIDSFeature&&feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==hostDiskCancelSeal&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&feature!==analyticsSession&&feature!==analyticsClient&&feature!==analyticsRoute&&feature!==analyticsNavigation&&feature!==analyticsQuery&&feature!==analyticsComparison&&feature!==analyticsLayout&&feature!==analyticsGeography&&feature!==analyticsSessionActivity&&feature!==integrityKernelFeature&&feature!==enterpriseKernelFeature&&feature!==filesSyncIndependentFeature&&feature!==filesSyncUnpublishedFeature&&feature!==hardening&&feature!==intrusion&&feature!==intrusion0112&&feature!==intrusionDebian12&&feature!==wafHealth&&feature!==wafCountry&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileNative133&&feature!==mobileWeb140&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature&&feature!==loadBalanceStreamFeature&&feature!==apacheNativeBodyFeature&&feature!==apacheNativeCCFeature&&feature!==apacheCCArchiveFeature&&feature!==pm2MaintenanceFeature&&feature!==pm2RootVendorFeature&&feature!==pm2ConfigurationArchiveFeature&&feature!==phpProcessPolicy&&feature!==siteDiagnosisIngress&&feature!==userAccessOverview&&feature!==taskInventoryFeature&&feature!==taskSysVFeature&&feature!==taskOpenSSHFeature&&feature!==siteDiagnosisApacheFeature&&feature!==dockerMetricsFeature&&feature!==ftpHistoryFeature&&feature!==dailyReportScheduleFeature))errors.push("required panel feature has no reviewed implementation");
+    if(!Array.isArray(requirements)||requirements.length<1||requirements.length>(analyticsScope&&app.version==="2.4.6"?9:8)||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!dockerMetricsScope&&!dockerEngineScope&&!phpSecurityScope&&!phpBoundedScope))errors.push("invalid required panel features");
+    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==nfsArchiveFeature&&feature!==archiveIDSFeature&&feature!==durableIDSFeature&&feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==hostDiskCancelSeal&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&feature!==analyticsSession&&feature!==analyticsClient&&feature!==analyticsRoute&&feature!==analyticsNavigation&&feature!==analyticsQuery&&feature!==analyticsComparison&&feature!==analyticsLayout&&feature!==analyticsGeography&&feature!==analyticsSessionActivity&&feature!==integrityKernelFeature&&feature!==enterpriseKernelFeature&&feature!==filesSyncIndependentFeature&&feature!==filesSyncUnpublishedFeature&&feature!==hardening&&feature!==intrusion&&feature!==intrusion0112&&feature!==intrusionDebian12&&feature!==wafHealth&&feature!==wafCountry&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileNative133&&feature!==mobileWeb140&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature&&feature!==loadBalanceStreamFeature&&feature!==apacheNativeBodyFeature&&feature!==apacheNativeCCFeature&&feature!==apacheCCArchiveFeature&&feature!==pm2MaintenanceFeature&&feature!==pm2RootVendorFeature&&feature!==pm2ConfigurationArchiveFeature&&feature!==phpProcessPolicy&&feature!==siteDiagnosisIngress&&feature!==userAccessOverview&&feature!==taskInventoryFeature&&feature!==taskSysVFeature&&feature!==taskOpenSSHFeature&&feature!==siteDiagnosisApacheFeature&&feature!==dockerMetricsFeature&&feature!==dockerEngineFeature&&feature!==ftpHistoryFeature&&feature!==dailyReportScheduleFeature))errors.push("required panel feature has no reviewed implementation");
     if(Array.isArray(requirements)&&requirements.includes(wafHealth)&&(app.id!=="nginx-waf"||app.version!=="2.5.2"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("site-bound health handler belongs only to exact Nginx WAF2.5.2");
     if(Array.isArray(requirements)&&requirements.some(feature=>feature===intrusion||feature===intrusion0112||feature===intrusionDebian12)&&!intrusionScope)errors.push("intrusion handlers require the exact reviewed version, fixed target and complete ordered feature declaration");
     if(Array.isArray(requirements)&&requirements.includes(hardening)&&(app.id!=="system-hardening"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("reversible hardening journal handler belongs only to exact system-hardening1.1.0");
@@ -245,9 +252,9 @@ export function validateManifest(app) {
     errors.push("Apache website diagnosis requires the exact reviewed 1.3.1 module");
   }
   if ((app.id==="website-analytics"&&app.version==="2.4.3"||Array.isArray(requirements)&&requirements.includes(analyticsComparison))&&!(analyticsScope&&["2.4.3","2.4.4","2.4.5","2.4.6"].includes(app.version)))errors.push("period comparison requires its exact website-analytics manifest");
-  if ((app.id === "docker-manager" && app.version === "1-compat2" ||
-       Array.isArray(requirements) && requirements.includes(dockerMetricsFeature)) && !dockerMetricsScope) {
-    errors.push("Docker metrics require the exact reviewed 1-compat2 runtime package");
+  if ((app.id === "docker-manager" && ["1-compat2", dockerEngineVersion].includes(app.version) ||
+       Array.isArray(requirements) && requirements.some(feature => feature === dockerMetricsFeature || feature === dockerEngineFeature)) && !dockerMetricsScope&&!dockerEngineScope) {
+    errors.push("Docker metrics or fixed engine require one exact reviewed runtime package");
   }
   const ftpHistoryScope = app.id === "pure-ftpd" && ["1.0.54-compat7", "1.0.54-compat8"].includes(app.version) &&
     app.delivery?.provider === "panel-module" && app.delivery?.target === app.id &&

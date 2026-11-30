@@ -27,7 +27,7 @@ function signedCatalog(directory) {
 
 test('File Monitor 1.4.2 publication changes one signed entry and retains the original inventory', () => {
   const before = signedCatalog(snapshot);
-  const current = signedCatalog(prefix);
+  const current = signedCatalog('registry/reviewed-catalogs/after-FileMonitor142-candidate-before-Docker29101-20261130/');
   assert.equal(before.apps.length,40);
   assert.equal(current.apps.length,40);
   assert.deepEqual(current.apps.filter(a=>a.id!=='file-monitor'), before.apps.filter(a=>a.id!=='file-monitor'));
