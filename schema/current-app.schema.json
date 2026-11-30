@@ -207,7 +207,8 @@
           "pure-ftpd-account-workspace-v1",
           "nfs-native-store-update-v1",
           "pure-ftpd-server-transfer-capability-v1",
-          "file-monitor-policy-workspace-v1"
+          "file-monitor-policy-workspace-v1",
+          "docker-engine-29101-v1"
         ]
       }
     },
@@ -798,7 +799,7 @@
           "const": "docker-manager"
         },
         "version": {
-          "const": "1-compat2"
+          "const": "29.10.1-compat1"
         },
         "stage": {
           "const": "ready"
@@ -845,7 +846,8 @@
         },
         "required_panel_features": {
           "const": [
-            "docker-container-metrics-v1"
+            "docker-container-metrics-v1",
+            "docker-engine-29101-v1"
           ]
         }
       },

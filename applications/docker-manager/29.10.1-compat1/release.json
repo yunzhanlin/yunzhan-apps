@@ -1,0 +1,37 @@
+{
+  "application": "docker-manager",
+  "application_version": "29.10.1-compat1",
+  "manifest_sha256": "df380aa280d959eac6c3565362ca56ef978fb5c695ca6b243433cf3481fbf2c7",
+  "required_panel_features": [
+    "docker-container-metrics-v1",
+    "docker-engine-29101-v1"
+  ],
+  "source_commit": "644a0c66a492599f6d5ca7b4c9bac7dda7653cbd",
+  "source_inputs_sha256": "82b50d81ab80ddd5511fbc131c6665cf7158543119cdd58fadb5690c1ab8b90e",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "programme_tag": "v0.1.0-dev.754-c808candidate7",
+  "panel_version": "0.1.0-dev.754-c808candidate7",
+  "application_catalogue_channel": "candidate",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "programme_archives": {
+    "arm64": {
+      "archive": "panel-0.1.0-dev.754-c808candidate7-linux-arm64.tar.gz",
+      "sha256": "3e65a0b78f1064c405b3364928cb2fa084bcc334d4f9da6f096d8083bb8c2b9b",
+      "bytes": 31796109,
+      "inputs_sha256": "82b50d81ab80ddd5511fbc131c6665cf7158543119cdd58fadb5690c1ab8b90e"
+    },
+    "amd64": {
+      "archive": "panel-0.1.0-dev.754-c808candidate7-linux-amd64.tar.gz",
+      "sha256": "70ebfff5fbb24548ac3565fe15be8d5ccb67ec66fe7c2727af9c27dbc8f9f586",
+      "bytes": 33955077,
+      "inputs_sha256": "82b50d81ab80ddd5511fbc131c6665cf7158543119cdd58fadb5690c1ab8b90e"
+    }
+  },
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.754-c808candidate7-source.tar.gz",
+    "sha256": "766a51774fb82e84060fe85327abd0f00646a91e635706baa0ec5a5af95159d0",
+    "bytes": 14263955,
+    "source_files": 4430,
+    "inputs_sha256": "82b50d81ab80ddd5511fbc131c6665cf7158543119cdd58fadb5690c1ab8b90e"
+  }
+}

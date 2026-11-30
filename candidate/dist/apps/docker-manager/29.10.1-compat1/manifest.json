@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "docker-manager",
+  "name": "Docker Manager",
+  "category": "deployment",
+  "version": "29.10.1-compat1",
+  "summary": "使用签名软件源安装 Docker 29.10.1 与 Compose 5.8.1，管理容器、镜像、网络、卷和 Compose 项目，查看实际资源占用及日志。",
+  "stage": "ready",
+  "risk": "privileged",
+  "delivery": {
+    "provider": "runtime",
+    "target": "docker-auto",
+    "manage_route": "docker"
+  },
+  "compatibility": {
+    "os": [
+      "debian-12",
+      "debian-13",
+      "ubuntu-22.04",
+      "ubuntu-24.04",
+      "ubuntu-26.04"
+    ],
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  "capabilities": [
+    "固定签名的 Docker Engine 与 Compose",
+    "容器运行状态、CPU、内存、网络、磁盘与进程数",
+    "镜像、网络、卷与 Compose 项目",
+    "受管项目创建、启停与实时日志"
+  ],
+  "health": {
+    "probe": "systemd",
+    "target": "docker.service"
+  },
+  "uninstall": {
+    "preserve_data": true,
+    "reference_check": true
+  },
+  "required_panel_features": [
+    "docker-container-metrics-v1",
+    "docker-engine-29101-v1"
+  ]
+}
