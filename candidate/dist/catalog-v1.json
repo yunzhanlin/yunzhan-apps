@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T16:22:32Z",
+  "generated_at": "2026-11-30T16:36:53Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -162,12 +162,12 @@
       "id": "elasticsearch",
       "name": "Elasticsearch",
       "category": "deployment",
-      "version": "9.1.4-compat2",
-      "summary": "Elasticsearch 9.1.4 单节点检索。按索引创建快照，在新索引验证恢复，索引与快照使用独立命名卷。",
+      "version": "9.5.7-compat1",
+      "summary": "Elasticsearch 9.5.7 单节点检索。按索引创建快照，在新索引验证恢复，索引与快照使用独立命名卷。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "compose",
-      "target": "elasticsearch-snapshot",
+      "target": "elasticsearch-957-snapshot",
       "manage_route": "docker",
       "capabilities": [
         "认证与回环连接",
@@ -176,8 +176,8 @@
         "创建指定索引快照",
         "恢复到新索引并核对健康"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/elasticsearch/9.1.4-compat2/manifest.json",
-      "sha256": "5a71d651d91d7b4e70be47500af3d2aff8a7f085e08355cb338d62efa46ed408"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/elasticsearch/9.5.7-compat1/manifest.json",
+      "sha256": "82774c39afa10bd72a2829df3b571138cfa5382135dc7a701f1fa29e651517f2"
     },
     {
       "id": "enterprise-tamper-proof",

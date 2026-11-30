@@ -304,7 +304,7 @@
     }
   },
   "$comment": "Current candidate contracts are independent of the preserved historical app.schema.json. Each version binds delivery, ordered handler features, compatibility and data channels. Descriptions and display names remain structural metadata.",
-  "x-yunzhan-contract-kind": "current40-retained-native132-134-ftp11-file-monitor142-phpmyadmin8337-openlitespeed8337",
+  "x-yunzhan-contract-kind": "current40-retained-native132-134-ftp11-file-monitor142-phpmyadmin8337-openlitespeed8337-elasticsearch957",
   "oneOf": [
     {
       "required": [
@@ -909,6 +909,100 @@
             "provider": "compose",
             "target": "elasticsearch-snapshot",
             "image": "docker.elastic.co/elasticsearch/elasticsearch:9.1.4@sha256:62a245d92e8d14440e1e43a1b4f08d37aef316d82f198b4f878985948aa2d1d8",
+            "manage_route": "docker"
+          }
+        },
+        "compatibility": {
+          "const": {
+            "os": [
+              "debian-12",
+              "debian-13",
+              "ubuntu-22.04",
+              "ubuntu-24.04",
+              "ubuntu-26.04"
+            ],
+            "architectures": [
+              "amd64",
+              "arm64"
+            ]
+          }
+        },
+        "health": {
+          "const": {
+            "probe": "http",
+            "target": "/_cluster/health"
+          }
+        },
+        "uninstall": {
+          "const": {
+            "preserve_data": true,
+            "reference_check": true
+          }
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "required_panel_features"
+            ]
+          },
+          {
+            "required": [
+              "rule_feeds"
+            ]
+          },
+          {
+            "required": [
+              "rule_data_channel"
+            ]
+          },
+          {
+            "required": [
+              "geo_data_channel"
+            ]
+          },
+          {
+            "required": [
+              "country_data_channel"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "id",
+        "version",
+        "stage",
+        "category",
+        "risk",
+        "delivery",
+        "compatibility",
+        "health",
+        "uninstall"
+      ],
+      "properties": {
+        "id": {
+          "const": "elasticsearch"
+        },
+        "version": {
+          "const": "9.5.7-compat1"
+        },
+        "stage": {
+          "const": "ready"
+        },
+        "category": {
+          "const": "deployment"
+        },
+        "risk": {
+          "const": "maintained"
+        },
+        "delivery": {
+          "const": {
+            "provider": "compose",
+            "target": "elasticsearch-957-snapshot",
+            "image": "docker.elastic.co/elasticsearch/elasticsearch:9.5.7@sha256:8aa3b18f6a26880f4c2fa1ffb37a48213e201b0b6a1a47412c66b1f5d533de91",
             "manage_route": "docker"
           }
         },

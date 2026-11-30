@@ -445,6 +445,16 @@ export function validateManifest(app) {
       errors.push("Elasticsearch 9.1.4 snapshots requires its exact official dual-architecture image");
     }
   }
+  if ((app.id === "elasticsearch" && app.version === "9.5.7-compat1") || app.delivery?.target === "elasticsearch-957-snapshot") {
+    const d = app.delivery;
+    const arch = app.compatibility?.architectures;
+    if (app.id !== "elasticsearch" || app.version !== "9.5.7-compat1" || app.risk !== "maintained" ||
+        d?.provider !== "compose" || d?.target !== "elasticsearch-957-snapshot" || d?.manage_route !== "docker" ||
+        d?.image !== "docker.elastic.co/elasticsearch/elasticsearch:9.5.7@sha256:8aa3b18f6a26880f4c2fa1ffb37a48213e201b0b6a1a47412c66b1f5d533de91" || Object.keys(d).sort().join(",") !== "image,manage_route,provider,target" ||
+        !Array.isArray(arch) || arch.length !== 2 || !arch.includes("amd64") || !arch.includes("arm64")) {
+      errors.push("Elasticsearch 9.1.4 snapshots requires its exact official dual-architecture image");
+    }
+  }
   const delivery = app.delivery;
   const recipe = nativeLegacyPHPReleases.find(item =>
     item.target === delivery?.target || (item.id === app.id && item.version === app.version));
