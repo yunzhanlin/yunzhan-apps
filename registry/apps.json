@@ -53,13 +53,13 @@
       "id": "apache",
       "name": "Apache HTTP Server",
       "category": "deployment",
-      "version": "2.4.68-compat1",
-      "summary": "独立安装 Apache HTTP Server，支持模块检测、站点绑定和配置校验。",
+      "version": "2.4.71-compat1",
+      "summary": "独立安装 Apache 2.4.71，核对实际运行版本，明确切换共享网站服务并保留原配置、PHP 绑定与防护引擎证据。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
         "provider": "runtime",
-        "target": "apache-2.4.68",
+        "target": "apache-2.4.71",
         "manage_route": "sites"
       },
       "compatibility": {
@@ -76,9 +76,13 @@
         ]
       },
       "capabilities": [
-        "官方源码",
-        "模块检测",
-        "站点绑定",
+        "固定官方源码与摘要",
+        "实际运行版本核验",
+        "版本并存与明确切换",
+        "PHP/FPM 独立绑定",
+        "自定义改写与符号链接限制",
+        "原生 WAF 兼容引擎选择",
+        "原站点数据与配置保留",
         "引用保护"
       ],
       "health": {

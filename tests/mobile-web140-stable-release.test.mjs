@@ -21,7 +21,7 @@ function signedCatalog(path) {
 
 test('Mobile Web promotion retains the original signature key and leaves the other 39 entries and old native package byte-identical', () => {
   const prior = signedCatalog(original);
-  const current = signedCatalog('');
+  const current = signedCatalog('registry/reviewed-catalogs/after-MobileWeb140-stable-20261130/');
   assert.equal(prior.length, 40);
   assert.equal(current.length, 40);
   assert.deepEqual(current.filter(a => a.id !== 'mobile'), prior.filter(a => a.id !== 'mobile'));
