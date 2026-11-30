@@ -53,6 +53,7 @@ export function validateManifest(app) {
   const wafHealth="waf-bound-health-v1";
   const runtimePackage="runtime-package-version-v1";
   const mobileNative="mobile-native-delivery-v132";
+  const mobileWeb="mobile-web-workspace-v140";
   const memcachedImage="memcached:1.6.45-alpine@sha256:9e4de012dc607573052061c0bcb38abc775e1dd59b24e7ac38d1892842094aaf";
   const memcachedScope=app.id==="memcached"&&app.version==="1.6.45-compat2"&&app.delivery?.provider==="compose";
   const memcachedUnixScope=app.id==="memcached"&&app.version==="1.6.45-compat4"&&app.delivery?.provider==="compose";
@@ -63,7 +64,7 @@ export function validateManifest(app) {
   errors.push(...(boundedErrors===null?phpSecurityErrors(app):boundedErrors));
   if(Object.hasOwn(app,"required_panel_features")){
     if(!Array.isArray(requirements)||requirements.length<1||requirements.length>8||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!phpSecurityScope&&!phpBoundedScope))errors.push("invalid required panel features");
-    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&feature!==analyticsSession&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature))errors.push("required panel feature has no reviewed implementation");
+    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&feature!==analyticsSession&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature))errors.push("required panel feature has no reviewed implementation");
     if(Array.isArray(requirements)&&requirements.includes(wafHealth)&&(app.id!=="nginx-waf"||app.version!=="2.5.2"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("site-bound health handler belongs only to exact Nginx WAF2.5.2");
     if(Array.isArray(requirements)&&requirements.includes(intrusion)&&(app.id!=="anti-intrusion"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!=="intrusion-prevention"||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("preserving intrusion journal belongs only to exact anti-intrusion1.1.0 and its fixed executor target");
     if(Array.isArray(requirements)&&requirements.includes(hardening)&&(app.id!=="system-hardening"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("reversible hardening journal handler belongs only to exact system-hardening1.1.0");
@@ -77,8 +78,11 @@ export function validateManifest(app) {
   // cannot borrow old delivery metadata or a foreign fixed executor target.
   const mobileScope=app.id==="mobile"||app.delivery?.target==="mobile-pwa";
   const legacyMobile=["1.0","1.0-compat1","1.1.0","1.2.0","1.3.0"];
-  if(mobileScope&&!legacyMobile.includes(app.version)||Array.isArray(requirements)&&requirements.includes(mobileNative)){
-    if(app.id!=="mobile"||app.version!=="1.3.2"||app.delivery?.provider!=="panel-module"||app.delivery?.target!=="mobile-pwa"||app.delivery?.manage_route!=="app-modules"||!Array.isArray(requirements)||requirements.length!==1||requirements[0]!==mobileNative)errors.push("native mobile1.3.2 requires its exact fixed delivery metadata handler");
+  if (mobileScope && !legacyMobile.includes(app.version) || Array.isArray(requirements) && requirements.some(feature => feature === mobileNative || feature === mobileWeb)) {
+    const expected = {"1.3.2": mobileNative, "1.4.0": mobileWeb}[app.version];
+    if (app.id !== "mobile" || !expected || app.delivery?.provider !== "panel-module" || app.delivery?.target !== "mobile-pwa" || app.delivery?.manage_route !== "app-modules" || !Array.isArray(requirements) || requirements.length !== 1 || requirements[0] !== expected) {
+      errors.push("exact mobile version requires its own compiled delivery handler");
+    }
   }
   // An exact native target cannot borrow an old/foreign package label to evade
   // the compiled handler. Keep historical Nginx endpoints immutable, while new
