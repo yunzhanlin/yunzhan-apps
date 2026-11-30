@@ -203,7 +203,8 @@
           "redis-aof-transaction-replay-v1",
           "pure-ftpd-confined-build-v1",
           "nfs-fixed-service-entry-v1",
-          "nfs-native-client-config-v1"
+          "nfs-native-client-config-v1",
+          "pure-ftpd-account-workspace-v1"
         ]
       }
     },
@@ -3157,7 +3158,7 @@
           "const": "pure-ftpd"
         },
         "version": {
-          "const": "1.0.54-compat9"
+          "const": "1.0.54-compat10"
         },
         "stage": {
           "const": "ready"
@@ -3205,7 +3206,8 @@
         "required_panel_features": {
           "const": [
             "pure-ftpd-transfer-history-v1",
-            "pure-ftpd-confined-build-v1"
+            "pure-ftpd-confined-build-v1",
+            "pure-ftpd-account-workspace-v1"
           ]
         }
       },

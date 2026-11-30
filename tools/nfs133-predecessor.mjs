@@ -1,3 +1,4 @@
+import {catalogBeforeFTP10, registryBeforeFTP10} from './ftp10-predecessor.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash,verify} from 'node:crypto';
@@ -17,11 +18,13 @@ function checkHeader(current,old){assert.deepEqual(Object.keys(current).sort(),O
 // Only the exact signed NFS133 successor is normalized for historical FTP/Disk
 // tests. Any other changed package, header, ordering or timestamp is rejected.
 export function catalogBeforeNFS133(current){
+ current=catalogBeforeFTP10(current);
  const {catalog}=verifiedNFS133Predecessor();if(JSON.stringify(current)===JSON.stringify(catalog))return catalog;checkHeader(current,catalog);
  const {raw,app}=exactNewManifest();const {delivery,required_panel_features,compatibility,health,uninstall,schema_version,...meta}=app;
  const packageURL='https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/'+'codex/app-candidate'+'/'+prefix+'dist/apps/nfs-manager/1.3.3/manifest.json';
  assert.deepEqual(current.apps.find(x=>x.id==='nfs-manager'),{...meta,provider:delivery.provider,target:delivery.target,manage_route:delivery.manage_route,package_url:packageURL,sha256:sha(raw)});return catalog;
 }
 export function registryBeforeNFS133(current){
+ current=registryBeforeFTP10(current);
  const raw=read(base+'registry/apps.json');assert.equal(sha(raw),'unused-on-candidate');const old=JSON.parse(raw);if(JSON.stringify(current)===JSON.stringify(old))return old;checkHeader(current,old);assert.deepEqual(current.apps.find(x=>x.id==='nfs-manager'),exactNewManifest().app);return old;
 }
