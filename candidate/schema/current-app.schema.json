@@ -1740,7 +1740,7 @@
           "const": "mysql"
         },
         "version": {
-          "const": "8.4.13-compat1"
+          "const": "8.4.13.1-compat1"
         },
         "stage": {
           "const": "ready"
@@ -1754,7 +1754,7 @@
         "delivery": {
           "const": {
             "provider": "runtime",
-            "target": "mysql-8.4.13",
+            "target": "mysql-8.4.13.1",
             "manage_route": "databases"
           }
         },

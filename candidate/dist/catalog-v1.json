@@ -369,12 +369,12 @@
       "id": "mysql",
       "name": "MySQL",
       "category": "deployment",
-      "version": "8.4.13-compat1",
-      "summary": "安装官方 MySQL 8.4.13 LTS 二进制并创建回环监听的受管实例。运行时并行安装，已有实例继续使用原版本，数据库迁移由管理员单独发起。",
+      "version": "8.4.13.1-compat1",
+      "summary": "安装 MySQL 8.4.13.1 LTS 官方安全修订版，管理回环监听的数据库实例、账号及备份恢复。原有实例继续使用已选运行时，数据库迁移单独发起。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "runtime",
-      "target": "mysql-8.4.13",
+      "target": "mysql-8.4.13.1",
       "manage_route": "databases",
       "capabilities": [
         "多实例",
@@ -382,8 +382,8 @@
         "备份恢复",
         "导入导出"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/mysql/8.4.13-compat1/manifest.json",
-      "sha256": "12817abfb781f09e1f28008d6f02ad75d805485139dfea17024bcbc838234fcf"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/mysql/8.4.13.1-compat1/manifest.json",
+      "sha256": "e327d85acd30fc51d7cb433e4946d0e53c44dcd6f59afff0909c7d1209556304"
     },
     {
       "id": "network-threat-detection",
