@@ -25,8 +25,9 @@ test('actual catalogue URLs agree with the publisher channel and immutable versi
 });
 
 test('separate candidate catalogue changes exactly its declared known identities and never mutates stable metadata',async()=>{
-  const stable=JSON.parse(await read('registry/apps.json')),patch=JSON.parse(await read('registry/candidate-apps.json'));
-  const before=JSON.stringify(stable),source=candidateSourceBeforeFTP9(candidateSource(stable,patch)),catalog=candidateCatalogBeforeFTP9(JSON.parse(await read('candidate/dist/catalog-v1.json')));
+  const stable=JSON.parse(await read('registry/apps.json')),patch=JSON.parse(await read('registry/reviewed-catalogs/before-NFS134-candidate-20261130/registry/candidate-apps.json'));
+  const original=JSON.parse(await read('registry/reviewed-catalogs/before-NFS134-candidate-20261130/dist/catalog-v1.json'));
+  const before=JSON.stringify(stable),source=candidateSourceBeforeFTP9(candidateSource(stable,patch),original),catalog=candidateCatalogBeforeFTP9(original);
   assert.equal(JSON.stringify(stable),before);assert.equal(source.apps.length,40);
   const changes=source.apps.filter((a,i)=>JSON.stringify(a)!==JSON.stringify(stable.apps[i])).map(a=>a.id);
   const expectedOverrides = [

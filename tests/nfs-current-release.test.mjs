@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {verifiedNFS133Predecessor,catalogBeforeNFS133} from '../tools/nfs133-predecessor.mjs';
 const repo=fileURLToPath(new URL('../',import.meta.url)),root=path.join(repo,'applications/nfs-manager/1.3.3'),read=n=>fs.readFileSync(path.join(root,n)),sha=v=>createHash('sha256').update(v).digest('hex');
 test('NFS133 publication changes only its exact manifest and retains all other39 signed packages',()=>{
- const current=catalogBeforeFTP10(JSON.parse(fs.readFileSync(path.join(repo,'candidate/'+'dist/catalog-v1.json')))),old=verifiedNFS133Predecessor();assert.deepEqual(catalogBeforeNFS133(current),old.catalog);assert.deepEqual(current.apps.filter(a=>a.id!=='nfs-manager'),old.catalog.apps.filter(a=>a.id!=='nfs-manager'));
+ const current=catalogBeforeFTP10(JSON.parse(fs.readFileSync(path.join(repo,'registry/reviewed-catalogs/before-NFS134-candidate-20261130/dist/catalog-v1.json')))),old=verifiedNFS133Predecessor();assert.deepEqual(catalogBeforeNFS133(current),old.catalog);assert.deepEqual(current.apps.filter(a=>a.id!=='nfs-manager'),old.catalog.apps.filter(a=>a.id!=='nfs-manager'));
  for(const mutate of[a=>a.apps.find(x=>x.id==='redis').summary+=' changed',a=>a.apps.find(x=>x.id==='nfs-manager').version='1.3.4',a=>a.apps.find(x=>x.id==='nfs-manager').sha256='0'.repeat(64),a=>a.apps.find(x=>x.id==='nfs-manager').package_url+='?other',a=>a.apps.pop(),a=>a.apps.reverse(),a=>a.repository='foreign',a=>a.generated_at='2026-01-01T00:00:00Z',a=>a.extra=true]){const bad=structuredClone(current);mutate(bad);assert.throws(()=>catalogBeforeNFS133(bad));}
 });
 test('NFS133 review source is bound to the exact full743 signed programme and both real Linux architectures',()=>{

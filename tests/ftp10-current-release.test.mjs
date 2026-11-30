@@ -10,8 +10,8 @@ const parsed = (path) => JSON.parse(read(path));
 
 test('FTP account workspace binds the exact signed manifest and unchanged other applications', () => {
   const previous = verifiedFTP10Predecessor();
-  const catalogue = parsed('candidate/dist/catalog-v1.json');
-  const registry = parsed('registry/candidate-apps.json');
+  const catalogue = parsed('registry/reviewed-catalogs/before-NFS134-candidate-20261130/dist/catalog-v1.json');
+  const registry = parsed('registry/reviewed-catalogs/before-NFS134-candidate-20261130/registry/candidate-apps.json');
   assert.deepEqual(catalogBeforeFTP10(catalogue), previous.catalogue);
   assert.deepEqual(registryBeforeFTP10(registry), previous.registry);
   for (const change of [

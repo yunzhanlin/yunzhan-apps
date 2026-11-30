@@ -46,6 +46,7 @@ jobs:
           "$RUNNER_TEMP/yunzhan-current-web-schema/bin/python3" -I -B tools/check-mobile-web-schema.py
           "$RUNNER_TEMP/yunzhan-current-web-schema/bin/python3" -I -B tools/check-new-web-schema.py
           "$RUNNER_TEMP/yunzhan-current-web-schema/bin/python3" -I -B tools/check-nfs133-schema.py
+          "$RUNNER_TEMP/yunzhan-current-web-schema/bin/python3" -I -B tools/check-nfs134-schema.py
           "$RUNNER_TEMP/yunzhan-current-web-schema/bin/python3" -I -B tools/check-ftp10-schema.py
       - name: Actual current40 on authenticated public732 complete source, both native architectures and zero skip
         run: python3 -I -B tools/run-published40-abi-ci.py "$(command -v go)"

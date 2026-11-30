@@ -94,7 +94,15 @@ def main():
     assert len(ftp) == 1
     nfs = [item for item in catalog['apps'] if item['id'] == 'nfs-manager']
     assert len(nfs) == 1
-    if ftp[0]['version'] == '1.0.54-compat10':
+    if nfs[0]['version'] == '1.3.4':
+        release_root = ROOT / 'applications/nfs-manager/1.3.4'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == 'nfs-manager' and record['application_version'] == '1.3.4'
+        assert record['required_panel_features'] == ['nfs-site-archive-preflight-v1', 'nfs-fixed-service-entry-v1', 'nfs-native-client-config-v1', 'nfs-native-store-update-v1']
+        assert record['panel_version'] == '0.1.0-dev.744-c808candidate1'
+        assert record['source_inputs_sha256'] == '1477392c30568aebe3611a992866f1eaf539520d9460975024d1b16d9bc8324f'
+        assert sha((release_root / 'manifest.json').read_bytes()) == '972affddb8f75fd3378740a6ee12a55d0ff0e7cf932c238f2439575084f74ae4'
+    elif ftp[0]['version'] == '1.0.54-compat10':
         release_root = ROOT / 'applications/pure-ftpd/1.0.54-compat10'
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'pure-ftpd' and record['application_version'] == '1.0.54-compat10'

@@ -417,8 +417,8 @@
       "id": "nfs-manager",
       "name": "NFS Manager",
       "category": "professional",
-      "version": "1.3.3",
-      "summary": "独立 NFSv4 网站导出、身份映射、双栈持久挂载与事务恢复；修复 IPv6 单地址策略及原生导出失败识别，应用更新通过原有事务重载配置，保留网站原文件、私有运行时和原系统 RPC。",
+      "version": "1.3.4",
+      "summary": "NFSv4 网站导出、身份映射、双栈挂载与事务恢复。商店更新先验证运行中服务的新配置，再记录新版回执；失败时恢复原配置。",
       "stage": "ready",
       "risk": "privileged",
       "provider": "panel-module",
@@ -438,8 +438,8 @@
         "归档前引用检查与排队保护",
         "完整许可与执行历史"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/nfs-manager/1.3.3/manifest.json",
-      "sha256": "2156720239b32e63a0dbbfec219cca33fd727f57183daca0b164c293f6e241c2"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/nfs-manager/1.3.4/manifest.json",
+      "sha256": "972affddb8f75fd3378740a6ee12a55d0ff0e7cf932c238f2439575084f74ae4"
     },
     {
       "id": "nginx",
