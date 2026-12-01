@@ -613,12 +613,12 @@
       "id": "php-85",
       "name": "PHP 8.5",
       "category": "deployment",
-      "version": "8.5.12-compat2",
-      "summary": "PHP 8.5.12 固定官方源码与安全修订；独立 FPM、多版本切换和引用保护，原生构建按可用内存限制编译并发。完整系统与架构实装矩阵仍在验收。",
+      "version": "8.5.13-compat1",
+      "summary": "PHP 8.5.13 固定官方源码，提供独立 FPM 进程池、CLI 和多版本切换。编译并发按可用内存限制，已绑定站点保留原运行时。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "runtime",
-      "target": "php-8.5.12",
+      "target": "php-8.5.13",
       "manage_route": "runtimes",
       "capabilities": [
         "CLI",
@@ -626,8 +626,8 @@
         "多版本并存",
         "站点独立池"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/php-85/8.5.12-compat2/manifest.json",
-      "sha256": "1a519772a2f3c86b90c68e797da67aaa8990cc0375895b1b8d659fd8cfb1d2f8"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/php-85/8.5.13-compat1/manifest.json",
+      "sha256": "8505190f9a1e9cc74383a2c4b4fca77d0a097095d0ccca77ee3ff4d270632672"
     },
     {
       "id": "php-code-security",
