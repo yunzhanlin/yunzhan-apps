@@ -92,6 +92,15 @@ def main():
     assert len(ftp) == 1
     nfs = [item for item in registry['apps'] if item['id'] == 'nfs-manager']
     assert len(nfs) == 1
+    monitor = next(item for item in registry['apps'] if item['id'] == 'file-monitor')
+    if monitor['version'] == '1.4.2':
+        monitor_root = ROOT / 'applications/file-monitor/1.4.2'
+        monitor_release = json.loads((monitor_root / 'stable-programme.json').read_bytes())
+        assert monitor_release['application'] == 'file-monitor' and monitor_release['application_version'] == monitor['version']
+        assert monitor_release['required_panel_features'] == ['file-monitor-policy-workspace-v1']
+        assert monitor_release['panel_version'] == '0.1.0-dev.758-m808'
+        assert monitor_release['source_inputs_sha256'] == '5dd6bde8c094890af89c77c126ce60e8a43ddbf7a03b26f5a16a656a6af29ae0'
+        assert sha((monitor_root / 'manifest.json').read_bytes()) == '445eb64dece26468d6b357a8b9f378f3afcde6331bfae905ca54bf6b30674c04'
     current_versions = {
         'docker-manager': '29.10.1-compat1',
         'website-analytics': '2.4.6',
