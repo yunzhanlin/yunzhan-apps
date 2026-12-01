@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T18:13:08Z",
+  "generated_at": "2026-12-01T21:14:33Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -1900,8 +1900,8 @@
       "id": "platform-ops",
       "name": "Platform Ops",
       "category": "professional",
-      "version": "1.3.1",
-      "summary": "多主机健康检查、单机受控 Nginx 维护，以及 2–8 台独立授权面板的批量配置检查。逐台核对计划及原回执，结果未确认时只读核对。",
+      "version": "1.3.2",
+      "summary": "登记主机的 CPU、内存和磁盘告警，支持持续阈值、恢复和分页历史。沿用多主机 HTTPS 健康读取、独立授权和批量 Nginx 配置检查。",
       "stage": "ready",
       "risk": "privileged",
       "delivery": {
@@ -1924,21 +1924,22 @@
       },
       "capabilities": [
         "多主机 HTTPS 健康聚合",
-        "旧只读令牌不升级权限",
-        "加密凭据与令牌撤销",
+        "加密凭据与只读令牌撤销",
         "独立限时可撤销维护授权",
         "安装实例绑定及重装旧授权失效",
-        "两端管理员与计划摘要核对",
-        "固定 Nginx 配置检查；可按 2–8 台主机批量检查",
+        "双端管理员与计划摘要核对",
+        "单机及 2–8 台主机批量 Nginx 配置检查",
         "主机级受控重载提交",
-        "原任务原生回执核对",
-        "逐台结果与原请求回执；未知状态只读核对",
-        "不执行自由脚本或补丁发布",
-        "执行历史"
+        "逐台原生回执与执行历史",
+        "未知状态只读核对",
+        "按主机设置 CPU、内存和磁盘告警",
+        "HTTPS 持续越限及恢复判断",
+        "告警历史与站内及签名通知"
       ],
       "required_panel_features": [
         "platform-maintenance-v1",
-        "platform-maintenance-fleet-check-v1"
+        "platform-maintenance-fleet-check-v1",
+        "platform-resource-alerts-v1"
       ],
       "health": {
         "probe": "panel-api",
