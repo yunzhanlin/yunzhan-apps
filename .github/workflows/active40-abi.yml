@@ -60,6 +60,15 @@ jobs:
           "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-nfs134-schema.py
           "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-platform131-schema.py
           "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-ftp11-schema.py
+      - name: Provision the native SFTP fixture for Files Sync
+        run: |
+          if python3 -c 'import json,sys; apps=json.load(open("registry/apps.json"))["apps"]; sys.exit(not any(a["id"]=="files-sync" and a["version"]=="2.0.2" for a in apps))'; then
+            if [ ! -x /usr/lib/openssh/sftp-server ]; then
+              sudo apt-get update
+              sudo apt-get install -y --no-install-recommends openssh-sftp-server
+            fi
+            test -z "$(dpkg -V openssh-sftp-server)"
+          fi
       - name: Current40 with complete original-key authenticated programme source and zero skip
         run: python3 tools/run-published40-abi-ci.py "$(command -v go)"
   memcached-retirement-handler-models-amd64:

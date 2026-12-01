@@ -189,7 +189,9 @@
           "pure-ftpd-server-transfer-capability-v1",
           "docker-container-metrics-v1",
           "docker-engine-29101-v1",
-          "site-diagnosis-apache-v1"
+          "site-diagnosis-apache-v1",
+          "files-sync-root-independent-backup-v1",
+          "files-sync-unpublished-retention-v1"
         ]
       }
     },
@@ -1667,6 +1669,9 @@
                 }
               ]
             }
+          },
+          {
+            "$ref": "#/$defs/filesSyncStable202"
           }
         ]
       }
@@ -4241,6 +4246,117 @@
           }
         ]
       }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "files-sync"
+              },
+              "version": {
+                "const": "2.0.2"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "enum": [
+                    "files-sync-root-independent-backup-v1",
+                    "files-sync-unpublished-retention-v1"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/filesSyncStable202"
+      }
     }
-  ]
+  ],
+  "$defs": {
+    "filesSyncStable202": {
+      "required": [
+        "id",
+        "version",
+        "category",
+        "stage",
+        "risk",
+        "delivery",
+        "compatibility",
+        "health",
+        "uninstall",
+        "required_panel_features"
+      ],
+      "properties": {
+        "id": {
+          "const": "files-sync"
+        },
+        "version": {
+          "const": "2.0.2"
+        },
+        "category": {
+          "const": "professional"
+        },
+        "stage": {
+          "const": "ready"
+        },
+        "risk": {
+          "const": "privileged"
+        },
+        "delivery": {
+          "const": {
+            "provider": "panel-module",
+            "target": "files-sync",
+            "manage_route": "app-modules"
+          }
+        },
+        "compatibility": {
+          "const": {
+            "os": [
+              "debian-12",
+              "debian-13",
+              "ubuntu-22.04",
+              "ubuntu-24.04",
+              "ubuntu-26.04"
+            ],
+            "architectures": [
+              "amd64",
+              "arm64"
+            ]
+          }
+        },
+        "health": {
+          "const": {
+            "probe": "panel-api",
+            "target": "/api/app-modules/files-sync"
+          }
+        },
+        "uninstall": {
+          "const": {
+            "preserve_data": true,
+            "reference_check": true
+          }
+        },
+        "required_panel_features": {
+          "const": [
+            "files-sync-root-independent-backup-v1",
+            "files-sync-unpublished-retention-v1"
+          ]
+        }
+      }
+    }
+  }
 }
