@@ -26,6 +26,9 @@ export const allowedStages = new Set(["ready", "integration", "design"]);
 export const allowedCategories = new Set(["deployment", "professional"]);
 export const allowedProbes = new Set(["binary", "systemd", "tcp", "http", "panel-api"]);
 
+const fileMonitorPolicyWorkspace = 'file-monitor-policy-workspace-v1';
+const fileMonitorFields = new Set(['schema_version','id','name','category','version','summary','stage','risk','delivery','compatibility','capabilities','health','uninstall','required_panel_features']);
+
 const analytics246Features = [
   'analytics-session-lifecycle-v1',
   'analytics-managed-client-address-v1',
@@ -49,6 +52,16 @@ function exactAnalyticsFeatures(app, features) {
 
 export function validateManifest(app) {
   const errors = [];
+  const requested = Array.isArray(app.required_panel_features) ? app.required_panel_features : [];
+  if ((app.id === 'file-monitor' && app.version === '1.4.2') || requested.includes(fileMonitorPolicyWorkspace)) {
+    if (Object.keys(app).some(key => !fileMonitorFields.has(key))) errors.push('unknown file monitor manifest field');
+    if (app.id !== 'file-monitor' || app.version !== '1.4.2' || app.delivery?.provider !== 'panel-module'
+        || app.delivery?.target !== 'file-monitor' || app.delivery?.manage_route !== 'app-modules'
+        || app.health?.probe !== 'panel-api' || app.health?.target !== '/api/app-modules/file-monitor'
+        || requested.length !== 1 || requested[0] !== fileMonitorPolicyWorkspace) {
+      errors.push('file monitor policy controls require the exact reviewed 1.4.2 identity and feature');
+    }
+  }
   if (app.schema_version !== 1) errors.push("schema_version must be 1");
   if (!idPattern.test(app.id || "")) errors.push("invalid id");
   if (typeof app.version !== "string" || app.version.length > 80 || !/^[0-9]+(?:\.[0-9]+){0,3}(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?$/.test(app.version)) errors.push("invalid version");
@@ -95,7 +108,7 @@ export function validateManifest(app) {
   errors.push(...(boundedErrors===null?phpSecurityErrors(app):boundedErrors));
   if(Object.hasOwn(app,"required_panel_features")){
     if(!Array.isArray(requirements)||requirements.length<1||requirements.length>(analyticsScope && app.version === "2.4.6" ? 9 : 8)||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!phpSecurityScope&&!phpBoundedScope&&!dockerScope))errors.push("invalid required panel features");
-    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
+    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==fileMonitorPolicyWorkspace&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
     if(Array.isArray(requirements)&&requirements.includes(wafHealth)&&(app.id!=="nginx-waf"||app.version!=="2.5.2"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("site-bound health handler belongs only to exact Nginx WAF2.5.2");
     if(Array.isArray(requirements)&&requirements.includes(intrusion)&&(app.id!=="anti-intrusion"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!=="intrusion-prevention"||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("preserving intrusion journal belongs only to exact anti-intrusion1.1.0 and its fixed executor target");
     if(Array.isArray(requirements)&&requirements.includes(hardening)&&(app.id!=="system-hardening"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("reversible hardening journal handler belongs only to exact system-hardening1.1.0");
