@@ -114,3 +114,17 @@ test("PHP code security 1.3.1 keeps its site scope and data retention policy", a
     assert.match(validateManifest({ ...manifest, ...changes }).join("\n"), scope);
   }
 });
+
+test("Apache WAF 2.5.1 retains private archive authority and original data", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../dist/apps/apache-waf/2.5.1/manifest.json", import.meta.url), "utf8"));
+  assert.deepEqual(validateManifest(manifest), []);
+  for (const change of [
+    { id: "nginx-waf" },
+    { required_panel_features: manifest.required_panel_features.slice(0, 2) },
+    { required_panel_features: [...manifest.required_panel_features].reverse() },
+    { health: { ...manifest.health, target: "/api/software/nginx-waf/config" } },
+    { uninstall: { ...manifest.uninstall, preserve_data: false } },
+  ]) {
+    assert.match(validateManifest({ ...manifest, ...change }).join("\n"), /requires the fixed private archive/);
+  }
+});
