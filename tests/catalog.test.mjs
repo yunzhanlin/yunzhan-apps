@@ -84,3 +84,17 @@ for (const [id, version] of currentLegacyReleases) {
     }
   });
 }
+
+test("kernel protection packages retain their data and their application-specific health route", async () => {
+  const ids = new Set(["website-tamper-proof", "enterprise-tamper-proof"]);
+  const releases = catalog.apps.filter(app => ids.has(app.id) && app.version === "1.5.0");
+  assert.ok(releases.length > 0);
+  for (const { id, version } of releases) {
+    const manifest = JSON.parse(await readFile(new URL(`../dist/apps/${id}/${version}/manifest.json`, import.meta.url), "utf8"));
+    assert.deepEqual(validateManifest(manifest), []);
+    const guard = /kernel protection requires the exact application/;
+    assert.match(validateManifest({ ...manifest, uninstall: { ...manifest.uninstall, preserve_data: false } }).join("\n"), guard);
+    assert.match(validateManifest({ ...manifest, uninstall: { ...manifest.uninstall, reference_check: false } }).join("\n"), guard);
+    assert.match(validateManifest({ ...manifest, health: { ...manifest.health, target: "/api/app-modules/site-diagnosis" } }).join("\n"), guard);
+  }
+});
