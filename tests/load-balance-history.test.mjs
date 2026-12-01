@@ -18,5 +18,7 @@ test('1.8.2 production interlocks and corrected CI fixtures stay frozen, with im
  const worker=await read('panel-integration/internal/executor/waf_reload_generation_linux.go');assert.match(worker,/workerSocketReadError/);assert.match(worker,/errors\.Is\(readErr, os\.ErrPermission\)/);
  const old=JSON.parse(await read('dist/apps/load-balance/1.7.1/manifest.json'));assert.equal(old.version,'1.7.1');assert(!old.capabilities.some(s=>s.includes('私有归档')));
  const prior=JSON.parse(await read('dist/apps/load-balance/1.8.0/manifest.json'));assert.equal(prior.version,'1.8.0');assert(prior.capabilities.some(s=>s.includes('私有归档')));assert(!prior.capabilities.some(s=>s.includes('报告不串页')));
- const registry=JSON.parse(await read('registry/apps.json')),contracts=JSON.parse(await read('registry/functional-contracts.json'));assert.equal(registry.apps.find(a=>a.id==='load-balance').version,'1.8.5');assert.equal(contracts.commercial_feature_parity_complete,false);
+ const registry=JSON.parse(await read('registry/apps.json')),contracts=JSON.parse(await read('registry/functional-contracts.json'));assert.equal(registry.apps.find(a=>a.id==='load-balance').version,'1.9.0');
+ const oldStable=await read('dist/apps/load-balance/1.8.5/manifest.json');
+ assert.equal(createHash('sha256').update(oldStable).digest('hex'),'df0707bc72114bae7571e23b6d6a8f430c583a2b5e8225d6fda99acf0601d915');assert.equal(contracts.commercial_feature_parity_complete,false);
 });

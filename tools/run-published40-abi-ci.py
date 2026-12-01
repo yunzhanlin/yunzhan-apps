@@ -216,6 +216,25 @@ def main():
         assert sha((mysql_root / 'manifest.json').read_bytes()) == entry['sha256']
         assert json.loads(manifest.read_bytes())['delivery']['target'] == 'mysql-8.4.13.1'
         assert mysql_record['required_panel_features'] == []
+    load_balance = next(item for item in registry['apps'] if item['id'] == 'load-balance')
+    if load_balance['version'] == '1.9.0':
+        load_balance_root = ROOT / 'applications/load-balance/1.9.0'
+        load_balance_record = json.loads((load_balance_root / 'release.json').read_bytes())
+        assert load_balance_record['application'] == load_balance['id'] and load_balance_record['application_version'] == load_balance['version']
+        assert load_balance_record['application_catalogue_channel'] == 'stable'
+        assert load_balance_record['required_panel_features'] == ['load-balance-stream-controller-v1']
+        assert load_balance_record['panel_version'] == '0.1.0-dev.771-m808'
+        assert load_balance_record['source_commit'] == '17df4282883ce495b2fccd163cf9ab01d5206ae8'
+        assert load_balance_record['source_inputs_sha256'] == '47158ce9ab3eceb6fc1fe7808eec75acc62588ba40cbd99f9106400c8fca5a93'
+        manifest = (load_balance_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == load_balance_record['manifest_sha256'] == 'a50afd7d2298a6229dcd0dcebdec8fca9684d9d64ee786b62577c8d3ba21038f'
+        assert manifest == (ROOT / 'dist/apps/load-balance/1.9.0/manifest.json').read_bytes()
+        assert json.loads(manifest)['required_panel_features'] == load_balance_record['required_panel_features']
+        catalog = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in catalog['apps'] if item['id'] == load_balance['id'])
+        assert entry['version'] == load_balance['version'] and entry['sha256'] == load_balance_record['manifest_sha256']
+        assert all(archive['inputs_sha256'] == load_balance_record['source_inputs_sha256'] for archive in load_balance_record['programme_archives'].values())
+        assert load_balance_record['complete_source_archive']['inputs_sha256'] == load_balance_record['source_inputs_sha256']
     verify_november_php_release(registry)
     files_sync = next(item for item in registry['apps'] if item['id'] == 'files-sync')
     if files_sync['version'] == '2.0.2':
