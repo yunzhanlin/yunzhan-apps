@@ -1,0 +1,49 @@
+{
+  "application": "platform-ops",
+  "application_version": "1.3.2",
+  "previous_version": "1.3.1",
+  "manifest_sha256": "f0406b4f365f8cd79331b53ade6d9d2f38bee4b32ca6d46329db5bd5ef46544b",
+  "required_panel_features": [
+    "platform-maintenance-v1",
+    "platform-maintenance-fleet-check-v1",
+    "platform-resource-alerts-v1"
+  ],
+  "programme_repository": "yunzhanlin/yzpanel",
+  "programme_tag": "v0.1.0-dev.799-m808",
+  "source_commit": "7e04212e90170964469258d358df1713b5534fb7",
+  "source_inputs_sha256": "ddbc2f689b07e56d45146371a87738455ba88f35fcb8b929e6230079c725cce6",
+  "application_catalogue_channel": "stable",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.799-m808-source.tar.gz",
+    "sha256": "5f51711d152e645a2018b89f5c713b0a88bc3649a13531e4a0d342f743c86b61",
+    "bytes": 14206817,
+    "source_files": 4452,
+    "independent_all_source_bytes_modes_roundtrip_verified": true
+  },
+  "programme_archives": {
+    "amd64": {
+      "archive": "panel-0.1.0-dev.799-m808-linux-amd64.tar.gz",
+      "bytes": 34035252,
+      "sha256": "9ab841dd0cce40ad482ef6b31fc547a6bb4c9a9d53ff6738907d4c738a944f9f"
+    },
+    "arm64": {
+      "archive": "panel-0.1.0-dev.799-m808-linux-arm64.tar.gz",
+      "bytes": 31868652,
+      "sha256": "58e1f504049c28cbdf7745e9b7614851c6807ed049429f4da77c26bc885ddf2a"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "arm64": {
+      "install_job": "0718a5c0615d8351114380776ac2f0cb",
+      "update_job": "401f0d199cc812a0edf02c1ca8882bff",
+      "preserved_original_host_rule_and_grant": true
+    },
+    "amd64": {
+      "install_job": "0ed60a0df7b21b50d42b7980aa900d6e",
+      "update_job": "ef6039a3716a20ec720bdee4bb61d074",
+      "preserved_original_host_rule_and_grant": true
+    }
+  },
+  "programme_798_incompatible_update_rejected_without_mutation": true,
+  "online_store_acceptance_pending": true
+}
