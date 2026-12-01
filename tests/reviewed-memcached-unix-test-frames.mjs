@@ -146,9 +146,25 @@ export const reviewedMemcachedUnixReaders={
     "after": "32e687b004e67d826b502216a1ccfe9bcca5f5af078ab67694654df26724ad0a"
   }
 };
+const loadBalanceFixtureDependencies = {
+  "tests/geodata-channel-publisher.test.mjs": {
+    "sha256": "f27c9b44eea5f74446c5f0ae9dc531061a7d26deff2b9ba43e94e10a15491ae5",
+    "addition": ",'tools/load-balance-stream-contract.mjs'"
+  },
+  "tests/versioning.test.mjs": {
+    "sha256": "12d2c09266fe6a1f7f77771f2f05fbab9859b732a9982b148c407bb163196f18",
+    "addition": ",'load-balance-stream-contract.mjs'"
+  }
+};
 export function originalReviewedMemcachedUnixTest(path,bytes){
  const plan=reviewedMemcachedUnixReaders[path];if(!plan)return bytes;
  const sha=b=>createHash('sha256').update(b).digest('hex');if(sha(bytes)===plan.before)return bytes;
+ const dependency=loadBalanceFixtureDependencies[path];
+ if(dependency&&sha(bytes)===dependency.sha256){
+  const text=bytes.toString();
+  assert.equal(text.split(dependency.addition).length,2);
+  bytes=Buffer.from(text.replace(dependency.addition,''));
+ }
  assert.equal(sha(bytes),plan.after,'Unknown reader or assertion change is not an input qualification');
  let text=bytes.toString();
  if(plan.importLine){assert.equal(text.split(plan.importLine).length,2);text=text.replace(plan.importLine,()=> '');}

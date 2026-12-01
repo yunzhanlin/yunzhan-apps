@@ -186,7 +186,8 @@
           "pure-ftpd-account-workspace-v1",
           "pure-ftpd-server-transfer-capability-v1",
           "docker-container-metrics-v1",
-          "docker-engine-29101-v1"
+          "docker-engine-29101-v1",
+          "load-balance-stream-controller-v1"
         ]
       }
     },
@@ -1502,6 +1503,100 @@
                   }
                 }
               }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "stage",
+              "category",
+              "risk",
+              "delivery",
+              "compatibility",
+              "health",
+              "uninstall",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "load-balance"
+              },
+              "version": {
+                "const": "1.9.0"
+              },
+              "stage": {
+                "const": "ready"
+              },
+              "category": {
+                "const": "professional"
+              },
+              "risk": {
+                "const": "privileged"
+              },
+              "delivery": {
+                "const": {
+                  "provider": "panel-module",
+                  "target": "load-balance",
+                  "manage_route": "app-modules"
+                }
+              },
+              "compatibility": {
+                "const": {
+                  "os": [
+                    "debian-12",
+                    "debian-13",
+                    "ubuntu-22.04",
+                    "ubuntu-24.04",
+                    "ubuntu-26.04"
+                  ],
+                  "architectures": [
+                    "amd64",
+                    "arm64"
+                  ]
+                }
+              },
+              "health": {
+                "const": {
+                  "probe": "panel-api",
+                  "target": "/api/app-modules/load-balance"
+                }
+              },
+              "uninstall": {
+                "const": {
+                  "preserve_data": true,
+                  "reference_check": true
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "load-balance-stream-controller-v1"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "rule_feeds"
+                  ]
+                },
+                {
+                  "required": [
+                    "rule_data_channel"
+                  ]
+                },
+                {
+                  "required": [
+                    "geo_data_channel"
+                  ]
+                },
+                {
+                  "required": [
+                    "country_data_channel"
+                  ]
+                }
+              ]
             }
           }
         ]
@@ -3907,6 +4002,132 @@
           "required_panel_features": {
             "maxItems": 8
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "load-balance"
+              },
+              "version": {
+                "const": "1.9.0"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "load-balance-stream-controller-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "stage",
+          "category",
+          "risk",
+          "delivery",
+          "compatibility",
+          "health",
+          "uninstall",
+          "required_panel_features"
+        ],
+        "properties": {
+          "id": {
+            "const": "load-balance"
+          },
+          "version": {
+            "const": "1.9.0"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "category": {
+            "const": "professional"
+          },
+          "risk": {
+            "const": "privileged"
+          },
+          "delivery": {
+            "const": {
+              "provider": "panel-module",
+              "target": "load-balance",
+              "manage_route": "app-modules"
+            }
+          },
+          "compatibility": {
+            "const": {
+              "os": [
+                "debian-12",
+                "debian-13",
+                "ubuntu-22.04",
+                "ubuntu-24.04",
+                "ubuntu-26.04"
+              ],
+              "architectures": [
+                "amd64",
+                "arm64"
+              ]
+            }
+          },
+          "health": {
+            "const": {
+              "probe": "panel-api",
+              "target": "/api/app-modules/load-balance"
+            }
+          },
+          "uninstall": {
+            "const": {
+              "preserve_data": true,
+              "reference_check": true
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "load-balance-stream-controller-v1"
+            ]
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "rule_feeds"
+              ]
+            },
+            {
+              "required": [
+                "rule_data_channel"
+              ]
+            },
+            {
+              "required": [
+                "geo_data_channel"
+              ]
+            },
+            {
+              "required": [
+                "country_data_channel"
+              ]
+            }
+          ]
         }
       }
     }

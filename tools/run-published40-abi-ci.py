@@ -144,6 +144,25 @@ def main():
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
         assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
+    load_balance = next(item for item in registry['apps'] if item['id'] == 'load-balance')
+    if load_balance['version'] == '1.9.0':
+        release_root = ROOT / 'applications/load-balance/1.9.0'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == load_balance['id'] and record['application_version'] == load_balance['version']
+        assert record['application_catalogue_channel'] == 'stable'
+        assert record['required_panel_features'] == ['load-balance-stream-controller-v1']
+        assert record['panel_version'] == '0.1.0-dev.771-m808'
+        assert record['source_commit'] == '17df4282883ce495b2fccd163cf9ab01d5206ae8'
+        assert record['source_inputs_sha256'] == '47158ce9ab3eceb6fc1fe7808eec75acc62588ba40cbd99f9106400c8fca5a93'
+        manifest = (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == record['manifest_sha256'] == 'a50afd7d2298a6229dcd0dcebdec8fca9684d9d64ee786b62577c8d3ba21038f'
+        assert manifest == (ROOT / 'dist/apps/load-balance/1.9.0/manifest.json').read_bytes()
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features']
+        catalog = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in catalog['apps'] if item['id'] == load_balance['id'])
+        assert entry['version'] == load_balance['version'] and entry['sha256'] == record['manifest_sha256']
+        assert all(archive['inputs_sha256'] == record['source_inputs_sha256'] for archive in record['programme_archives'].values())
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)

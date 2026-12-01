@@ -144,9 +144,14 @@ test('body WAF and analytics additions keep truthful limits and independent vers
  assert(a.boundaries.some(s=>s.includes('purpose')&&s.includes('不重复提交')));
  assert.equal(contracts.commercial_feature_parity_complete,false);
 });
-test('load balancing publishes explicitly authorized active health routing without claiming L4 or all distributions',async()=>{
+test('load balancing retains active health routing and limits native TCP and UDP to loopback',async()=>{
  const [registry,contracts]=await Promise.all([load('../registry/apps.json'),load('../registry/functional-contracts.json')]);
- const manifest=registry.apps.find(a=>a.id==='load-balance'),contract=contracts.apps.find(a=>a.id===manifest.id);
+ const active=registry.apps.find(a=>a.id==='load-balance'),contract=contracts.apps.find(a=>a.id===active.id);
+ assert.equal(active.version,'1.9.0');
+ assert.deepEqual(active.required_panel_features,['load-balance-stream-controller-v1']);
+ assert(active.capabilities.some(item=>item.includes('TCP/UDP 仅监听回环')));
+ assert(contract.gaps.some(item=>item.includes('公网 TCP/UDP')));
+ const manifest=await load('../dist/apps/load-balance/1.8.5/manifest.json');
  assert.equal(manifest.version,'1.8.5');
  assert(manifest.capabilities.some(s=>s.includes('修订')));
  assert(contract.scenarios.some(s=>s.includes('ABA')));

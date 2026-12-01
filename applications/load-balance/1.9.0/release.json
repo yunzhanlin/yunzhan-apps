@@ -1,0 +1,36 @@
+{
+  "application": "load-balance",
+  "application_version": "1.9.0",
+  "application_catalogue_channel": "stable",
+  "panel_version": "0.1.0-dev.771-m808",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "programme_tag": "v0.1.0-dev.771-m808",
+  "source_commit": "17df4282883ce495b2fccd163cf9ab01d5206ae8",
+  "source_inputs_sha256": "47158ce9ab3eceb6fc1fe7808eec75acc62588ba40cbd99f9106400c8fca5a93",
+  "manifest_sha256": "a50afd7d2298a6229dcd0dcebdec8fca9684d9d64ee786b62577c8d3ba21038f",
+  "required_panel_features": [
+    "load-balance-stream-controller-v1"
+  ],
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "programme_archives": {
+    "arm64": {
+      "archive": "panel-0.1.0-dev.771-m808-linux-arm64.tar.gz",
+      "sha256": "8e6ab36c3a90c03cf05de45c336ccc6fae700d1968740a54a92165edf6e5b85c",
+      "bytes": 31805942,
+      "inputs_sha256": "47158ce9ab3eceb6fc1fe7808eec75acc62588ba40cbd99f9106400c8fca5a93"
+    },
+    "amd64": {
+      "archive": "panel-0.1.0-dev.771-m808-linux-amd64.tar.gz",
+      "sha256": "0c61ffd34f2336776ac2fdaae48ec09e1e4bb60eb16f63ff5809d283e0d94b40",
+      "bytes": 33962066,
+      "inputs_sha256": "47158ce9ab3eceb6fc1fe7808eec75acc62588ba40cbd99f9106400c8fca5a93"
+    }
+  },
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.771-m808-source.tar.gz",
+    "sha256": "e812e718efee2ed78022f81cf27de12cb3c880dd17bc220bf11f5cd82214f72a",
+    "bytes": 14240975,
+    "source_files": 4435,
+    "inputs_sha256": "47158ce9ab3eceb6fc1fe7808eec75acc62588ba40cbd99f9106400c8fca5a93"
+  }
+}
