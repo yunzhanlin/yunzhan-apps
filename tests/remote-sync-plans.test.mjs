@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const read=name=>readFile(new URL('../'+name,import.meta.url),'utf8');
 test('remote realtime plan publication is immutable and retains honest remaining boundaries',async()=>{
- const registry=JSON.parse(await read('registry/apps.json'));
- const current=registry.apps.find(app=>app.id==='files-sync');
+ const current=JSON.parse(await read('dist/apps/files-sync/1.9.0/manifest.json'));
  assert.equal(current.version,'1.9.0');assert.match(current.summary,/跨服务器实时与定时/);assert.match(current.summary,/受控迁移原备份/);assert.match(current.summary,/硬链接不是独立不可变快照/);
  const realtime=JSON.parse(await read('dist/apps/files-sync/1.8.0/manifest.json'));
  assert.equal(realtime.version,'1.8.0');assert(!realtime.capabilities.some(value=>value.includes('只读实际备份事务')));

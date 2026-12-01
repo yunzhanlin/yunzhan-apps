@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
 test('1.9 publishes reviewed backup migration without rewriting immutable readonly releases',async()=>{
- const registry=JSON.parse(await read('registry/apps.json')),contracts=JSON.parse(await read('registry/functional-contracts.json'));
- const app=registry.apps.find(a=>a.id==='files-sync'),contract=contracts.apps.find(a=>a.id===app.id);
+ const contracts=JSON.parse(await read('registry/functional-contracts.json'));
+ const app=JSON.parse(await read('dist/apps/files-sync/1.9.0/manifest.json')),contract=contracts.apps.find(a=>a.id===app.id);
  assert.equal(app.version,'1.9.0');assert.match(app.summary,/完整摘要与精确确认/);assert.match(app.summary,/硬链接不是独立不可变快照/);assert.match(app.summary,/512 份、1 GiB 逻辑字节/);
  assert.equal(contracts.commercial_feature_parity_complete,false);assert(contract.gaps.length>0);
  assert(contract.scenarios.some(s=>s.includes('50 个原生文件同步用例')&&s.includes('不是 50 项应用')));
