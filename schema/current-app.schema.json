@@ -5072,6 +5072,137 @@
           ]
         }
       }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "openlitespeed"
+              },
+              "version": {
+                "const": "1.9.4-compat3"
+              }
+            }
+          },
+          {
+            "required": [
+              "delivery"
+            ],
+            "properties": {
+              "delivery": {
+                "required": [
+                  "target"
+                ],
+                "properties": {
+                  "target": {
+                    "const": "openlitespeed-194-php8337"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "stage",
+          "category",
+          "risk",
+          "delivery",
+          "compatibility",
+          "health",
+          "uninstall"
+        ],
+        "properties": {
+          "id": {
+            "const": "openlitespeed"
+          },
+          "version": {
+            "const": "1.9.4-compat3"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "category": {
+            "const": "deployment"
+          },
+          "risk": {
+            "const": "maintained"
+          },
+          "delivery": {
+            "const": {
+              "provider": "compose",
+              "target": "openlitespeed-194-php8337",
+              "image": "litespeedtech/openlitespeed:1.9.4-lsphp83@sha256:628ae67acd413213d28bfa553bd333e1bd2f655aad0919a2f000eb16103dda83",
+              "manage_route": "docker"
+            }
+          },
+          "compatibility": {
+            "const": {
+              "os": [
+                "debian-12",
+                "debian-13",
+                "ubuntu-22.04",
+                "ubuntu-24.04",
+                "ubuntu-26.04"
+              ],
+              "architectures": [
+                "amd64",
+                "arm64"
+              ]
+            }
+          },
+          "health": {
+            "const": {
+              "probe": "http",
+              "target": "/"
+            }
+          },
+          "uninstall": {
+            "const": {
+              "preserve_data": true,
+              "reference_check": true
+            }
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "required_panel_features"
+              ]
+            },
+            {
+              "required": [
+                "rule_feeds"
+              ]
+            },
+            {
+              "required": [
+                "rule_data_channel"
+              ]
+            },
+            {
+              "required": [
+                "geo_data_channel"
+              ]
+            },
+            {
+              "required": [
+                "country_data_channel"
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "$defs": {

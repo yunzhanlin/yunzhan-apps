@@ -235,6 +235,21 @@ def main():
         assert entry['version'] == load_balance['version'] and entry['sha256'] == load_balance_record['manifest_sha256']
         assert all(archive['inputs_sha256'] == load_balance_record['source_inputs_sha256'] for archive in load_balance_record['programme_archives'].values())
         assert load_balance_record['complete_source_archive']['inputs_sha256'] == load_balance_record['source_inputs_sha256']
+    openlitespeed = next(item for item in registry['apps'] if item['id'] == 'openlitespeed')
+    if openlitespeed['version'] == '1.9.4-compat3':
+        ols_app_path = Path(openlitespeed['id']) / openlitespeed['version']
+        ols_release_root = ROOT / 'applications' / ols_app_path
+        ols_record = json.loads((ols_release_root / 'release.json').read_bytes())
+        assert ols_record['application'] == openlitespeed['id'] and ols_record['application_version'] == openlitespeed['version']
+        assert ols_record['application_catalogue_channel'] == 'stable'
+        assert ols_record['panel_version'] == '0.1.0-dev.769-m808'
+        assert ols_record['source_commit'] == 'f415552d3204c47d25d76356b88a00c66e59ec50'
+        assert ols_record['source_inputs_sha256'] == '9bbece96362efe879fb6ef1644310eecf0e805303f92e67b152937518f89eb7f'
+        ols_catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        ols_entry = next(item for item in ols_catalogue['apps'] if item['id'] == openlitespeed['id'])
+        ols_manifest = ROOT / 'dist/apps' / ols_app_path / 'manifest.json'
+        assert sha(ols_manifest.read_bytes()) == ols_record['manifest_sha256'] == ols_entry['sha256']
+        assert json.loads(ols_manifest.read_bytes()).get('required_panel_features', []) == ols_record['required_panel_features'] == []
     verify_november_php_release(registry)
     files_sync = next(item for item in registry['apps'] if item['id'] == 'files-sync')
     if files_sync['version'] == '2.0.2':

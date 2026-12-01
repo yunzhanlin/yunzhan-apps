@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "openlitespeed",
+  "name": "OpenLiteSpeed",
+  "category": "deployment",
+  "version": "1.9.4-compat3",
+  "summary": "OpenLiteSpeed 1.9.4 与 PHP 8.3.37。管理网站、监听器和虚拟主机，WebAdmin 使用主机回环 HTTPS 端口。",
+  "stage": "ready",
+  "risk": "maintained",
+  "delivery": {
+    "provider": "compose",
+    "target": "openlitespeed-194-php8337",
+    "image": "litespeedtech/openlitespeed:1.9.4-lsphp83@sha256:628ae67acd413213d28bfa553bd333e1bd2f655aad0919a2f000eb16103dda83",
+    "manage_route": "docker"
+  },
+  "compatibility": {
+    "os": [
+      "debian-12",
+      "debian-13",
+      "ubuntu-22.04",
+      "ubuntu-24.04",
+      "ubuntu-26.04"
+    ],
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  "capabilities": [
+    "HTTP 网站",
+    "LSAPI",
+    "随机管理密码",
+    "回环 HTTPS 管理",
+    "持久配置"
+  ],
+  "health": {
+    "probe": "http",
+    "target": "/"
+  },
+  "uninstall": {
+    "preserve_data": true,
+    "reference_check": true
+  }
+}
