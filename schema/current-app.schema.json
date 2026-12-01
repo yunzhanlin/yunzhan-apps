@@ -134,14 +134,12 @@
       "maxItems": 12,
       "items": {
         "type": "string",
-        "minLength": 2,
-        "maxLength": 64
+        "minLength": 2
       }
     },
     "required_panel_features": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 8,
       "uniqueItems": true,
       "items": {
         "type": "string",
@@ -155,6 +153,14 @@
           "disk-host-jobs-v1",
           "compose-memcached-digest-v1",
           "analytics-session-lifecycle-v1",
+          "analytics-managed-client-address-v1",
+          "analytics-route-readiness-v1",
+          "analytics-navigation-order-v1",
+          "website-analytics-query-context-v1",
+          "website-analytics-period-comparison-v1",
+          "website-analytics-layout-heatmap-v1",
+          "website-analytics-geography-v1",
+          "website-analytics-session-activity-v1",
           "hardening-reversible-journal-v1",
           "intrusion-preserving-journal-v2",
           "waf-bound-health-v1",
@@ -479,6 +485,42 @@
                 "items": {
                   "const": "analytics-session-lifecycle-v1"
                 }
+              }
+            }
+          },
+          {
+            "properties": {
+              "id": {
+                "const": "website-analytics"
+              },
+              "version": {
+                "const": "2.4.6"
+              },
+              "delivery": {
+                "properties": {
+                  "provider": {
+                    "const": "panel-module"
+                  },
+                  "target": {
+                    "const": "website-analytics"
+                  },
+                  "manage_route": {
+                    "const": "app-modules"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "analytics-session-lifecycle-v1",
+                  "analytics-managed-client-address-v1",
+                  "analytics-route-readiness-v1",
+                  "analytics-navigation-order-v1",
+                  "website-analytics-query-context-v1",
+                  "website-analytics-period-comparison-v1",
+                  "website-analytics-layout-heatmap-v1",
+                  "website-analytics-geography-v1",
+                  "website-analytics-session-activity-v1"
+                ]
               }
             }
           },
@@ -3791,6 +3833,79 @@
                 "const": "docker.service"
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "id",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "const": "website-analytics"
+          },
+          "version": {
+            "const": "2.4.6"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "required_panel_features"
+        ],
+        "properties": {
+          "delivery": {
+            "properties": {
+              "provider": {
+                "const": "panel-module"
+              },
+              "target": {
+                "const": "website-analytics"
+              },
+              "manage_route": {
+                "const": "app-modules"
+              }
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "analytics-session-lifecycle-v1",
+              "analytics-managed-client-address-v1",
+              "analytics-route-readiness-v1",
+              "analytics-navigation-order-v1",
+              "website-analytics-query-context-v1",
+              "website-analytics-period-comparison-v1",
+              "website-analytics-layout-heatmap-v1",
+              "website-analytics-geography-v1",
+              "website-analytics-session-activity-v1"
+            ]
+          },
+          "capabilities": {
+            "items": {
+              "anyOf": [
+                {
+                  "maxLength": 64
+                },
+                {
+                  "const": "原始记录与保留期不改写；按网站和实际统计区间隔离报表、漏斗及导出，支持相邻等长周期对比、按屏宽筛选和全页截图热图，并可按站点启用国家或地区分布；可逐步回看已采集的页面、点击坐标和停留，不记录页面内容"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "capabilities": {
+            "items": {
+              "maxLength": 64
+            }
+          },
+          "required_panel_features": {
+            "maxItems": 8
           }
         }
       }
