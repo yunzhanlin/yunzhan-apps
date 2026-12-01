@@ -55,6 +55,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/task-publication-schema"
           "$RUNNER_TEMP/task-publication-schema/bin/pip" install --disable-pip-version-check jsonschema==4.25.1
           "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-task-schema.py
+          "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-legacy-php-schema.py
           "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-disk-schema.py
           "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-ftp-schema.py
           "$RUNNER_TEMP/task-publication-schema/bin/python" tools/check-nfs134-schema.py

@@ -517,14 +517,14 @@
       "id": "php-80",
       "name": "PHP 8.0",
       "category": "deployment",
-      "version": "8.0.27-compat1",
-      "summary": "停止官方维护的旧版 PHP：固定摘要 PHP-FPM，独立命名卷与只读文件系统；经文件同步部署并绑定受管域名。仅用于兼容迁移。",
+      "version": "8.0.30-compat2",
+      "summary": "基于 PHP 8.0 官方最终补丁。官方维护已结束，仅用于旧站兼容迁移。固定摘要 PHP-FPM，支持 AMD64 和 ARM64，使用独立 Nginx、只读容器文件系统及持久数据卷。",
       "stage": "ready",
       "risk": "eol",
       "delivery": {
         "provider": "compose",
-        "target": "php-legacy-80",
-        "image": "devilbox/php-fpm:8.0-mods@sha256:95cdcafdc30064ff49a7456c8fccf65ff2fd39301ff2244a93e3c9f0ac2a3c10",
+        "target": "php-legacy-80-bullseye-compat2",
+        "image": "ghcr.io/yunzhanlin/yunzhan-apps-php80:8.0.30-compat2@sha256:6f1ded5a5e08fc7f31efc5416cc0b877d75f94f576ed0d44bbb8d78319da3eed",
         "manage_route": "docker",
         "isolation": "legacy-container"
       },
@@ -537,7 +537,8 @@
           "ubuntu-26.04"
         ],
         "architectures": [
-          "amd64"
+          "amd64",
+          "arm64"
         ]
       },
       "capabilities": [
@@ -555,7 +556,10 @@
       "uninstall": {
         "preserve_data": true,
         "reference_check": true
-      }
+      },
+      "required_panel_features": [
+        "legacy-php-files-sync-v1"
+      ]
     },
     {
       "schema_version": 1,
