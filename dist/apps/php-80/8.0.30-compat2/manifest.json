@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "php-80",
+  "name": "PHP 8.0",
+  "category": "deployment",
+  "version": "8.0.30-compat2",
+  "summary": "基于 PHP 8.0 官方最终补丁。官方维护已结束，仅用于旧站兼容迁移。固定摘要 PHP-FPM，支持 AMD64 和 ARM64，使用独立 Nginx、只读容器文件系统及持久数据卷。",
+  "stage": "ready",
+  "risk": "eol",
+  "delivery": {
+    "provider": "compose",
+    "target": "php-legacy-80-bullseye-compat2",
+    "image": "ghcr.io/yunzhanlin/yunzhan-apps-php80:8.0.30-compat2@sha256:6f1ded5a5e08fc7f31efc5416cc0b877d75f94f576ed0d44bbb8d78319da3eed",
+    "manage_route": "docker",
+    "isolation": "legacy-container"
+  },
+  "compatibility": {
+    "os": [
+      "debian-12",
+      "debian-13",
+      "ubuntu-22.04",
+      "ubuntu-24.04",
+      "ubuntu-26.04"
+    ],
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  "capabilities": [
+    "固定镜像摘要",
+    "独立 PHP-FPM",
+    "独立 Nginx",
+    "网站同步部署",
+    "域名绑定",
+    "数据卷持久化"
+  ],
+  "health": {
+    "probe": "http",
+    "target": "/.__cloudstack_health"
+  },
+  "uninstall": {
+    "preserve_data": true,
+    "reference_check": true
+  },
+  "required_panel_features": [
+    "legacy-php-files-sync-v1"
+  ]
+}
