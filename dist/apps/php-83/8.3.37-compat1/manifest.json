@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "php-83",
+  "name": "PHP 8.3",
+  "category": "deployment",
+  "version": "8.3.37-compat1",
+  "summary": "PHP 8.3.37 固定官方安全更新源码，提供 CLI、独立 FPM 进程池与多版本切换。编译并发按可用内存限制，已有站点保留原运行时。",
+  "stage": "ready",
+  "risk": "maintenance",
+  "delivery": {
+    "provider": "runtime",
+    "target": "php-8.3.37",
+    "manage_route": "runtimes"
+  },
+  "compatibility": {
+    "os": [
+      "debian-12",
+      "debian-13",
+      "ubuntu-22.04",
+      "ubuntu-24.04",
+      "ubuntu-26.04"
+    ],
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  "capabilities": [
+    "CLI",
+    "FPM",
+    "多版本并存",
+    "站点独立池"
+  ],
+  "health": {
+    "probe": "binary",
+    "target": "php -v"
+  },
+  "uninstall": {
+    "preserve_data": true,
+    "reference_check": true
+  },
+  "required_panel_features": [
+    "php-security-20261119-v1"
+  ]
+}

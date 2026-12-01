@@ -380,13 +380,13 @@
       "id": "php-83",
       "name": "PHP 8.3",
       "category": "deployment",
-      "version": "8.3.36-compat2",
-      "summary": "PHP 8.3.36 固定官方源码与安全修订；独立 FPM、多版本切换和引用保护，原生构建按可用内存限制编译并发。完整系统与架构实装矩阵仍在验收。",
+      "version": "8.3.37-compat1",
+      "summary": "PHP 8.3.37 固定官方安全更新源码，提供 CLI、独立 FPM 进程池与多版本切换。编译并发按可用内存限制，已有站点保留原运行时。",
       "stage": "ready",
       "risk": "maintenance",
       "delivery": {
         "provider": "runtime",
-        "target": "php-8.3.36",
+        "target": "php-8.3.37",
         "manage_route": "runtimes"
       },
       "compatibility": {
@@ -417,8 +417,7 @@
         "reference_check": true
       },
       "required_panel_features": [
-        "php-security-20261021-v1",
-        "php-bounded-native-build-v1"
+        "php-security-20261119-v1"
       ]
     },
     {
