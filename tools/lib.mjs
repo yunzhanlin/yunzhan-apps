@@ -58,6 +58,16 @@ export function validateManifest(app) {
   if (!allowedProviders.has(app.delivery?.provider)) errors.push("invalid provider");
   if (!targetPattern.test(app.delivery?.target || "")) errors.push("invalid delivery target");
   if (!allowedProbes.has(app.health?.probe)) errors.push("invalid health probe");
+  if ((app.id === "openlitespeed" && app.version === "1.9.4-compat3") || app.delivery?.target === "openlitespeed-194-php8337") {
+    const d = app.delivery;
+    const arch = app.compatibility?.architectures;
+    if (app.id !== "openlitespeed" || app.version !== "1.9.4-compat3" || app.risk !== "maintained" ||
+        d?.provider !== "compose" || d?.target !== "openlitespeed-194-php8337" || d?.manage_route !== "docker" ||
+        d?.image !== "litespeedtech/openlitespeed:1.9.4-lsphp83@sha256:628ae67acd413213d28bfa553bd333e1bd2f655aad0919a2f000eb16103dda83" || Object.keys(d).sort().join(",") !== "image,manage_route,provider,target" ||
+        !Array.isArray(arch) || arch.length !== 2 || !arch.includes("amd64") || !arch.includes("arm64")) {
+      errors.push("OpenLiteSpeed 1.9.4 requires its official PHP 8.3.37 recipe");
+    }
+  }
   if (!Array.isArray(app.capabilities) || app.capabilities.length < 1 || app.capabilities.length > 12) errors.push("invalid capabilities");
   const requirements=app.required_panel_features;
   const dockerFeatures=["docker-container-metrics-v1","docker-engine-29101-v1"];

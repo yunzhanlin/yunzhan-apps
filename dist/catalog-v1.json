@@ -488,12 +488,12 @@
       "id": "openlitespeed",
       "name": "OpenLiteSpeed",
       "category": "deployment",
-      "version": "1.8-compat1",
-      "summary": "部署仅回环端口访问的 OpenLiteSpeed，管理入口须经面板代理。",
+      "version": "1.9.4-compat3",
+      "summary": "OpenLiteSpeed 1.9.4 与 PHP 8.3.37。管理网站、监听器和虚拟主机，WebAdmin 使用主机回环 HTTPS 端口。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "compose",
-      "target": "openlitespeed",
+      "target": "openlitespeed-194-php8337",
       "manage_route": "docker",
       "capabilities": [
         "HTTP 网站",
@@ -502,8 +502,8 @@
         "回环 HTTPS 管理",
         "持久配置"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/openlitespeed/1.8-compat1/manifest.json",
-      "sha256": "5451572c3cf3adf053f8dcdcdc023fdbe5e3a133a2e0b45235bb980d43ff20fa"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/openlitespeed/1.9.4-compat3/manifest.json",
+      "sha256": "f4c2495ef5467661f499eba1aec2ef72ca5dbd7425e2dbf6108febdf3b28b0ae"
     },
     {
       "id": "php-80",
