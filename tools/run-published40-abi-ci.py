@@ -300,6 +300,29 @@ def main():
         assert sha(legacy_manifest) == legacy_record['manifest_sha256'] == item['sha256']
         assert json.loads(legacy_manifest)['required_panel_features'] == legacy_record['required_panel_features']
         assert legacy_record['complete_source_archive']['inputs_sha256'] == legacy_record['source_inputs_sha256']
+    protection_releases = {'website-tamper-proof': ['integrity-kernel-inode-journal-v1', 'b32889ec62ad7dd8500d7c959ddf7603abbe39f68c1477bc2044cd11dc90dcb7'], 'enterprise-tamper-proof': ['enterprise-integrity-kernel-ownership-v1', 'a0f68f0f1e521c1bd3cc565c928cf4d00976f32cf5719247ba1573c8a4ed747f']}
+    protection = [item for item in registry['apps']
+                  if item['id'] in protection_releases and item['version'] == '1.5.0']
+    if protection:
+        catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        records = []
+        for item in protection:
+            app = item['id']
+            feature, digest = protection_releases[app]
+            protection_release_root = ROOT / 'applications' / app / '1.5.0'
+            protection_record = json.loads((protection_release_root / 'release.json').read_bytes())
+            protection_entry = next(app_entry for app_entry in catalogue['apps'] if app_entry['id'] == app)
+            protection_manifest = ROOT / 'dist/apps' / app / '1.5.0/manifest.json'
+            assert protection_record['application'] == app and protection_record['application_version'] == item['version']
+            assert protection_record['panel_version'] == '0.1.0-dev.764-m808'
+            assert protection_record['source_commit'] == 'bbef49ec1eadca45f1c30d175d0c9f47150759e9'
+            assert protection_record['source_inputs_sha256'] == '26e7b759a238c7b7218a44bf848d745ccffa951633bb229715c81bd2c20551c9'
+            assert sha(protection_manifest.read_bytes()) == protection_record['manifest_sha256'] == protection_entry['sha256'] == digest
+            assert sha((protection_release_root / 'manifest.json').read_bytes()) == digest
+            assert json.loads(protection_manifest.read_bytes())['required_panel_features'] == protection_record['required_panel_features'] == [feature]
+            records.append({key: value for key, value in protection_record.items()
+                            if key not in {'application', 'application_version', 'manifest_sha256', 'required_panel_features'}})
+        assert all(proof == records[0] for proof in records)
     verify_november_php_release(registry)
     files_sync = next(item for item in registry['apps'] if item['id'] == 'files-sync')
     if files_sync['version'] == '2.0.2':

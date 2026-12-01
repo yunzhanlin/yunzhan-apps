@@ -197,7 +197,9 @@
           "php-security-20261119-v1",
           "load-balance-stream-controller-v1",
           "pm2-configuration-archive-v1",
-          "legacy-php-files-sync-v1"
+          "legacy-php-files-sync-v1",
+          "integrity-kernel-inode-journal-v1",
+          "enterprise-integrity-kernel-ownership-v1"
         ]
       }
     },
@@ -2249,6 +2251,84 @@
               "required_panel_features": {
                 "const": [
                   "legacy-php-files-sync-v1"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "website-tamper-proof"
+              },
+              "version": {
+                "const": "1.5.0"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "panel-module"
+                  },
+                  "target": {
+                    "const": "website-tamper-proof"
+                  },
+                  "manage_route": {
+                    "const": "app-modules"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "integrity-kernel-inode-journal-v1"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "enterprise-tamper-proof"
+              },
+              "version": {
+                "const": "1.5.0"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "panel-module"
+                  },
+                  "target": {
+                    "const": "enterprise-tamper-proof"
+                  },
+                  "manage_route": {
+                    "const": "app-modules"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "enterprise-integrity-kernel-ownership-v1"
                 ]
               }
             }
@@ -5970,6 +6050,200 @@
             "const": [
               "legacy-php-files-sync-v1"
             ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "website-tamper-proof"
+              },
+              "version": {
+                "const": "1.5.0"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "integrity-kernel-inode-journal-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "delivery",
+          "required_panel_features",
+          "category",
+          "stage",
+          "risk",
+          "health",
+          "uninstall"
+        ],
+        "properties": {
+          "id": {
+            "const": "website-tamper-proof"
+          },
+          "version": {
+            "const": "1.5.0"
+          },
+          "delivery": {
+            "required": [
+              "provider",
+              "target",
+              "manage_route"
+            ],
+            "properties": {
+              "provider": {
+                "const": "panel-module"
+              },
+              "target": {
+                "const": "website-tamper-proof"
+              },
+              "manage_route": {
+                "const": "app-modules"
+              }
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "integrity-kernel-inode-journal-v1"
+            ]
+          },
+          "category": {
+            "const": "professional"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "risk": {
+            "const": "privileged"
+          },
+          "health": {
+            "const": {
+              "probe": "panel-api",
+              "target": "/api/app-modules/website-tamper-proof"
+            }
+          },
+          "uninstall": {
+            "const": {
+              "preserve_data": true,
+              "reference_check": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "enterprise-tamper-proof"
+              },
+              "version": {
+                "const": "1.5.0"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "enterprise-integrity-kernel-ownership-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "delivery",
+          "required_panel_features",
+          "category",
+          "stage",
+          "risk",
+          "health",
+          "uninstall"
+        ],
+        "properties": {
+          "id": {
+            "const": "enterprise-tamper-proof"
+          },
+          "version": {
+            "const": "1.5.0"
+          },
+          "delivery": {
+            "required": [
+              "provider",
+              "target",
+              "manage_route"
+            ],
+            "properties": {
+              "provider": {
+                "const": "panel-module"
+              },
+              "target": {
+                "const": "enterprise-tamper-proof"
+              },
+              "manage_route": {
+                "const": "app-modules"
+              }
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "enterprise-integrity-kernel-ownership-v1"
+            ]
+          },
+          "category": {
+            "const": "professional"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "risk": {
+            "const": "privileged"
+          },
+          "health": {
+            "const": {
+              "probe": "panel-api",
+              "target": "/api/app-modules/enterprise-tamper-proof"
+            }
+          },
+          "uninstall": {
+            "const": {
+              "preserve_data": true,
+              "reference_check": true
+            }
           }
         }
       }
