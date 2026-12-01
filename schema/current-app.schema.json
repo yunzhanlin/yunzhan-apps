@@ -195,7 +195,8 @@
           "user-access-overview-v1",
           "file-monitor-policy-workspace-v1",
           "php-security-20261119-v1",
-          "load-balance-stream-controller-v1"
+          "load-balance-stream-controller-v1",
+          "pm2-configuration-archive-v1"
         ]
       }
     },
@@ -2066,6 +2067,45 @@
                   ]
                 }
               ]
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "pm2-manager"
+              },
+              "version": {
+                "const": "7.0.4-compat12"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "panel-module"
+                  },
+                  "target": {
+                    "const": "pm2-manager"
+                  },
+                  "manage_route": {
+                    "const": "app-modules"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "pm2-configuration-archive-v1"
+                ]
+              }
             }
           }
         ]
@@ -5332,6 +5372,77 @@
               ]
             }
           ]
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "pm2-manager"
+              },
+              "version": {
+                "const": "7.0.4-compat12"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "pm2-configuration-archive-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "delivery",
+          "required_panel_features"
+        ],
+        "properties": {
+          "id": {
+            "const": "pm2-manager"
+          },
+          "version": {
+            "const": "7.0.4-compat12"
+          },
+          "delivery": {
+            "required": [
+              "provider",
+              "target",
+              "manage_route"
+            ],
+            "properties": {
+              "provider": {
+                "const": "panel-module"
+              },
+              "target": {
+                "const": "pm2-manager"
+              },
+              "manage_route": {
+                "const": "app-modules"
+              }
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "pm2-configuration-archive-v1"
+            ]
+          }
         }
       }
     }
