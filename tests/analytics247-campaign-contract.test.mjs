@@ -21,3 +21,17 @@ test('signed campaign attribution binds only the new Website Analytics release',
     {...prior, required_panel_features: current.required_panel_features},
   ]) assert.notEqual(validatePublishedManifest(changed).length, 0);
 });
+
+test('the collection exclusion package preserves its predecessor and exact rule handler', () => {
+  const candidate = read('applications/website-analytics/2.4.8/manifest.json');
+  const feature = 'website-analytics-collection-exclusions-v1';
+  assert.deepEqual(validatePublishedManifest(current), []);
+  assert.deepEqual(validatePublishedManifest(candidate), []);
+  assert.deepEqual(candidate.required_panel_features, [...current.required_panel_features, feature]);
+  for (const changed of [
+    {...candidate, required_panel_features: current.required_panel_features},
+    {...candidate, version: '2.4.8+build'},
+    {...candidate, delivery: {...candidate.delivery, target: 'website-statistics-v2'}},
+    {...current, required_panel_features: candidate.required_panel_features},
+  ]) assert.notEqual(validatePublishedManifest(changed).length, 0);
+});
