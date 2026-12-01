@@ -35,3 +35,16 @@ test('the collection exclusion package preserves its predecessor and exact rule 
     {...current, required_panel_features: candidate.required_panel_features},
   ]) assert.notEqual(validatePublishedManifest(changed).length, 0);
 });
+
+test('signed advertising binds the five UTM fields and landing lookup to the exact release', () => {
+  const original = read('applications/website-analytics/2.4.8/manifest.json');
+  const candidate = read('applications/website-analytics/2.4.9/manifest.json');
+  assert.deepEqual(validatePublishedManifest(original), []);
+  assert.deepEqual(validatePublishedManifest(candidate), []);
+  assert.deepEqual(candidate.required_panel_features, [...original.required_panel_features, 'website-analytics-advertising-v1']);
+  for (const altered of [
+    {...candidate, version: '2.4.9-compat1'},
+    {...candidate, required_panel_features: original.required_panel_features},
+    {...original, required_panel_features: candidate.required_panel_features},
+  ]) assert.notEqual(validatePublishedManifest(altered).length, 0);
+});

@@ -5,6 +5,8 @@ export const analyticsCampaignVersion = '2.4.7';
 export const analyticsCampaignFeature = 'website-analytics-campaign-attribution-v1';
 export const analyticsExclusionsVersion = '2.4.8';
 export const analyticsExclusionsFeature = 'website-analytics-collection-exclusions-v1';
+export const analyticsAdvertisingVersion = '2.4.9';
+export const analyticsAdvertisingFeature = 'website-analytics-advertising-v1';
 
 const prior = [
   'analytics-session-lifecycle-v1',
@@ -20,13 +22,14 @@ const prior = [
 
 export function analyticsCampaignErrors(app) {
   const supplied = app.required_panel_features;
-  const requirements = [analyticsCampaignFeature, analyticsExclusionsFeature];
+  const requirements = [analyticsCampaignFeature, analyticsExclusionsFeature, analyticsAdvertisingFeature];
   const mentionsFeature = Array.isArray(supplied) && requirements.some(feature => supplied.includes(feature));
-  const requested = [analyticsCampaignVersion, analyticsExclusionsVersion].includes(app.version);
+  const requested = [analyticsCampaignVersion, analyticsExclusionsVersion, analyticsAdvertisingVersion].includes(app.version);
   if (!mentionsFeature && !(app.id === appID && requested)) return null;
 
   const expected = [...prior, analyticsCampaignFeature];
-  if (app.version === analyticsExclusionsVersion) expected.push(analyticsExclusionsFeature);
+  if (app.version !== analyticsCampaignVersion) expected.push(analyticsExclusionsFeature);
+  if (app.version === analyticsAdvertisingVersion) expected.push(analyticsAdvertisingFeature);
   const errors = validateManifest({ ...app, version: '2.4.6', required_panel_features: prior });
   if (app.id !== appID || !requested || app.delivery?.provider !== 'panel-module' ||
       app.delivery?.target !== appID || app.delivery?.manage_route !== 'app-modules' ||
