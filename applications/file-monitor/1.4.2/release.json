@@ -1,0 +1,76 @@
+{
+  "application": "file-monitor",
+  "application_version": "1.4.2",
+  "manifest_sha256": "445eb64dece26468d6b357a8b9f378f3afcde6331bfae905ca54bf6b30674c04",
+  "required_panel_features": [
+    "file-monitor-policy-workspace-v1"
+  ],
+  "source_commit": "4a02d69332b61d8b2057bf0dee2a09ff305be9ca",
+  "source_inputs_sha256": "b3ce55af357826ba953ddba8d16ca25cd4dfd75873aaecd280ece70b05108ffe",
+  "overlay_files": {
+    "internal/appcatalog/file_monitor_policy_workspace.go": "9625619e4d481c2b651099f8891354e8e5676ec6c721d73d18db32d6baf8b95f",
+    "internal/appcatalog/file_monitor_policy_workspace_test.go": "448f98e1e10cdc4faff0b872b7545c90224032b94a150f4d4d6c107be775bb6e",
+    "internal/appcatalog/panel_features.go": "c37fa12fc964d5aa7779e056d1041f9acd4d1697bd6cca7033a408b2db7b0634",
+    "internal/core/app_module_history.go": "b67396f3cdfe6005ded4da30638443d194e432e60a6341ba5d93e00bc379fb05",
+    "internal/core/app_modules.go": "ea2fcfc92c6ee3fc1549a48e47981eb4ebeed3087edeaa75ec007ae87de43a7a",
+    "internal/core/file_monitor_history.go": "07b002912e4bcdfad716335bb1b75db78c7512e59f68dfa3c6ee7fd470ea3a4a",
+    "internal/core/file_monitor_history_test.go": "a8856b92172884382363d69e6e4170c9d42b362231dbd22d74b6138149860634",
+    "internal/core/file_monitor_kernel.go": "0815d725677bfab664e60e80e7a69683c81e117fc44d9ef797454cd84f38c107",
+    "internal/core/file_monitor_kernel_test.go": "550bb04e636ede964252a3a41eac07e45ab2776a037324cdb91e94cb4ef414b4",
+    "internal/core/outbound_notifications.go": "fd1dfeff50d09658904d6e783d3fc59e9fef416d1f927a1a34a9a0d76b925e7c",
+    "internal/core/outbound_notifications_http.go": "92c817f0ad19ef235db69c011b1ed3eb057c64bd39abdde0603150e6d12da6b3",
+    "internal/core/outbound_worker.go": "df9a3155a3e8563105e7aba0b994f957160e8c88cacee30c3509dc8c386908ec",
+    "internal/core/software_apps.go": "23303e55f916e53f679d66834ae97bba25dab0c0825823160647ff63b4e3d365",
+    "internal/executor/app_integrity_policies_linux.go": "d6d551658f1c997b9dc19b8ffdacf401d82cefbc7db1d457378d62dc2ebf9a8b",
+    "internal/executor/app_integrity_realtime_linux.go": "73407335158cb03337b6bffc234f834ffd2a830605bcee335eddf2c5c5c4ad98",
+    "internal/executor/app_integrity_realtime_linux_test.go": "ce46100d19b190f9f2ecbe5c5180f1a37b2c1e7f1dac1e319e1646b6ba02f8df",
+    "internal/executor/app_module_ledger_linux.go": "db078a9bcba7a3c7cd0097cec2a28e2b9b3e9643440c79a4a08018f3f363e8aa",
+    "internal/executor/app_module_ledger_linux_test.go": "28bd7e33e928b98c7a1ca96a337b77318c90258d1e9c18b387d4b7ab95caa57e",
+    "internal/executor/app_module_ledger_readonly_linux.go": "a67dcd858b70e8e6cebee4397430d5ca238692f6de1904e45c84c8d752402c8d",
+    "internal/executor/file_monitor_history_linux.go": "0bab2469057413beb5a00e260f94be49f2772cf6eb69eb602400cb3175b68100",
+    "internal/executor/file_monitor_history_linux_test.go": "315011bc09ff7c7d5a5492b4eb8f014bac8c09bff120067be862730f60978ddc",
+    "internal/executor/file_monitor_kernel_linux.go": "194397d939e8f3b47610be832610b9f1545aada6ff9d4deefb3d111ffbdb9f84",
+    "internal/executor/file_monitor_kernel_linux_test.go": "5495721b526599dec3fbc484de1d118842f175c1c983aac94c0e362e5608cf39",
+    "scripts/test-module-state.mjs": "25e71f748c379b48d47dac9c4378fac6cdd7ebf05a04af2defeaeb4cc50ed502",
+    "web/src/AppModuleManager.vue": "1499854f289593272a16d3e430c6e82a6181b657eb2aa7aee3eba32ded209ba2",
+    "web/src/AppModuleReport.vue": "66f349b5ac278ae1575a688d6e3f1413718de1a3c744be85b2c5da3d3088b42e",
+    "web/src/FileMonitorHistory.vue": "6d78d4cc2c27d25558fedee30e6b4331a82df0ebb8feba46949076b06f63a059",
+    "web/src/FileMonitorKernel.vue": "39383d323b2d4b48d8290b972b2202818bd436270fbdb892329a773baab9f33e",
+    "web/src/fileMonitorHistory.ts": "4666b2c952d807f39ba33882bbce77b762fc2530231e31a7cdef01865aee0df1",
+    "web/src/fileMonitorKernel.ts": "83f50a0353e0d788e5049f0259379df0edb553fac662712c250920326e4b8880"
+  },
+  "implementation_patch_sha256": "42d683a19f0ceea04db76b8aaf3f6c7907dc141a66642e58a426c0ac769b98b4",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.746-c808candidate1-source.tar.gz",
+    "sha256": "372f4bb2ed8015f7ffc872e04347cbd3217358ad5c2df501725a568b0791f3df",
+    "bytes": 14246641,
+    "source_files": 4427,
+    "inputs_sha256": "b3ce55af357826ba953ddba8d16ca25cd4dfd75873aaecd280ece70b05108ffe",
+    "independent_all_source_bytes_modes_roundtrip_verified": true
+  },
+  "application_store_installation_waiting": true,
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.746-c808candidate1",
+  "programme_tag": "v0.1.0-dev.746-c808candidate1",
+  "application_catalogue_channel": "candidate",
+  "programme_archives": {
+    "arm64": {
+      "archive": "panel-0.1.0-dev.746-c808candidate1-linux-arm64.tar.gz",
+      "sha256": "a531ba5a84afc65e712530eeee9d1ef5ab0526fd6f53ddaf2258b897ad1ac5c2",
+      "bytes": 31765111,
+      "inputs_sha256": "b3ce55af357826ba953ddba8d16ca25cd4dfd75873aaecd280ece70b05108ffe",
+      "build_exit": 0
+    },
+    "amd64": {
+      "archive": "panel-0.1.0-dev.746-c808candidate1-linux-amd64.tar.gz",
+      "sha256": "f84bfb4be08fb4ec32d37e8810dfc6d992bbaef5264f4ff814027f0460767331",
+      "bytes": 33918142,
+      "inputs_sha256": "b3ce55af357826ba953ddba8d16ca25cd4dfd75873aaecd280ece70b05108ffe",
+      "build_exit": 0
+    }
+  },
+  "native_file_monitor_tests_passed_each_arch": 19,
+  "native_file_monitor_tests_skipped": 0,
+  "actual_site_policy_store_update_pending": true,
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f"
+}
