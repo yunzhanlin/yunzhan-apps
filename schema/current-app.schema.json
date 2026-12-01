@@ -164,6 +164,7 @@
           "hardening-reversible-journal-v1",
           "intrusion-preserving-journal-v2",
           "waf-bound-health-v1",
+          "waf-country-signed-data-v1",
           "runtime-package-version-v1",
           "mobile-native-delivery-v132",
           "mobile-web-workspace-v140",
@@ -261,6 +262,22 @@
         },
         "reference_check": {
           "type": "boolean"
+        }
+      }
+    },
+    "country_data_channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "format"
+      ],
+      "properties": {
+        "id": {
+          "const": "dbip-country-lite-v1"
+        },
+        "format": {
+          "const": 1
         }
       }
     }
@@ -580,6 +597,51 @@
                 "maxItems": 1,
                 "items": {
                   "const": "waf-bound-health-v1"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "country_data_channel",
+              "required_panel_features",
+              "delivery"
+            ],
+            "properties": {
+              "id": {
+                "const": "nginx-waf"
+              },
+              "version": {
+                "const": "2.6.0"
+              },
+              "stage": {
+                "const": "ready"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "panel-module"
+                  },
+                  "target": {
+                    "const": "nginx-waf"
+                  },
+                  "manage_route": {
+                    "const": "security"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "const": "waf-country-signed-data-v1"
                 }
               }
             }
@@ -3906,6 +3968,88 @@
           },
           "required_panel_features": {
             "maxItems": 8
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "nginx-waf"
+              },
+              "version": {
+                "const": "2.6.0"
+              }
+            }
+          },
+          {
+            "required": [
+              "country_data_channel"
+            ]
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "waf-country-signed-data-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "country_data_channel",
+          "required_panel_features",
+          "delivery"
+        ],
+        "properties": {
+          "id": {
+            "const": "nginx-waf"
+          },
+          "version": {
+            "const": "2.6.0"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "delivery": {
+            "required": [
+              "provider",
+              "target",
+              "manage_route"
+            ],
+            "properties": {
+              "provider": {
+                "const": "panel-module"
+              },
+              "target": {
+                "const": "nginx-waf"
+              },
+              "manage_route": {
+                "const": "security"
+              }
+            }
+          },
+          "required_panel_features": {
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "const": "waf-country-signed-data-v1"
+            }
           }
         }
       }
