@@ -384,6 +384,26 @@ def main():
         manifest = (ROOT / 'dist/apps/nginx-waf/2.6.1/manifest.json').read_bytes()
         assert sha(manifest) == record['manifest_sha256'] == entry['sha256']
         assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == ['waf-country-debian12-v1']
+    analytics = next(item for item in registry['apps'] if item['id'] == 'website-analytics')
+    if analytics['version'] == '2.4.7':
+        app_path = Path(analytics['id']) / analytics['version']
+        release_root = ROOT / 'applications' / app_path
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == analytics['id'] and record['application_version'] == analytics['version']
+        assert record['application_catalogue_channel'] == 'stable'
+        assert record['panel_version'] == '0.1.0-dev.801-m808'
+        assert record['source_commit'] == 'a98a83170435087428642ba78e0552bafc374975'
+        assert record['source_inputs_sha256'] == '128e745339b229ba086e4524419e269ada64496afea08e41c9f195c4414f1e43'
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
+        assert all(archive['inputs_sha256'] == record['source_inputs_sha256'] for archive in record['programme_archives'].values())
+        signed = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in signed['apps'] if item['id'] == analytics['id'])
+        manifest = (ROOT / 'dist/apps' / app_path / 'manifest.json').read_bytes()
+        assert manifest == (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features']
+        assert len(record['required_panel_features']) == 10
+        assert record['required_panel_features'][-1] == 'website-analytics-campaign-attribution-v1'
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
