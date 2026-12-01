@@ -92,6 +92,16 @@ export function validateManifest(app) {
       errors.push("phpMyAdmin 5.2.3 requires its exact official PHP 8.3.37 recipe");
     }
   }
+  if ((app.id === "elasticsearch" && app.version === "9.5.7-compat1") || app.delivery?.target === "elasticsearch-957-snapshot") {
+    const d = app.delivery;
+    const arch = app.compatibility?.architectures;
+    if (app.id !== "elasticsearch" || app.version !== "9.5.7-compat1" || app.risk !== "maintained" ||
+        d?.provider !== "compose" || d?.target !== "elasticsearch-957-snapshot" || d?.manage_route !== "docker" ||
+        d?.image !== "docker.elastic.co/elasticsearch/elasticsearch:9.5.7@sha256:8aa3b18f6a26880f4c2fa1ffb37a48213e201b0b6a1a47412c66b1f5d533de91" || Object.keys(d).sort().join(",") !== "image,manage_route,provider,target" ||
+        !Array.isArray(arch) || arch.length !== 2 || !arch.includes("amd64") || !arch.includes("arm64")) {
+      errors.push("Elasticsearch 9.5.7 snapshots require the exact official dual-architecture image");
+    }
+  }
   if (!Array.isArray(app.capabilities) || app.capabilities.length < 1 || app.capabilities.length > 12) errors.push("invalid capabilities");
   const requirements=app.required_panel_features;
   const filesSyncFeatures = ["files-sync-root-independent-backup-v1", "files-sync-unpublished-retention-v1"];
