@@ -48,3 +48,17 @@ test('signed advertising binds the five UTM fields and landing lookup to the exa
     {...original, required_panel_features: candidate.required_panel_features},
   ]) assert.notEqual(validatePublishedManifest(altered).length, 0);
 });
+
+test('saved funnels require the exact release and retain every inherited feature', () => {
+  const previous = read('applications/website-analytics/2.4.9/manifest.json');
+  const candidate = read('applications/website-analytics/2.4.10/manifest.json');
+  assert.deepEqual(validatePublishedManifest(previous), []);
+  assert.deepEqual(validatePublishedManifest(candidate), []);
+  assert.deepEqual(candidate.required_panel_features, [...previous.required_panel_features, 'website-analytics-saved-funnels-v1']);
+  for (const altered of [
+    {...candidate, version: '2.4.10+build'},
+    {...candidate, required_panel_features: previous.required_panel_features},
+    {...candidate, required_panel_features: candidate.required_panel_features.slice(1)},
+    {...previous, required_panel_features: candidate.required_panel_features},
+  ]) assert.notEqual(validatePublishedManifest(altered).length, 0);
+});
