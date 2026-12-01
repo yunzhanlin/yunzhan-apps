@@ -144,6 +144,22 @@ def main():
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
         assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
+
+    files_sync = next(item for item in registry['apps'] if item['id'] == 'files-sync')
+    if files_sync['version'] == '2.0.2':
+        release_root = ROOT / 'applications/files-sync/2.0.2'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == 'files-sync' and record['application_version'] == files_sync['version']
+        assert record['panel_version'] == '0.1.0-dev.779-m808'
+        assert record['source_commit'] == '80e16796a63abc2ca24e407f6e95586fd72b7def'
+        assert record['source_inputs_sha256'] == 'ec5a3c2776412b620c4623cd755d98cf2d30426fa058ae30c2afdc1c811fab3e'
+        catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in catalogue['apps'] if item['id'] == 'files-sync')
+        manifest = ROOT / 'dist/apps/files-sync/2.0.2/manifest.json'
+        assert sha(manifest.read_bytes()) == record['manifest_sha256'] == entry['sha256']
+        assert sha((release_root / 'manifest.json').read_bytes()) == entry['sha256']
+        assert json.loads(manifest.read_bytes())['required_panel_features'] == record['required_panel_features']
+        assert record['required_panel_features'] == ['files-sync-root-independent-backup-v1', 'files-sync-unpublished-retention-v1']
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
@@ -215,6 +231,23 @@ def main():
         expected = {'TestActiveFortySignedManifestABI'} | {'TestActiveFortySignedManifestABI/' + item['id'] for item in catalog['apps']}
         passed = [e['Test'] for e in events if e.get('Action') == 'pass' and e.get('Test')]
         assert len(catalog['apps']) == 40 and len(passed) == 41 and set(passed) == expected
+        if files_sync['version'] == '2.0.2':
+            assert os.geteuid() != 0, 'the OpenSSH transfer must run under the unprivileged runner account'
+            sftp_binary = Path('/usr/lib/openssh/sftp-server')
+            assert sftp_binary.is_file() and os.access(sftp_binary, os.X_OK)
+            sftp_env = dict(env, PANEL_REMOTE_SYNC_NATIVE_SFTP_QA='1',
+                            PANEL_REMOTE_SYNC_CI_SOURCE='files-sync-root-independent-backup-v1',
+                            PANEL_REMOTE_SYNC_NATIVE_SFTP_SHA256=sha(sftp_binary.read_bytes()))
+            fixture = 'TestRemoteIndependentCopyStableReleaseWritesCompatibleRecord'
+            run = subprocess.run([str(go), 'test', '-json', '-count=1', '-run', '^' + fixture + '$',
+                                  './internal/executor'], cwd=source, env=sftp_env, capture_output=True,
+                                 timeout=600, umask=0o077)
+            sys.stdout.buffer.write(run.stdout)
+            sys.stderr.buffer.write(run.stderr)
+            assert run.returncode == 0
+            native_events = [json.loads(line) for line in run.stdout.splitlines()]
+            assert not any(e.get('Action') in ('skip', 'fail') for e in native_events)
+            assert [e['Test'] for e in native_events if e.get('Action') == 'pass' and e.get('Test')] == [fixture]
         verify_source(source, index, True)
         print(json.dumps({'actual_native_linux_arch': arch, 'tests_passed': 41, 'skips': 0, 'source_files': count, 'signed_programme_source_inputs': index['inputs_sha256'], 'production_overlays': 0, 'normal_installation_accepted': False, 'all40_commercial': False}))
 

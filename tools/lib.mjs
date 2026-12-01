@@ -60,6 +60,7 @@ export function validateManifest(app) {
   if (!allowedProbes.has(app.health?.probe)) errors.push("invalid health probe");
   if (!Array.isArray(app.capabilities) || app.capabilities.length < 1 || app.capabilities.length > 12) errors.push("invalid capabilities");
   const requirements=app.required_panel_features;
+  const filesSyncFeatures = ["files-sync-root-independent-backup-v1", "files-sync-unpublished-retention-v1"];
   const dockerFeatures=["docker-container-metrics-v1","docker-engine-29101-v1"];
   const dockerVersion="29.10.1-compat1";
   const dockerScope=app.id==="docker-manager"&&app.version===dockerVersion&&app.delivery?.provider==="runtime";
@@ -95,7 +96,7 @@ export function validateManifest(app) {
   errors.push(...(boundedErrors===null?phpSecurityErrors(app):boundedErrors));
   if(Object.hasOwn(app,"required_panel_features")){
     if(!Array.isArray(requirements)||requirements.length<1||requirements.length>(analyticsScope && app.version === "2.4.6" ? 9 : 8)||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!phpSecurityScope&&!phpBoundedScope&&!dockerScope))errors.push("invalid required panel features");
-    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
+    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature&&!filesSyncFeatures.includes(feature)&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
     if(Array.isArray(requirements)&&requirements.includes(wafHealth)&&(app.id!=="nginx-waf"||app.version!=="2.5.2"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("site-bound health handler belongs only to exact Nginx WAF2.5.2");
     if(Array.isArray(requirements)&&requirements.includes(intrusion)&&(app.id!=="anti-intrusion"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!=="intrusion-prevention"||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("preserving intrusion journal belongs only to exact anti-intrusion1.1.0 and its fixed executor target");
     if(Array.isArray(requirements)&&requirements.includes(hardening)&&(app.id!=="system-hardening"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("reversible hardening journal handler belongs only to exact system-hardening1.1.0");
@@ -104,6 +105,23 @@ export function validateManifest(app) {
     if(Array.isArray(requirements)&&requirements.includes(maintenance)&&(app.id!=="platform-ops"||!["1.3.0","1.3.1"].includes(app.version)||app.delivery?.target!==app.id))errors.push("maintenance handler belongs only to exact platform-ops1.3.0");
     if(Array.isArray(requirements)&&requirements.includes(disk)&&(app.id!=="disk-analysis"||!["1.3.0","1.4.0"].includes(app.version)||app.delivery?.target!==app.id||app.delivery?.manage_route!=="app-modules"))errors.push("inode usage handler belongs only to exact disk-analysis1.3.0 or1.4.0");
     if(Array.isArray(requirements)&&requirements.includes(hostDisk)&&(app.id!=="disk-analysis"||app.version!=="1.4.0"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="app-modules"))errors.push("host disk handler belongs only to exact disk-analysis1.4.0");
+  }
+  if ((app.id === "files-sync" && app.version === "2.0.2") ||
+      (Array.isArray(requirements) && requirements.some(feature => filesSyncFeatures.includes(feature)))) {
+    const expected = {
+      category: "professional",
+      stage: "ready",
+      risk: "privileged",
+      delivery: {"provider": "panel-module", "target": "files-sync", "manage_route": "app-modules"},
+      compatibility: {"os": ["debian-12", "debian-13", "ubuntu-22.04", "ubuntu-24.04", "ubuntu-26.04"], "architectures": ["amd64", "arm64"]},
+      health: {"probe": "panel-api", "target": "/api/app-modules/files-sync"},
+      uninstall: {"preserve_data": true, "reference_check": true},
+    };
+    if (app.id !== "files-sync" || app.version !== "2.0.2" ||
+        canonical(requirements) !== canonical(filesSyncFeatures) ||
+        Object.entries(expected).some(([key, value]) => canonical(app[key]) !== canonical(value))) {
+      errors.push("Files Sync 2.0.2 requires both exact independent backup and fragment retention handlers");
+    }
   }
   // Only exact published mobile identities are legacy-compatible. A new label
   // cannot borrow old delivery metadata or a foreign fixed executor target.

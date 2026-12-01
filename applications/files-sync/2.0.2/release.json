@@ -1,0 +1,37 @@
+{
+  "application": "files-sync",
+  "application_version": "2.0.2",
+  "manifest_sha256": "9fa84071b0bb2af0ece2d4616fb4724da84ff08777affbd8e0f8e1ebc97e3dfb",
+  "required_panel_features": [
+    "files-sync-root-independent-backup-v1",
+    "files-sync-unpublished-retention-v1"
+  ],
+  "source_commit": "80e16796a63abc2ca24e407f6e95586fd72b7def",
+  "source_inputs_sha256": "ec5a3c2776412b620c4623cd755d98cf2d30426fa058ae30c2afdc1c811fab3e",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "programme_tag": "v0.1.0-dev.779-m808",
+  "panel_version": "0.1.0-dev.779-m808",
+  "application_catalogue_channel": "stable",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "programme_archives": {
+    "amd64": {
+      "archive": "panel-0.1.0-dev.779-m808-linux-amd64.tar.gz",
+      "sha256": "51d37cc1c947d382ca5617959fa49d928c4be98d47e073a41362562811549df6",
+      "bytes": 33984528,
+      "inputs_sha256": "ec5a3c2776412b620c4623cd755d98cf2d30426fa058ae30c2afdc1c811fab3e"
+    },
+    "arm64": {
+      "archive": "panel-0.1.0-dev.779-m808-linux-arm64.tar.gz",
+      "sha256": "0a25bdca2ab5089f19f397f92a6e248aed22f986907ca7ebe49dcd16208abc26",
+      "bytes": 31824032,
+      "inputs_sha256": "ec5a3c2776412b620c4623cd755d98cf2d30426fa058ae30c2afdc1c811fab3e"
+    }
+  },
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.779-m808-source.tar.gz",
+    "sha256": "729ac651472f3707253b2ac8a3f003695e325905a379d978ce89de020bdf2ede",
+    "bytes": 14177682,
+    "source_files": 4440,
+    "inputs_sha256": "ec5a3c2776412b620c4623cd755d98cf2d30426fa058ae30c2afdc1c811fab3e"
+  }
+}
