@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T12:32:38Z",
+  "generated_at": "2026-12-01T14:03:28Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -460,7 +460,7 @@
       "id": "nginx-waf",
       "name": "Nginx 请求防火墙 · Nginx WAF",
       "category": "professional",
-      "version": "2.6.0",
+      "version": "2.6.1",
       "summary": "保留原站点规则、名单、CC、可信代理、独立请求体引擎、日志与快照保留策略；新增固定签名开源国家数据的独立下载和全局/逐站允许、拒绝及观察策略。下载不启用拦截，需明确配置；保留旧安装时间和策略。须先升级对应签名面板，双架构实装及完整商用验收进行中。",
       "stage": "ready",
       "risk": "maintained",
@@ -481,8 +481,8 @@
         "固定签名开源国家数据，独立限权账户下载、原任务历史和来源许可；下载不启用策略",
         "国家 IPv4/IPv6 全局与逐站允许/拒绝/观察，名单及同站健康优先，总开关暂停保留意图"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/nginx-waf/2.6.0/manifest.json",
-      "sha256": "465bd0775b41e8d7dd8d02de9497294a815a7467e919786fcae719791314c9f2"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/nginx-waf/2.6.1/manifest.json",
+      "sha256": "0c169703062e061a528165ec5e93c4d39aab188cc1c9e7379b3610a08d1372fa"
     },
     {
       "id": "openlitespeed",

@@ -165,6 +165,7 @@
           "intrusion-preserving-journal-v2",
           "waf-bound-health-v1",
           "waf-country-signed-data-v1",
+          "waf-country-debian12-v1",
           "runtime-package-version-v1",
           "mobile-native-delivery-v132",
           "mobile-web-workspace-v140",
@@ -614,7 +615,10 @@
                 "const": "nginx-waf"
               },
               "version": {
-                "const": "2.6.0"
+                "enum": [
+                  "2.6.0",
+                  "2.6.1"
+                ]
               },
               "stage": {
                 "const": "ready"
@@ -641,7 +645,10 @@
                 "minItems": 1,
                 "maxItems": 1,
                 "items": {
-                  "const": "waf-country-signed-data-v1"
+                  "enum": [
+                    "waf-country-signed-data-v1",
+                    "waf-country-debian12-v1"
+                  ]
                 }
               }
             }
@@ -3985,7 +3992,10 @@
                 "const": "nginx-waf"
               },
               "version": {
-                "const": "2.6.0"
+                "enum": [
+                  "2.6.0",
+                  "2.6.1"
+                ]
               }
             }
           },
@@ -4001,7 +4011,10 @@
             "properties": {
               "required_panel_features": {
                 "contains": {
-                  "const": "waf-country-signed-data-v1"
+                  "enum": [
+                    "waf-country-signed-data-v1",
+                    "waf-country-debian12-v1"
+                  ]
                 }
               }
             }
@@ -4021,7 +4034,10 @@
             "const": "nginx-waf"
           },
           "version": {
-            "const": "2.6.0"
+            "enum": [
+              "2.6.0",
+              "2.6.1"
+            ]
           },
           "stage": {
             "const": "ready"
@@ -4048,10 +4064,59 @@
             "minItems": 1,
             "maxItems": 1,
             "items": {
-              "const": "waf-country-signed-data-v1"
+              "enum": [
+                "waf-country-signed-data-v1",
+                "waf-country-debian12-v1"
+              ]
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "version": {
+                  "const": "2.6.1"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "required_panel_features": {
+                  "const": [
+                    "waf-country-debian12-v1"
+                  ]
+                },
+                "compatibility": {
+                  "properties": {
+                    "os": {
+                      "const": [
+                        "debian-12",
+                        "debian-13",
+                        "ubuntu-24.04"
+                      ]
+                    },
+                    "architectures": {
+                      "const": [
+                        "amd64",
+                        "arm64"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "required_panel_features": {
+                  "const": [
+                    "waf-country-signed-data-v1"
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     }
   ]

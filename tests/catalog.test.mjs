@@ -44,3 +44,18 @@ test("the WAF 2.6.0 release binds its exact signed country channel", async () =>
   variants.push(missingChannel);
   for (const variant of variants) assert.notDeepEqual(validatePublishedManifest(variant), []);
 });
+
+test("Nginx WAF 2.6.1 accepts only the explicit Debian 12 compatibility contract", async () => {
+  const path = "../dist/apps/nginx-waf/2.6.1/manifest.json";
+  const manifest = JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
+  assert.deepEqual(validatePublishedManifest(manifest), []);
+  const invalid = [
+    {...manifest, version: "2.6.0"},
+    {...manifest, version: "2.6.1-preview"},
+    {...manifest, required_panel_features: ["waf-country-signed-data-v1"]},
+    {...manifest, compatibility: {...manifest.compatibility, os: ["debian-13", "ubuntu-24.04"]}},
+    {...manifest, compatibility: {...manifest.compatibility, architectures: ["amd64"]}},
+    {...manifest, compatibility: {...manifest.compatibility, os: ["debian-12", "debian-13", "ubuntu-22.04"]}},
+  ];
+  for (const item of invalid) assert.notDeepEqual(validatePublishedManifest(item), []);
+});
