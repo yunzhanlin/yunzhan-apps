@@ -4,7 +4,12 @@ import {readFile} from 'node:fs/promises';
 const load=async name=>JSON.parse(await readFile(new URL(name,import.meta.url),'utf8'));
 test('Apache identity policies require explicit trust and do not claim unverified commercial parity',async()=>{
  const [registry,contracts]=await Promise.all([load('../registry/apps.json'),load('../registry/functional-contracts.json')]);
- const manifest=registry.apps.find(a=>a.id==='apache-waf'),contract=contracts.apps.find(a=>a.id===manifest.id);
+ // Historical identity, backups and recovery scenarios belong to the immutable 2.3.0 package.
+ const manifest=await load('../dist/apps/apache-waf/2.3.0/manifest.json'),contract=contracts.apps.find(a=>a.id===manifest.id);
+ const current=registry.apps.find(a=>a.id===manifest.id);
+ assert.equal(current.version,'2.5.1');
+ assert(current.capabilities.some(s=>s.includes('可信代理默认关闭')&&s.includes('CIDR')));
+ assert(current.capabilities.some(s=>s.includes('Root独立副本')&&s.includes('原inode')));
  assert.equal(manifest.version,'2.3.0');
  assert(manifest.capabilities.some(s=>s.includes('默认关闭')&&s.includes('CIDR')));
  assert(manifest.capabilities.some(s=>s.includes('原始连接 IP')));

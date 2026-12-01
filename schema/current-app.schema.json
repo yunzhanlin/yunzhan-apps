@@ -200,7 +200,10 @@
           "legacy-php-files-sync-v1",
           "integrity-kernel-inode-journal-v1",
           "enterprise-integrity-kernel-ownership-v1",
-          "php-fpm-process-policy-v1"
+          "php-fpm-process-policy-v1",
+          "apache-native-body-site-transactions-v1",
+          "apache-native-cc-site-transactions-v1",
+          "apache-cc-log-archive-v1"
         ]
       }
     },
@@ -2400,6 +2403,78 @@
               "required_panel_features": {
                 "const": [
                   "php-fpm-process-policy-v1"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "category",
+              "stage",
+              "risk",
+              "delivery",
+              "compatibility",
+              "health",
+              "uninstall",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "apache-waf"
+              },
+              "version": {
+                "const": "2.5.1"
+              },
+              "category": {
+                "const": "professional"
+              },
+              "stage": {
+                "const": "ready"
+              },
+              "risk": {
+                "const": "privileged"
+              },
+              "delivery": {
+                "const": {
+                  "provider": "panel-module",
+                  "target": "apache-waf",
+                  "manage_route": "app-modules"
+                }
+              },
+              "compatibility": {
+                "const": {
+                  "os": [
+                    "debian-12",
+                    "debian-13",
+                    "ubuntu-22.04",
+                    "ubuntu-24.04",
+                    "ubuntu-26.04"
+                  ],
+                  "architectures": [
+                    "amd64",
+                    "arm64"
+                  ]
+                }
+              },
+              "health": {
+                "const": {
+                  "probe": "panel-api",
+                  "target": "/api/software/apache-waf/config"
+                }
+              },
+              "uninstall": {
+                "const": {
+                  "preserve_data": true,
+                  "reference_check": true
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "apache-native-body-site-transactions-v1",
+                  "apache-native-cc-site-transactions-v1",
+                  "apache-cc-log-archive-v1"
                 ]
               }
             }
@@ -6416,6 +6491,114 @@
           "required_panel_features": {
             "const": [
               "php-fpm-process-policy-v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "apache-waf"
+              },
+              "version": {
+                "const": "2.5.1"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "enum": [
+                    "apache-native-body-site-transactions-v1",
+                    "apache-native-cc-site-transactions-v1",
+                    "apache-cc-log-archive-v1"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "category",
+          "stage",
+          "risk",
+          "delivery",
+          "compatibility",
+          "health",
+          "uninstall",
+          "required_panel_features"
+        ],
+        "properties": {
+          "id": {
+            "const": "apache-waf"
+          },
+          "version": {
+            "const": "2.5.1"
+          },
+          "category": {
+            "const": "professional"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "risk": {
+            "const": "privileged"
+          },
+          "delivery": {
+            "const": {
+              "provider": "panel-module",
+              "target": "apache-waf",
+              "manage_route": "app-modules"
+            }
+          },
+          "compatibility": {
+            "const": {
+              "os": [
+                "debian-12",
+                "debian-13",
+                "ubuntu-22.04",
+                "ubuntu-24.04",
+                "ubuntu-26.04"
+              ],
+              "architectures": [
+                "amd64",
+                "arm64"
+              ]
+            }
+          },
+          "health": {
+            "const": {
+              "probe": "panel-api",
+              "target": "/api/software/apache-waf/config"
+            }
+          },
+          "uninstall": {
+            "const": {
+              "preserve_data": true,
+              "reference_check": true
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "apache-native-body-site-transactions-v1",
+              "apache-native-cc-site-transactions-v1",
+              "apache-cc-log-archive-v1"
             ]
           }
         }

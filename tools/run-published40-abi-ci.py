@@ -337,6 +337,23 @@ def main():
         assert sha(php_manifest) == php_record['manifest_sha256'] == php_entry['sha256']
         assert (php_root / 'manifest.json').read_bytes() == php_manifest
         assert json.loads(php_manifest)['required_panel_features'] == php_record['required_panel_features'] == ['php-fpm-process-policy-v1']
+    apache_waf = next(item for item in registry['apps'] if item['id'] == 'apache-waf')
+    if apache_waf['version'] == '2.5.1':
+        app_path = Path('apache-waf/2.5.1')
+        apache_root = ROOT / 'applications' / app_path
+        apache_record = json.loads((apache_root / 'release.json').read_bytes())
+        apache_manifest = (ROOT / 'dist/apps' / app_path / 'manifest.json').read_bytes()
+        assert apache_record['application'] == 'apache-waf' and apache_record['application_version'] == apache_waf['version']
+        assert apache_record['panel_version'] == '0.1.0-dev.795-m808'
+        assert apache_record['source_commit'] == '81a38c95c54c5f576d3cc74513ae5867cd307ee0'
+        assert apache_record['complete_source_archive']['inputs_sha256'] == apache_record['source_inputs_sha256']
+        assert (apache_root / 'manifest.json').read_bytes() == apache_manifest
+        apache_catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        apache_entry = next(item for item in apache_catalogue['apps'] if item['id'] == 'apache-waf')
+        assert sha(apache_manifest) == apache_record['manifest_sha256'] == apache_entry['sha256']
+        assert json.loads(apache_manifest)['required_panel_features'] == apache_record['required_panel_features'] == [
+            'apache-native-body-site-transactions-v1', 'apache-native-cc-site-transactions-v1', 'apache-cc-log-archive-v1',
+        ]
     verify_november_php_release(registry)
     files_sync = next(item for item in registry['apps'] if item['id'] == 'files-sync')
     if files_sync['version'] == '2.0.2':
