@@ -77,6 +77,46 @@ def verify_source(source, index, observer=False):
     return len(expected)
 
 
+def verify_november_php_release(registry):
+    versions = {
+        'php-82': '8.2.36-compat1',
+        'php-83': '8.3.37-compat1',
+        'php-84': '8.4.28-compat1',
+        'php-85': '8.5.13-compat1',
+    }
+    releases = [app for app in registry['apps'] if versions.get(app['id']) == app['version']]
+    if not releases:
+        return None
+    catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+    signed_entries = {item['id']: item for item in catalogue['apps']}
+    result = None
+    shared_proof = None
+    for item in releases:
+        app_id, app_version = item['id'], item['version']
+        app_path = Path(app_id) / app_version
+        release_root = ROOT / 'applications' / app_path
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == app_id and record['application_version'] == app_version
+        assert record['application_catalogue_channel'] == 'stable'
+        assert record['required_panel_features'] == ['php-security-20261119-v1']
+        assert record['panel_version'] == '0.1.0-dev.769-m808'
+        assert record['source_commit'] == 'f415552d3204c47d25d76356b88a00c66e59ec50'
+        assert record['source_inputs_sha256'] == '9bbece96362efe879fb6ef1644310eecf0e805303f92e67b152937518f89eb7f'
+        assert sha((release_root / 'panel-release-signing.pub').read_bytes()) == KEY_SHA
+        entry = signed_entries[app_id]
+        manifest = (ROOT / 'dist/apps' / app_path / 'manifest.json').read_bytes()
+        assert entry['version'] == app_version and sha(manifest) == record['manifest_sha256'] == entry['sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features']
+        proof = {key: value for key, value in record.items()
+                 if key not in {'application', 'application_version', 'manifest_sha256', 'required_panel_features'}}
+        if result is None:
+            result = (release_root, record)
+            shared_proof = proof
+        else:
+            assert proof == shared_proof
+    return result
+
+
 def main():
     assert len(sys.argv) == 2 and sys.platform == 'linux'
     assert os.environ.get('GITHUB_ACTIONS') == 'true'
@@ -92,6 +132,7 @@ def main():
     assert len(ftp) == 1
     nfs = [item for item in registry['apps'] if item['id'] == 'nfs-manager']
     assert len(nfs) == 1
+    native_php_proof = verify_november_php_release(registry)
     current_versions = {
         'docker-manager': '29.10.1-compat1',
         'website-analytics': '2.4.6',
@@ -144,6 +185,8 @@ def main():
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
         assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
+    if native_php_proof:
+        release_root, record = native_php_proof
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
