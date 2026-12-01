@@ -531,12 +531,12 @@
       "id": "php-81",
       "name": "PHP 8.1",
       "category": "deployment",
-      "version": "8.1.15-compat1",
-      "summary": "停止官方维护的旧版 PHP：固定摘要 PHP-FPM，独立命名卷与只读文件系统；经文件同步部署并绑定受管域名。仅用于兼容迁移。",
+      "version": "8.1.34-compat2",
+      "summary": "基于 PHP 8.1 官方最终补丁。官方维护已结束，仅用于旧站兼容迁移。固定摘要 PHP-FPM，支持 AMD64 和 ARM64，使用独立 Nginx、只读容器文件系统及持久数据卷。",
       "stage": "ready",
       "risk": "eol",
       "provider": "compose",
-      "target": "php-legacy-81",
+      "target": "php-legacy-81-bookworm-compat2",
       "manage_route": "docker",
       "capabilities": [
         "固定镜像摘要",
@@ -546,8 +546,8 @@
         "域名绑定",
         "数据卷持久化"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/php-81/8.1.15-compat1/manifest.json",
-      "sha256": "0cdf492d186d9abbc70d3444d39b56d94e497762c9a0df0f76f068ebcd1cc3e8"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/php-81/8.1.34-compat2/manifest.json",
+      "sha256": "54ff3b15fc5fa58ef439050af6f3e6f0e47f6a4825309d56f98936d6babf4b64"
     },
     {
       "id": "php-82",

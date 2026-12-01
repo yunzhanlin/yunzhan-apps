@@ -186,7 +186,8 @@
           "pure-ftpd-account-workspace-v1",
           "pure-ftpd-server-transfer-capability-v1",
           "docker-container-metrics-v1",
-          "docker-engine-29101-v1"
+          "docker-engine-29101-v1",
+          "legacy-php-files-sync-v1"
         ]
       }
     },
@@ -1501,6 +1502,150 @@
                     "const": "docker.service"
                   }
                 }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "category",
+              "stage",
+              "risk",
+              "delivery",
+              "compatibility",
+              "health",
+              "uninstall",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-81"
+              },
+              "version": {
+                "const": "8.1.34-compat2"
+              },
+              "category": {
+                "const": "deployment"
+              },
+              "stage": {
+                "const": "ready"
+              },
+              "risk": {
+                "const": "eol"
+              },
+              "delivery": {
+                "const": {
+                  "provider": "compose",
+                  "target": "php-legacy-81-bookworm-compat2",
+                  "image": "ghcr.io/yunzhanlin/yunzhan-apps-php81:8.1.34-compat2@sha256:afda4abcf8755a50879d77643533d1af624236711c6cdf4e40653b09cbfc0830",
+                  "manage_route": "docker",
+                  "isolation": "legacy-container"
+                }
+              },
+              "compatibility": {
+                "const": {
+                  "os": [
+                    "debian-12",
+                    "debian-13",
+                    "ubuntu-22.04",
+                    "ubuntu-24.04",
+                    "ubuntu-26.04"
+                  ],
+                  "architectures": [
+                    "amd64",
+                    "arm64"
+                  ]
+                }
+              },
+              "health": {
+                "const": {
+                  "probe": "http",
+                  "target": "/.__cloudstack_health"
+                }
+              },
+              "uninstall": {
+                "const": {
+                  "preserve_data": true,
+                  "reference_check": true
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "legacy-php-files-sync-v1"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "category",
+              "stage",
+              "risk",
+              "delivery",
+              "compatibility",
+              "health",
+              "uninstall",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-80"
+              },
+              "version": {
+                "const": "8.0.30-compat2"
+              },
+              "category": {
+                "const": "deployment"
+              },
+              "stage": {
+                "const": "ready"
+              },
+              "risk": {
+                "const": "eol"
+              },
+              "delivery": {
+                "const": {
+                  "provider": "compose",
+                  "target": "php-legacy-80-bullseye-compat2",
+                  "image": "ghcr.io/yunzhanlin/yunzhan-apps-php80:8.0.30-compat2@sha256:6f1ded5a5e08fc7f31efc5416cc0b877d75f94f576ed0d44bbb8d78319da3eed",
+                  "manage_route": "docker",
+                  "isolation": "legacy-container"
+                }
+              },
+              "compatibility": {
+                "const": {
+                  "os": [
+                    "debian-12",
+                    "debian-13",
+                    "ubuntu-22.04",
+                    "ubuntu-24.04",
+                    "ubuntu-26.04"
+                  ],
+                  "architectures": [
+                    "amd64",
+                    "arm64"
+                  ]
+                }
+              },
+              "health": {
+                "const": {
+                  "probe": "http",
+                  "target": "/.__cloudstack_health"
+                }
+              },
+              "uninstall": {
+                "const": {
+                  "preserve_data": true,
+                  "reference_check": true
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "legacy-php-files-sync-v1"
+                ]
               }
             }
           }
@@ -3906,6 +4051,258 @@
           },
           "required_panel_features": {
             "maxItems": 8
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-81"
+              },
+              "version": {
+                "const": "8.1.34-compat2"
+              }
+            }
+          },
+          {
+            "required": [
+              "delivery"
+            ],
+            "properties": {
+              "delivery": {
+                "required": [
+                  "target"
+                ],
+                "properties": {
+                  "target": {
+                    "const": "php-legacy-81-bookworm-compat2"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "delivery"
+            ],
+            "properties": {
+              "delivery": {
+                "required": [
+                  "image"
+                ],
+                "properties": {
+                  "image": {
+                    "const": "ghcr.io/yunzhanlin/yunzhan-apps-php81:8.1.34-compat2@sha256:afda4abcf8755a50879d77643533d1af624236711c6cdf4e40653b09cbfc0830"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "category",
+          "stage",
+          "risk",
+          "delivery",
+          "compatibility",
+          "health",
+          "uninstall",
+          "required_panel_features"
+        ],
+        "properties": {
+          "id": {
+            "const": "php-81"
+          },
+          "version": {
+            "const": "8.1.34-compat2"
+          },
+          "category": {
+            "const": "deployment"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "risk": {
+            "const": "eol"
+          },
+          "delivery": {
+            "const": {
+              "provider": "compose",
+              "target": "php-legacy-81-bookworm-compat2",
+              "image": "ghcr.io/yunzhanlin/yunzhan-apps-php81:8.1.34-compat2@sha256:afda4abcf8755a50879d77643533d1af624236711c6cdf4e40653b09cbfc0830",
+              "manage_route": "docker",
+              "isolation": "legacy-container"
+            }
+          },
+          "compatibility": {
+            "const": {
+              "os": [
+                "debian-12",
+                "debian-13",
+                "ubuntu-22.04",
+                "ubuntu-24.04",
+                "ubuntu-26.04"
+              ],
+              "architectures": [
+                "amd64",
+                "arm64"
+              ]
+            }
+          },
+          "health": {
+            "const": {
+              "probe": "http",
+              "target": "/.__cloudstack_health"
+            }
+          },
+          "uninstall": {
+            "const": {
+              "preserve_data": true,
+              "reference_check": true
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "legacy-php-files-sync-v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-80"
+              },
+              "version": {
+                "const": "8.0.30-compat2"
+              }
+            }
+          },
+          {
+            "required": [
+              "delivery"
+            ],
+            "properties": {
+              "delivery": {
+                "required": [
+                  "target"
+                ],
+                "properties": {
+                  "target": {
+                    "const": "php-legacy-80-bullseye-compat2"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "delivery"
+            ],
+            "properties": {
+              "delivery": {
+                "required": [
+                  "image"
+                ],
+                "properties": {
+                  "image": {
+                    "const": "ghcr.io/yunzhanlin/yunzhan-apps-php80:8.0.30-compat2@sha256:6f1ded5a5e08fc7f31efc5416cc0b877d75f94f576ed0d44bbb8d78319da3eed"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "category",
+          "stage",
+          "risk",
+          "delivery",
+          "compatibility",
+          "health",
+          "uninstall",
+          "required_panel_features"
+        ],
+        "properties": {
+          "id": {
+            "const": "php-80"
+          },
+          "version": {
+            "const": "8.0.30-compat2"
+          },
+          "category": {
+            "const": "deployment"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "risk": {
+            "const": "eol"
+          },
+          "delivery": {
+            "const": {
+              "provider": "compose",
+              "target": "php-legacy-80-bullseye-compat2",
+              "image": "ghcr.io/yunzhanlin/yunzhan-apps-php80:8.0.30-compat2@sha256:6f1ded5a5e08fc7f31efc5416cc0b877d75f94f576ed0d44bbb8d78319da3eed",
+              "manage_route": "docker",
+              "isolation": "legacy-container"
+            }
+          },
+          "compatibility": {
+            "const": {
+              "os": [
+                "debian-12",
+                "debian-13",
+                "ubuntu-22.04",
+                "ubuntu-24.04",
+                "ubuntu-26.04"
+              ],
+              "architectures": [
+                "amd64",
+                "arm64"
+              ]
+            }
+          },
+          "health": {
+            "const": {
+              "probe": "http",
+              "target": "/.__cloudstack_health"
+            }
+          },
+          "uninstall": {
+            "const": {
+              "preserve_data": true,
+              "reference_check": true
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "legacy-php-files-sync-v1"
+            ]
           }
         }
       }

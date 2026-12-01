@@ -144,6 +144,22 @@ def main():
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
         assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
+    for app_id, app_version in (('php-80', '8.0.30-compat2'), ('php-81', '8.1.34-compat2')):
+        app = next(item for item in registry['apps'] if item['id'] == app_id)
+        if app['version'] != app_version:
+            continue
+        release_root = ROOT / 'applications' / app_id / app_version
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == app_id and record['application_version'] == app_version
+        assert record['panel_version'] == '0.1.0-dev.776-m808'
+        assert record['source_commit'] == 'a2b3095a09e43582d00fdb0ace99f685957c9e45'
+        assert record['source_inputs_sha256'] == 'e7487831727b8a6a909ad71820a3b331f011cb66d9c109933659dab8f7a290e3'
+        assert record['required_panel_features'] == ['legacy-php-files-sync-v1']
+        item = next(item for item in json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())['apps'] if item['id'] == app_id)
+        manifest = (ROOT / 'dist/apps' / app_id / app_version / 'manifest.json').read_bytes()
+        assert sha(manifest) == record['manifest_sha256'] == item['sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features']
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
