@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T16:41:26Z",
+  "generated_at": "2026-12-01T16:56:45Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -364,12 +364,12 @@
       "id": "mysql",
       "name": "MySQL",
       "category": "deployment",
-      "version": "8.4.11-compat1",
-      "summary": "安装官方 MySQL LTS 二进制并创建回环监听的受管数据库实例。",
+      "version": "8.4.13.1-compat1",
+      "summary": "安装 MySQL 8.4.13.1 LTS 官方安全修订版，管理回环监听的数据库实例、账号及备份恢复。原有实例继续使用已选运行时，数据库迁移单独发起。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "runtime",
-      "target": "mysql-8.4.11",
+      "target": "mysql-8.4.13.1",
       "manage_route": "databases",
       "capabilities": [
         "多实例",
@@ -377,8 +377,8 @@
         "备份恢复",
         "导入导出"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/mysql/8.4.11-compat1/manifest.json",
-      "sha256": "5deba1b6e9da8312e52198089dfaccdaac50dfa7a2c9b67c5934d921a6a428b4"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/mysql/8.4.13.1-compat1/manifest.json",
+      "sha256": "e327d85acd30fc51d7cb433e4946d0e53c44dcd6f59afff0909c7d1209556304"
     },
     {
       "id": "network-threat-detection",
