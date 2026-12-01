@@ -144,6 +144,19 @@ def main():
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
         assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
+    waf, = [item for item in registry['apps'] if item['id'] == 'nginx-waf']
+    if waf['version'] == '2.6.1':
+        release_root = ROOT / 'applications/nginx-waf/2.6.1'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == waf['id'] and record['application_version'] == waf['version']
+        assert record['panel_version'] == '0.1.0-dev.792-m808'
+        assert record['source_commit'] == 'c3a2e3195de2e4a1fc0aab01e18d42dcca1628bd'
+        assert record['source_inputs_sha256'] == 'd7d3ae7e642ad2747e643c72ce9f5ce1047666c3f630b521fc40494fd166ee17'
+        catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry, = [item for item in catalogue['apps'] if item['id'] == waf['id']]
+        manifest = (ROOT / 'dist/apps/nginx-waf/2.6.1/manifest.json').read_bytes()
+        assert sha(manifest) == record['manifest_sha256'] == entry['sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == ['waf-country-debian12-v1']
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)

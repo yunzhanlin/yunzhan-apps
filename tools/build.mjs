@@ -14,6 +14,30 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 export const redisAOFReplayFeature = "redis-aof-transaction-replay-v1";
 export function validatePublishedManifest(app) {
   if (!app || typeof app !== "object") return ["manifest object required"];
+  const wafCountry = "waf-country-signed-data-v1";
+  const wafDebian12 = "waf-country-debian12-v1";
+  const features = app.required_panel_features;
+  const wafFeature = app.version === "2.6.0" ? wafCountry : app.version === "2.6.1" ? wafDebian12 : null;
+  if ((app.id === "nginx-waf" && wafFeature) ||
+      Object.hasOwn(app, "country_data_channel") ||
+      (Array.isArray(features) && (features.includes(wafCountry) || features.includes(wafDebian12)))) {
+    const {country_data_channel: country, ...base} = app;
+    const errors = validateHistoricalManifest({
+      ...base, version: "2.5.2", required_panel_features: ["waf-bound-health-v1"],
+    });
+    if (app.id !== "nginx-waf" || !wafFeature || app.stage !== "ready" ||
+        !Array.isArray(features) || features.length !== 1 || features[0] !== wafFeature ||
+        !country || typeof country !== "object" || Array.isArray(country) ||
+        Object.keys(country).length !== 2 || country.id !== "dbip-country-lite-v1" || country.format !== 1) {
+      errors.push("Nginx WAF requires its exact signed country data channel and compiled handler");
+    }
+    if (app.version === "2.6.1" && (
+        JSON.stringify(app.compatibility?.os) !== JSON.stringify(["debian-12", "debian-13", "ubuntu-24.04"]) ||
+        JSON.stringify(app.compatibility?.architectures) !== JSON.stringify(["amd64", "arm64"]))) {
+      errors.push("Nginx WAF 2.6.1 requires its exact Debian 12 compatibility contract");
+    }
+    return errors;
+  }
   const nfsErrors=nfsCurrentErrors(app);
   if(nfsErrors!==null)return nfsErrors;
   const ftpErrors=ftpCurrentErrors(app);
