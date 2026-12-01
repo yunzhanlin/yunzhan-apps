@@ -284,6 +284,22 @@ def main():
         es_manifest = ROOT / 'dist/apps' / es_app_path / 'manifest.json'
         assert sha(es_manifest.read_bytes()) == es_record['manifest_sha256'] == es_entry['sha256']
         assert json.loads(es_manifest.read_bytes()).get('required_panel_features', []) == es_record['required_panel_features'] == []
+    for app_id, app_version in (('php-80', '8.0.30-compat2'), ('php-81', '8.1.34-compat2')):
+        app = next(item for item in registry['apps'] if item['id'] == app_id)
+        if app['version'] != app_version:
+            continue
+        legacy_release_root = ROOT / 'applications' / app_id / app_version
+        legacy_record = json.loads((legacy_release_root / 'release.json').read_bytes())
+        assert legacy_record['application'] == app_id and legacy_record['application_version'] == app_version
+        assert legacy_record['panel_version'] == '0.1.0-dev.776-m808'
+        assert legacy_record['source_commit'] == 'a2b3095a09e43582d00fdb0ace99f685957c9e45'
+        assert legacy_record['source_inputs_sha256'] == 'e7487831727b8a6a909ad71820a3b331f011cb66d9c109933659dab8f7a290e3'
+        assert legacy_record['required_panel_features'] == ['legacy-php-files-sync-v1']
+        item = next(item for item in json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())['apps'] if item['id'] == app_id)
+        legacy_manifest = (ROOT / 'dist/apps' / app_id / app_version / 'manifest.json').read_bytes()
+        assert sha(legacy_manifest) == legacy_record['manifest_sha256'] == item['sha256']
+        assert json.loads(legacy_manifest)['required_panel_features'] == legacy_record['required_panel_features']
+        assert legacy_record['complete_source_archive']['inputs_sha256'] == legacy_record['source_inputs_sha256']
     verify_november_php_release(registry)
     files_sync = next(item for item in registry['apps'] if item['id'] == 'files-sync')
     if files_sync['version'] == '2.0.2':

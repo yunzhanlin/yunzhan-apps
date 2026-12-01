@@ -1,3 +1,4 @@
+import { validateManifest } from "../tools/lib.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -59,3 +60,27 @@ test("Nginx WAF 2.6.1 accepts only the explicit Debian 12 compatibility contract
   ];
   for (const item of invalid) assert.notDeepEqual(validatePublishedManifest(item), []);
 });
+
+const currentLegacyReleases = [["php-80", "8.0.30-compat2"], ["php-81", "8.1.34-compat2"]]
+  .filter(([id, version]) => catalog.apps.some(app => app.id === id && app.version === version));
+assert.ok(currentLegacyReleases.length > 0, "the current catalogue must contain a verified PHP migration package");
+for (const [id, version] of currentLegacyReleases) {
+  test(id + " only accepts the pinned multi-architecture migration package", async () => {
+    const path = `../dist/apps/${id}/${version}/manifest.json`;
+    const manifest = JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
+    assert.deepEqual(validateManifest(manifest), []);
+
+    const mutations = [
+      { id: "redis" },
+      { version: version.replace(/2$/, "3") },
+      { risk: "standard" },
+      { delivery: { ...manifest.delivery, image: manifest.delivery.image.replace(/[a-f0-9]$/, "1") } },
+      { compatibility: { ...manifest.compatibility, architectures: ["amd64"] } },
+      { uninstall: { ...manifest.uninstall, preserve_data: false } },
+      { required_panel_features: [] },
+    ];
+    for (const change of mutations) {
+      assert.match(validateManifest({ ...manifest, ...change }).join("\n"), /Final legacy PHP compatibility package requires exact/);
+    }
+  });
+}

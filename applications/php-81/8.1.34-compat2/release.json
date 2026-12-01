@@ -1,0 +1,35 @@
+{
+  "application": "php-81",
+  "application_version": "8.1.34-compat2",
+  "manifest_sha256": "54ff3b15fc5fa58ef439050af6f3e6f0e47f6a4825309d56f98936d6babf4b64",
+  "required_panel_features": [
+    "legacy-php-files-sync-v1"
+  ],
+  "panel_version": "0.1.0-dev.776-m808",
+  "programme_tag": "v0.1.0-dev.776-m808",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "source_commit": "a2b3095a09e43582d00fdb0ace99f685957c9e45",
+  "source_inputs_sha256": "e7487831727b8a6a909ad71820a3b331f011cb66d9c109933659dab8f7a290e3",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "programme_archives": {
+    "amd64": {
+      "archive": "panel-0.1.0-dev.776-m808-linux-amd64.tar.gz",
+      "bytes": 33972830,
+      "sha256": "e3a4623e70f261ece10d7341928d38cc1863361a8ff524822285b0282d5720fd",
+      "inputs_sha256": "e7487831727b8a6a909ad71820a3b331f011cb66d9c109933659dab8f7a290e3"
+    },
+    "arm64": {
+      "archive": "panel-0.1.0-dev.776-m808-linux-arm64.tar.gz",
+      "bytes": 31818048,
+      "sha256": "a0673d2a22595877f8f177a44814d3502d847ea8df75c2350f8bff270a2afd33",
+      "inputs_sha256": "e7487831727b8a6a909ad71820a3b331f011cb66d9c109933659dab8f7a290e3"
+    }
+  },
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.776-m808-source.tar.gz",
+    "bytes": 14173390,
+    "sha256": "a883bb010365cc3fa24c9979b1a1a4527a286703c47fd053d4ae2b5dc497da2e",
+    "inputs_sha256": "e7487831727b8a6a909ad71820a3b331f011cb66d9c109933659dab8f7a290e3",
+    "source_files": 4438
+  }
+}
