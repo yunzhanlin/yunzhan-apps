@@ -95,6 +95,7 @@ def main():
     current_versions = {
         'docker-manager': '29.10.1-compat1',
         'website-analytics': '2.4.6',
+        'user-manager': '1.3.2',
     }
     current = [item for item in registry['apps'] if current_versions.get(item['id']) == item['version']]
     if current:
@@ -113,6 +114,9 @@ def main():
             assert json.loads(manifest.read_bytes())['required_panel_features'] == record['required_panel_features']
             if app['id'] == 'docker-manager':
                 assert record['required_panel_features'] == ['docker-container-metrics-v1', 'docker-engine-29101-v1']
+            elif app['id'] == 'user-manager':
+                assert record['required_panel_features'] == ['user-access-overview-v1']
+                assert sha((release_root / 'manifest.json').read_bytes()) == entry['sha256']
             else:
                 assert len(record['required_panel_features']) == 9
                 assert sha((release_root / 'manifest.json').read_bytes()) == entry['sha256']
