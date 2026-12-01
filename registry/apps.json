@@ -99,13 +99,13 @@
       "id": "mysql",
       "name": "MySQL",
       "category": "deployment",
-      "version": "8.4.11-compat1",
-      "summary": "安装官方 MySQL LTS 二进制并创建回环监听的受管数据库实例。",
+      "version": "8.4.13.1-compat1",
+      "summary": "安装 MySQL 8.4.13.1 LTS 官方安全修订版，管理回环监听的数据库实例、账号及备份恢复。原有实例继续使用已选运行时，数据库迁移单独发起。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
         "provider": "runtime",
-        "target": "mysql-8.4.11",
+        "target": "mysql-8.4.13.1",
         "manage_route": "databases"
       },
       "compatibility": {
