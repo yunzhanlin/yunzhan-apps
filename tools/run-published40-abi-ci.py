@@ -323,6 +323,20 @@ def main():
             records.append({key: value for key, value in protection_record.items()
                             if key not in {'application', 'application_version', 'manifest_sha256', 'required_panel_features'}})
         assert all(proof == records[0] for proof in records)
+    php_policy = next(item for item in registry['apps'] if item['id'] == 'php-code-security')
+    if php_policy['version'] == '1.3.1':
+        php_root = ROOT / 'applications/php-code-security/1.3.1'
+        php_record = json.loads((php_root / 'release.json').read_bytes())
+        assert php_record['application'] == php_policy['id'] and php_record['application_version'] == php_policy['version']
+        assert php_record['panel_version'] == '0.1.0-dev.764-m808'
+        assert php_record['source_commit'] == 'bbef49ec1eadca45f1c30d175d0c9f47150759e9'
+        assert php_record['source_inputs_sha256'] == '26e7b759a238c7b7218a44bf848d745ccffa951633bb229715c81bd2c20551c9'
+        php_catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        php_entry = next(item for item in php_catalogue['apps'] if item['id'] == php_policy['id'])
+        php_manifest = (ROOT / 'dist/apps/php-code-security/1.3.1/manifest.json').read_bytes()
+        assert sha(php_manifest) == php_record['manifest_sha256'] == php_entry['sha256']
+        assert (php_root / 'manifest.json').read_bytes() == php_manifest
+        assert json.loads(php_manifest)['required_panel_features'] == php_record['required_panel_features'] == ['php-fpm-process-policy-v1']
     verify_november_php_release(registry)
     files_sync = next(item for item in registry['apps'] if item['id'] == 'files-sync')
     if files_sync['version'] == '2.0.2':

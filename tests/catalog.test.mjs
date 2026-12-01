@@ -98,3 +98,19 @@ test("kernel protection packages retain their data and their application-specifi
     assert.match(validateManifest({ ...manifest, health: { ...manifest.health, target: "/api/app-modules/site-diagnosis" } }).join("\n"), guard);
   }
 });
+
+test("PHP code security 1.3.1 keeps its site scope and data retention policy", async () => {
+  const path = "../dist/apps/php-code-security/1.3.1/manifest.json";
+  const manifest = JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
+  assert.deepEqual(validateManifest(manifest), []);
+  const scope = /PHP-FPM process policy belongs only to the exact supported application/;
+  for (const changes of [
+    { id: "php-82" },
+    { required_panel_features: [] },
+    { health: { ...manifest.health, target: "/api/app-modules/site-diagnosis" } },
+    { uninstall: { ...manifest.uninstall, preserve_data: false } },
+    { uninstall: { ...manifest.uninstall, reference_check: false } },
+  ]) {
+    assert.match(validateManifest({ ...manifest, ...changes }).join("\n"), scope);
+  }
+});

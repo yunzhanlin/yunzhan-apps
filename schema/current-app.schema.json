@@ -199,7 +199,8 @@
           "pm2-configuration-archive-v1",
           "legacy-php-files-sync-v1",
           "integrity-kernel-inode-journal-v1",
-          "enterprise-integrity-kernel-ownership-v1"
+          "enterprise-integrity-kernel-ownership-v1",
+          "php-fpm-process-policy-v1"
         ]
       }
     },
@@ -2329,6 +2330,76 @@
               "required_panel_features": {
                 "const": [
                   "enterprise-integrity-kernel-ownership-v1"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "category",
+              "stage",
+              "risk",
+              "delivery",
+              "compatibility",
+              "health",
+              "uninstall",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-code-security"
+              },
+              "version": {
+                "const": "1.3.1"
+              },
+              "category": {
+                "const": "professional"
+              },
+              "stage": {
+                "const": "ready"
+              },
+              "risk": {
+                "const": "maintained"
+              },
+              "delivery": {
+                "const": {
+                  "provider": "panel-module",
+                  "target": "php-code-security",
+                  "manage_route": "app-modules"
+                }
+              },
+              "compatibility": {
+                "const": {
+                  "os": [
+                    "debian-12",
+                    "debian-13",
+                    "ubuntu-22.04",
+                    "ubuntu-24.04",
+                    "ubuntu-26.04"
+                  ],
+                  "architectures": [
+                    "amd64",
+                    "arm64"
+                  ]
+                }
+              },
+              "health": {
+                "const": {
+                  "probe": "panel-api",
+                  "target": "/api/app-modules/php-code-security"
+                }
+              },
+              "uninstall": {
+                "const": {
+                  "preserve_data": true,
+                  "reference_check": true
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "php-fpm-process-policy-v1"
                 ]
               }
             }
@@ -6244,6 +6315,108 @@
               "preserve_data": true,
               "reference_check": true
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-code-security"
+              },
+              "version": {
+                "const": "1.3.1"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "php-fpm-process-policy-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "category",
+          "stage",
+          "risk",
+          "delivery",
+          "compatibility",
+          "health",
+          "uninstall",
+          "required_panel_features"
+        ],
+        "properties": {
+          "id": {
+            "const": "php-code-security"
+          },
+          "version": {
+            "const": "1.3.1"
+          },
+          "category": {
+            "const": "professional"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "risk": {
+            "const": "maintained"
+          },
+          "delivery": {
+            "const": {
+              "provider": "panel-module",
+              "target": "php-code-security",
+              "manage_route": "app-modules"
+            }
+          },
+          "compatibility": {
+            "const": {
+              "os": [
+                "debian-12",
+                "debian-13",
+                "ubuntu-22.04",
+                "ubuntu-24.04",
+                "ubuntu-26.04"
+              ],
+              "architectures": [
+                "amd64",
+                "arm64"
+              ]
+            }
+          },
+          "health": {
+            "const": {
+              "probe": "panel-api",
+              "target": "/api/app-modules/php-code-security"
+            }
+          },
+          "uninstall": {
+            "const": {
+              "preserve_data": true,
+              "reference_check": true
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "php-fpm-process-policy-v1"
+            ]
           }
         }
       }
