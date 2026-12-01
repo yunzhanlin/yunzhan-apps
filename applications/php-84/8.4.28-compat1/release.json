@@ -1,0 +1,37 @@
+{
+  "application": "php-84",
+  "application_version": "8.4.28-compat1",
+  "manifest_sha256": "9b981dbb6fbcd30a0738974fa013f2cad55b374c959143c5aa36fa137a062dfc",
+  "required_panel_features": [
+    "php-security-20261119-v1"
+  ],
+  "publisher_source_sha256": "deffc88c60fcfb99f683a9f6689e9c91cf41b7cba50bd5f01a232a98c27f2cd4",
+  "source_commit": "f415552d3204c47d25d76356b88a00c66e59ec50",
+  "source_inputs_sha256": "9bbece96362efe879fb6ef1644310eecf0e805303f92e67b152937518f89eb7f",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "programme_tag": "v0.1.0-dev.769-m808",
+  "panel_version": "0.1.0-dev.769-m808",
+  "application_catalogue_channel": "stable",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "programme_archives": {
+    "arm64": {
+      "archive": "panel-0.1.0-dev.769-m808-linux-arm64.tar.gz",
+      "sha256": "58d373bfb7d9f31911cee8ec538f2256ac7cc6d055781dbd76ee2f37adae40e4",
+      "bytes": 31805859,
+      "inputs_sha256": "9bbece96362efe879fb6ef1644310eecf0e805303f92e67b152937518f89eb7f"
+    },
+    "amd64": {
+      "archive": "panel-0.1.0-dev.769-m808-linux-amd64.tar.gz",
+      "sha256": "ad164cad288cced5ce3a57f8b85a77ff482ef2ae07e0ccdd9c757fbbfcfabb73",
+      "bytes": 33961003,
+      "inputs_sha256": "9bbece96362efe879fb6ef1644310eecf0e805303f92e67b152937518f89eb7f"
+    }
+  },
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.769-m808-source.tar.gz",
+    "sha256": "7b5677320e46a12d8fd18be6378aec69569d97336eb7f1aee917ac34040bae55",
+    "bytes": 14240992,
+    "source_files": 4435,
+    "inputs_sha256": "9bbece96362efe879fb6ef1644310eecf0e805303f92e67b152937518f89eb7f"
+  }
+}

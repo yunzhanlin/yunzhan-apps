@@ -193,7 +193,8 @@
           "files-sync-root-independent-backup-v1",
           "files-sync-unpublished-retention-v1",
           "user-access-overview-v1",
-          "file-monitor-policy-workspace-v1"
+          "file-monitor-policy-workspace-v1",
+          "php-security-20261119-v1"
         ]
       }
     },
@@ -1807,6 +1808,170 @@
                 }
               ]
             }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-82"
+              },
+              "version": {
+                "const": "8.2.36-compat1"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "runtime"
+                  },
+                  "target": {
+                    "const": "php-8.2.36"
+                  },
+                  "manage_route": {
+                    "const": "runtimes"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "const": "php-security-20261119-v1"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-83"
+              },
+              "version": {
+                "const": "8.3.37-compat1"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "runtime"
+                  },
+                  "target": {
+                    "const": "php-8.3.37"
+                  },
+                  "manage_route": {
+                    "const": "runtimes"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "const": "php-security-20261119-v1"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-84"
+              },
+              "version": {
+                "const": "8.4.28-compat1"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "runtime"
+                  },
+                  "target": {
+                    "const": "php-8.4.28"
+                  },
+                  "manage_route": {
+                    "const": "runtimes"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "const": "php-security-20261119-v1"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-85"
+              },
+              "version": {
+                "const": "8.5.13-compat1"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "runtime"
+                  },
+                  "target": {
+                    "const": "php-8.5.13"
+                  },
+                  "manage_route": {
+                    "const": "runtimes"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "const": "php-security-20261119-v1"
+                }
+              }
+            }
           }
         ]
       }
@@ -2435,7 +2600,11 @@
                       "php-8.2.35",
                       "php-8.3.36",
                       "php-8.4.27",
-                      "php-8.5.12"
+                      "php-8.5.12",
+                      "php-8.2.36",
+                      "php-8.3.37",
+                      "php-8.4.28",
+                      "php-8.5.13"
                     ]
                   }
                 }
@@ -2794,6 +2963,170 @@
                 "maxItems": 1,
                 "items": {
                   "const": "php-security-20261021-v1"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-82"
+              },
+              "version": {
+                "const": "8.2.36-compat1"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "runtime"
+                  },
+                  "target": {
+                    "const": "php-8.2.36"
+                  },
+                  "manage_route": {
+                    "const": "runtimes"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "const": "php-security-20261119-v1"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-83"
+              },
+              "version": {
+                "const": "8.3.37-compat1"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "runtime"
+                  },
+                  "target": {
+                    "const": "php-8.3.37"
+                  },
+                  "manage_route": {
+                    "const": "runtimes"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "const": "php-security-20261119-v1"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-84"
+              },
+              "version": {
+                "const": "8.4.28-compat1"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "runtime"
+                  },
+                  "target": {
+                    "const": "php-8.4.28"
+                  },
+                  "manage_route": {
+                    "const": "runtimes"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "const": "php-security-20261119-v1"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-85"
+              },
+              "version": {
+                "const": "8.5.13-compat1"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "runtime"
+                  },
+                  "target": {
+                    "const": "php-8.5.13"
+                  },
+                  "manage_route": {
+                    "const": "runtimes"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "const": "php-security-20261119-v1"
                 }
               }
             }
