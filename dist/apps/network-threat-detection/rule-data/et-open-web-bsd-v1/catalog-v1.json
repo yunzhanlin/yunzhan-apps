@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "channel": "et-open-web-bsd-v1",
-  "sequence": 1,
-  "published_at": "2026-10-21T21:50:00Z",
-  "expires_at": "2026-10-24T21:50:00Z",
+  "sequence": 5,
+  "published_at": "2026-12-01T07:09:18Z",
+  "expires_at": "2026-12-04T07:09:18Z",
   "feed": {
-    "id": "et-open-web-20261021",
-    "manifest_sha256": "37a4214bf8b08dc717215f1afab3da207b9202d0224577beacb3b284e7ab1c03",
+    "id": "et-open-web-20261201",
+    "manifest_sha256": "927948e1fd40b380236fb48aac80d8873fefa665e2f2bca93fe2785a6ebf5f18",
     "assets": [
       {
         "name": "BSD-License.txt",
@@ -25,12 +25,12 @@
       },
       {
         "name": "et-open.rules",
-        "sha256": "19aee50fbd0f39f6d8e97a2f539b32519a89a28532dc299abb9969095cd73225",
-        "bytes": 1398030
+        "sha256": "470e60ee4e37a6c4df7b0bdd66c650d3c3dd2f56828674c7f3b9d657743907a3",
+        "bytes": 1406069
       },
       {
         "name": "manifest.json",
-        "sha256": "37a4214bf8b08dc717215f1afab3da207b9202d0224577beacb3b284e7ab1c03",
+        "sha256": "927948e1fd40b380236fb48aac80d8873fefa665e2f2bca93fe2785a6ebf5f18",
         "bytes": 1403
       },
       {

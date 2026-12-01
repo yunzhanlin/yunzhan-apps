@@ -44,7 +44,7 @@ func publishedEnvelopeFrom(t *testing.T, appBundlePath, appCatalogSHA string) (*
 	}
 	app, sig := decode(read(appBundlePath))
 	prefix := "dist/apps/network-threat-detection/rule-data/et-open-web-bsd-v1/"
-	data, dataSig := decode(read(prefix + "catalog-v1.bundle.json"))
+	data, dataSig := decode(read(prefix + "history/sequence-1/catalog-v1.bundle.json"))
 	for text, want := range map[string]string{app: appCatalogSHA, data: "391843d9da2ece79c61e30c28f5d515f6c5cad8ac0ded64e2cb45bf4feb35d82"} {
 		sum := sha256.Sum256([]byte(text))
 		if hex.EncodeToString(sum[:]) != want {
