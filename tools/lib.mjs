@@ -155,6 +155,7 @@ export function validateManifest(app) {
   const disk="disk-inode-usage-v1";
   const hostDisk="disk-host-jobs-v1";
   const memcached="compose-memcached-digest-v1";
+  const phpProcessPolicy = "php-fpm-process-policy-v1";
   const analyticsScope = exactAnalyticsFeatures(app, requirements);
   const userAccessOverview = "user-access-overview-v1";
   const pm2ConfigurationArchive = "pm2-configuration-archive-v1";
@@ -179,7 +180,7 @@ export function validateManifest(app) {
   errors.push(...(boundedErrors===null?phpSecurityErrors(app):boundedErrors));
   if(Object.hasOwn(app,"required_panel_features")){
     if(!Array.isArray(requirements)||requirements.length<1||requirements.length>(analyticsScope && app.version === "2.4.6" ? 9 : 8)||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!phpSecurityScope&&!phpBoundedScope&&!dockerScope&&!legacyPHPFinalScope))errors.push("invalid required panel features");
-    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==fileMonitorPolicyWorkspace&&feature!==pm2ConfigurationArchive&&feature!==loadBalanceStreamFeature&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpNovemberFeature&&feature!==phpBoundedFeature&&!filesSyncFeatures.includes(feature)&&feature!==siteDiagnosisApacheFeature&&feature!==userAccessOverview&&feature!==legacyPHPFilesSyncFeature&&!kernelProtectionFeatureNames.has(feature)&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
+    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==fileMonitorPolicyWorkspace&&feature!==pm2ConfigurationArchive&&feature!==loadBalanceStreamFeature&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpNovemberFeature&&feature!==phpBoundedFeature&&!filesSyncFeatures.includes(feature)&&feature!==siteDiagnosisApacheFeature&&feature!==userAccessOverview&&feature!==legacyPHPFilesSyncFeature&&feature!==phpProcessPolicy&&!kernelProtectionFeatureNames.has(feature)&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
     if(Array.isArray(requirements)&&requirements.includes(wafHealth)&&(app.id!=="nginx-waf"||app.version!=="2.5.2"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("site-bound health handler belongs only to exact Nginx WAF2.5.2");
     if(Array.isArray(requirements)&&requirements.includes(intrusion)&&(app.id!=="anti-intrusion"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!=="intrusion-prevention"||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("preserving intrusion journal belongs only to exact anti-intrusion1.1.0 and its fixed executor target");
     if(Array.isArray(requirements)&&requirements.includes(hardening)&&(app.id!=="system-hardening"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("reversible hardening journal handler belongs only to exact system-hardening1.1.0");
@@ -221,6 +222,18 @@ export function validateManifest(app) {
         app.delivery?.manage_route !== "app-modules" || !Array.isArray(requirements) ||
         requirements.length !== 1 || requirements[0] !== pm2ConfigurationArchive) {
       errors.push("PM2 configuration archive requires the exact 7.0.4-compat12 manifest");
+    }
+  }
+  if ((app.id === "php-code-security" && app.version === "1.3.1") ||
+      (Array.isArray(requirements) && requirements.includes(phpProcessPolicy))) {
+    if (app.id !== "php-code-security" || app.version !== "1.3.1" ||
+        app.delivery?.provider !== "panel-module" || app.delivery?.target !== app.id ||
+        app.delivery?.manage_route !== "app-modules" || !Array.isArray(requirements) ||
+        requirements.length !== 1 || requirements[0] !== phpProcessPolicy ||
+        app.category !== "professional" || app.stage !== "ready" || app.risk !== "maintained" ||
+        canonical(app.health) !== canonical({ probe: "panel-api", target: "/api/app-modules/php-code-security" }) ||
+        canonical(app.uninstall) !== canonical({ preserve_data: true, reference_check: true })) {
+      errors.push("PHP-FPM process policy belongs only to the exact supported application");
     }
   }
   if ((appKernelFeature && app.version === "1.5.0") || usesKernelFeature) {
