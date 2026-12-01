@@ -167,6 +167,7 @@
           "compose-memcached-unix-v1",
           "compose-memcached-retirement-v1",
           "waf-country-signed-data-v1",
+          "waf-country-debian12-v1",
           "intrusion-upstream0112-v1",
           "load-balance-stream-controller-v1",
           "apache-native-body-site-transactions-v1",
@@ -1013,7 +1014,10 @@
                 "const": "nginx-waf"
               },
               "version": {
-                "const": "2.6.0"
+                "enum": [
+                  "2.6.0",
+                  "2.6.1"
+                ]
               },
               "delivery": {
                 "required": [
@@ -1038,7 +1042,10 @@
                 "minItems": 1,
                 "maxItems": 1,
                 "items": {
-                  "const": "waf-country-signed-data-v1"
+                  "enum": [
+                    "waf-country-signed-data-v1",
+                    "waf-country-debian12-v1"
+                  ]
                 }
               },
               "country_data_channel": {
@@ -3497,7 +3504,10 @@
                 "const": "nginx-waf"
               },
               "version": {
-                "const": "2.6.0"
+                "enum": [
+                  "2.6.0",
+                  "2.6.1"
+                ]
               }
             }
           },
@@ -3513,7 +3523,10 @@
             "properties": {
               "required_panel_features": {
                 "contains": {
-                  "const": "waf-country-signed-data-v1"
+                  "enum": [
+                    "waf-country-signed-data-v1",
+                    "waf-country-debian12-v1"
+                  ]
                 }
               }
             }
@@ -3533,7 +3546,10 @@
             "const": "nginx-waf"
           },
           "version": {
-            "const": "2.6.0"
+            "enum": [
+              "2.6.0",
+              "2.6.1"
+            ]
           },
           "delivery": {
             "required": [
@@ -3558,7 +3574,10 @@
             "minItems": 1,
             "maxItems": 1,
             "items": {
-              "const": "waf-country-signed-data-v1"
+              "enum": [
+                "waf-country-signed-data-v1",
+                "waf-country-debian12-v1"
+              ]
             }
           },
           "country_data_channel": {
@@ -3582,7 +3601,53 @@
           "required": [
             "geo_data_channel"
           ]
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "version": {
+                  "const": "2.6.1"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "required_panel_features": {
+                  "const": [
+                    "waf-country-debian12-v1"
+                  ]
+                },
+                "compatibility": {
+                  "properties": {
+                    "os": {
+                      "const": [
+                        "debian-12",
+                        "debian-13",
+                        "ubuntu-24.04"
+                      ]
+                    },
+                    "architectures": {
+                      "const": [
+                        "amd64",
+                        "arm64"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "required_panel_features": {
+                  "const": [
+                    "waf-country-signed-data-v1"
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {
