@@ -201,6 +201,21 @@ def main():
         assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
         assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
 
+    mysql = next(item for item in registry['apps'] if item['id'] == 'mysql')
+    if mysql['version'] == '8.4.13.1-compat1':
+        mysql_root = ROOT / 'applications/mysql/8.4.13.1-compat1'
+        mysql_record = json.loads((mysql_root / 'release.json').read_bytes())
+        assert mysql_record['application'] == 'mysql' and mysql_record['application_version'] == mysql['version']
+        assert mysql_record['panel_version'] == '0.1.0-dev.764-m808'
+        assert mysql_record['source_commit'] == 'bbef49ec1eadca45f1c30d175d0c9f47150759e9'
+        assert mysql_record['source_inputs_sha256'] == '26e7b759a238c7b7218a44bf848d745ccffa951633bb229715c81bd2c20551c9'
+        catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in catalogue['apps'] if item['id'] == 'mysql')
+        manifest = ROOT / 'dist/apps/mysql/8.4.13.1-compat1/manifest.json'
+        assert sha(manifest.read_bytes()) == mysql_record['manifest_sha256'] == entry['sha256']
+        assert sha((mysql_root / 'manifest.json').read_bytes()) == entry['sha256']
+        assert json.loads(manifest.read_bytes())['delivery']['target'] == 'mysql-8.4.13.1'
+        assert mysql_record['required_panel_features'] == []
     verify_november_php_release(registry)
     files_sync = next(item for item in registry['apps'] if item['id'] == 'files-sync')
     if files_sync['version'] == '2.0.2':
