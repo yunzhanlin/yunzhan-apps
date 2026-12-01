@@ -161,6 +161,7 @@
           "website-analytics-layout-heatmap-v1",
           "website-analytics-geography-v1",
           "website-analytics-session-activity-v1",
+          "website-analytics-campaign-attribution-v1",
           "hardening-reversible-journal-v1",
           "intrusion-preserving-journal-v2",
           "waf-bound-health-v1",
@@ -554,6 +555,43 @@
                   "website-analytics-layout-heatmap-v1",
                   "website-analytics-geography-v1",
                   "website-analytics-session-activity-v1"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "id": {
+                "const": "website-analytics"
+              },
+              "version": {
+                "const": "2.4.7"
+              },
+              "delivery": {
+                "properties": {
+                  "provider": {
+                    "const": "panel-module"
+                  },
+                  "target": {
+                    "const": "website-analytics"
+                  },
+                  "manage_route": {
+                    "const": "app-modules"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "analytics-session-lifecycle-v1",
+                  "analytics-managed-client-address-v1",
+                  "analytics-route-readiness-v1",
+                  "analytics-navigation-order-v1",
+                  "website-analytics-query-context-v1",
+                  "website-analytics-period-comparison-v1",
+                  "website-analytics-layout-heatmap-v1",
+                  "website-analytics-geography-v1",
+                  "website-analytics-session-activity-v1",
+                  "website-analytics-campaign-attribution-v1"
                 ]
               }
             }
@@ -5210,14 +5248,69 @@
         }
       },
       "else": {
-        "properties": {
-          "capabilities": {
-            "items": {
-              "maxLength": 64
+        "if": {
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "const": "website-analytics"
+            },
+            "version": {
+              "const": "2.4.7"
             }
-          },
-          "required_panel_features": {
-            "maxItems": 8
+          }
+        },
+        "then": {
+          "required": [
+            "required_panel_features"
+          ],
+          "properties": {
+            "delivery": {
+              "properties": {
+                "provider": {
+                  "const": "panel-module"
+                },
+                "target": {
+                  "const": "website-analytics"
+                },
+                "manage_route": {
+                  "const": "app-modules"
+                }
+              }
+            },
+            "required_panel_features": {
+              "const": [
+                "analytics-session-lifecycle-v1",
+                "analytics-managed-client-address-v1",
+                "analytics-route-readiness-v1",
+                "analytics-navigation-order-v1",
+                "website-analytics-query-context-v1",
+                "website-analytics-period-comparison-v1",
+                "website-analytics-layout-heatmap-v1",
+                "website-analytics-geography-v1",
+                "website-analytics-session-activity-v1",
+                "website-analytics-campaign-attribution-v1"
+              ]
+            },
+            "capabilities": {
+              "items": {
+                "maxLength": 64
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "capabilities": {
+              "items": {
+                "maxLength": 64
+              }
+            },
+            "required_panel_features": {
+              "maxItems": 8
+            }
           }
         }
       }
