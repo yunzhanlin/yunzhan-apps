@@ -107,8 +107,11 @@ def verify_november_php_release(registry):
         manifest = (ROOT / 'dist/apps' / app_path / 'manifest.json').read_bytes()
         assert entry['version'] == app_version and sha(manifest) == record['manifest_sha256'] == entry['sha256']
         assert json.loads(manifest)['required_panel_features'] == record['required_panel_features']
+        if app_id == 'php-84':
+            assert record['publisher_source_sha256'] == 'deffc88c60fcfb99f683a9f6689e9c91cf41b7cba50bd5f01a232a98c27f2cd4'
         proof = {key: value for key, value in record.items()
-                 if key not in {'application', 'application_version', 'manifest_sha256', 'required_panel_features'}}
+                 if key not in {'application', 'application_version', 'manifest_sha256',
+                                'required_panel_features', 'publisher_source_sha256'}}
         if result is None:
             result = (release_root, record)
             shared_proof = proof
