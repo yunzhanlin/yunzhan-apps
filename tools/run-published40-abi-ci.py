@@ -395,6 +395,9 @@ def main():
         '2.4.9': ('0.1.0-dev.803-m808', '4ba40f88205e3e874b98125eb45df9305208819d',
                   '903da8059338bd61d2b4fa36a29f9deae5d918d3f5b7365e98206a31b43452cf',
                   12, 'website-analytics-advertising-v1'),
+        '2.4.10': ('0.1.0-dev.804-m808', '532d0b50d309b65a663af866ecaff63d1b540f08',
+                   '2c81f735a6a5ca242e46d72f4823d020d09fb5d73035aed2e0fc72fa678bed26',
+                   13, 'website-analytics-saved-funnels-v1'),
     }
     if analytics['version'] in analytics_publications:
         panel_version, source_commit, input_digest, feature_count, added_feature = analytics_publications[analytics['version']]
