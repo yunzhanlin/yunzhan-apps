@@ -392,6 +392,9 @@ def main():
         '2.4.8': ('0.1.0-dev.802-m808', '7e147de145e4e0c5240a208cd46becd4259a9669',
                   '5f999612ef9cc3599b9199dc7da70ae1db1eb790e3a86a8218be72b82ecb5af9',
                   11, 'website-analytics-collection-exclusions-v1'),
+        '2.4.9': ('0.1.0-dev.803-m808', '4ba40f88205e3e874b98125eb45df9305208819d',
+                  '903da8059338bd61d2b4fa36a29f9deae5d918d3f5b7365e98206a31b43452cf',
+                  12, 'website-analytics-advertising-v1'),
     }
     if analytics['version'] in analytics_publications:
         panel_version, source_commit, input_digest, feature_count, added_feature = analytics_publications[analytics['version']]
