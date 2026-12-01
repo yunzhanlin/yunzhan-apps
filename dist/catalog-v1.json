@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T17:00:02Z",
+  "generated_at": "2026-12-01T17:04:56Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -573,12 +573,12 @@
       "id": "php-83",
       "name": "PHP 8.3",
       "category": "deployment",
-      "version": "8.3.36-compat2",
-      "summary": "PHP 8.3.36 固定官方源码与安全修订；独立 FPM、多版本切换和引用保护，原生构建按可用内存限制编译并发。完整系统与架构实装矩阵仍在验收。",
+      "version": "8.3.37-compat1",
+      "summary": "PHP 8.3.37 固定官方安全更新源码，提供 CLI、独立 FPM 进程池与多版本切换。编译并发按可用内存限制，已有站点保留原运行时。",
       "stage": "ready",
       "risk": "maintenance",
       "provider": "runtime",
-      "target": "php-8.3.36",
+      "target": "php-8.3.37",
       "manage_route": "runtimes",
       "capabilities": [
         "CLI",
@@ -586,8 +586,8 @@
         "多版本并存",
         "站点独立池"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/php-83/8.3.36-compat2/manifest.json",
-      "sha256": "2056907ed73fbf67993c12df3bd7cbdf4c425a77ed0878b580f67d2b2146392f"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/php-83/8.3.37-compat1/manifest.json",
+      "sha256": "2fcab13e8bf1c076abcd419ce0734796a1b2cf68618ba351e3e699d21697d9db"
     },
     {
       "id": "php-84",
