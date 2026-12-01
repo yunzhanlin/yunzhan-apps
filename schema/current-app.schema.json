@@ -186,7 +186,8 @@
           "pure-ftpd-account-workspace-v1",
           "pure-ftpd-server-transfer-capability-v1",
           "docker-container-metrics-v1",
-          "docker-engine-29101-v1"
+          "docker-engine-29101-v1",
+          "php-fpm-process-policy-v1"
         ]
       }
     },
@@ -1501,6 +1502,45 @@
                     "const": "docker.service"
                   }
                 }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-code-security"
+              },
+              "version": {
+                "const": "1.3.1"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "panel-module"
+                  },
+                  "target": {
+                    "const": "php-code-security"
+                  },
+                  "manage_route": {
+                    "const": "app-modules"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "php-fpm-process-policy-v1"
+                ]
               }
             }
           }
@@ -3906,6 +3946,103 @@
           },
           "required_panel_features": {
             "maxItems": 8
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "php-code-security"
+              },
+              "version": {
+                "const": "1.3.1"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "php-fpm-process-policy-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "delivery",
+          "required_panel_features",
+          "category",
+          "stage",
+          "risk",
+          "health",
+          "uninstall"
+        ],
+        "properties": {
+          "id": {
+            "const": "php-code-security"
+          },
+          "version": {
+            "const": "1.3.1"
+          },
+          "delivery": {
+            "required": [
+              "provider",
+              "target",
+              "manage_route"
+            ],
+            "properties": {
+              "provider": {
+                "const": "panel-module"
+              },
+              "target": {
+                "const": "php-code-security"
+              },
+              "manage_route": {
+                "const": "app-modules"
+              }
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "php-fpm-process-policy-v1"
+            ]
+          },
+          "category": {
+            "const": "professional"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "risk": {
+            "const": "maintained"
+          },
+          "health": {
+            "const": {
+              "probe": "panel-api",
+              "target": "/api/app-modules/php-code-security"
+            }
+          },
+          "uninstall": {
+            "const": {
+              "preserve_data": true,
+              "reference_check": true
+            }
           }
         }
       }
