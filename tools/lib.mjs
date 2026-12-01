@@ -70,6 +70,15 @@ export function validateManifest(app) {
     }
   }
 
+  const siteDiagnosisApacheFeature="site-diagnosis-apache-v1";
+  const siteDiagnosisApacheScope = app.id === "site-diagnosis" && app.version === "1.3.1" &&
+    app.delivery?.provider === "panel-module" && app.delivery?.target === app.id &&
+    app.delivery?.manage_route === "app-modules" && Array.isArray(requirements) &&
+    requirements.length === 1 && requirements[0] === siteDiagnosisApacheFeature;
+  if ((app.id === "site-diagnosis" && app.version === "1.3.1" ||
+       Array.isArray(requirements) && requirements.includes(siteDiagnosisApacheFeature)) && !siteDiagnosisApacheScope) {
+    errors.push("Apache website diagnosis requires the exact reviewed 1.3.1 module");
+  }
   const retirement="statistics-cursor-retirement-v1";
   const identity="statistics-request-identity-v1";
   const geography="statistics-geodata-v2";
@@ -95,7 +104,7 @@ export function validateManifest(app) {
   errors.push(...(boundedErrors===null?phpSecurityErrors(app):boundedErrors));
   if(Object.hasOwn(app,"required_panel_features")){
     if(!Array.isArray(requirements)||requirements.length<1||requirements.length>(analyticsScope && app.version === "2.4.6" ? 9 : 8)||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!phpSecurityScope&&!phpBoundedScope&&!dockerScope))errors.push("invalid required panel features");
-    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
+    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpBoundedFeature&&feature!==siteDiagnosisApacheFeature&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
     if(Array.isArray(requirements)&&requirements.includes(wafHealth)&&(app.id!=="nginx-waf"||app.version!=="2.5.2"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("site-bound health handler belongs only to exact Nginx WAF2.5.2");
     if(Array.isArray(requirements)&&requirements.includes(intrusion)&&(app.id!=="anti-intrusion"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!=="intrusion-prevention"||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("preserving intrusion journal belongs only to exact anti-intrusion1.1.0 and its fixed executor target");
     if(Array.isArray(requirements)&&requirements.includes(hardening)&&(app.id!=="system-hardening"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("reversible hardening journal handler belongs only to exact system-hardening1.1.0");
