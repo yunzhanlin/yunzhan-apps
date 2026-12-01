@@ -144,6 +144,29 @@ def main():
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
         assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
+    protection_releases = {'website-tamper-proof': ['integrity-kernel-inode-journal-v1', 'b32889ec62ad7dd8500d7c959ddf7603abbe39f68c1477bc2044cd11dc90dcb7'], 'enterprise-tamper-proof': ['enterprise-integrity-kernel-ownership-v1', 'a0f68f0f1e521c1bd3cc565c928cf4d00976f32cf5719247ba1573c8a4ed747f']}
+    protection = [item for item in registry['apps']
+                  if item['id'] in protection_releases and item['version'] == '1.5.0']
+    if protection:
+        catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        records = []
+        for item in protection:
+            app = item['id']
+            feature, digest = protection_releases[app]
+            release_root = ROOT / 'applications' / app / '1.5.0'
+            record = json.loads((release_root / 'release.json').read_bytes())
+            entry = next(app_entry for app_entry in catalogue['apps'] if app_entry['id'] == app)
+            manifest = ROOT / 'dist/apps' / app / '1.5.0/manifest.json'
+            assert record['application'] == app and record['application_version'] == item['version']
+            assert record['panel_version'] == '0.1.0-dev.764-m808'
+            assert record['source_commit'] == 'bbef49ec1eadca45f1c30d175d0c9f47150759e9'
+            assert record['source_inputs_sha256'] == '26e7b759a238c7b7218a44bf848d745ccffa951633bb229715c81bd2c20551c9'
+            assert sha(manifest.read_bytes()) == record['manifest_sha256'] == entry['sha256'] == digest
+            assert sha((release_root / 'manifest.json').read_bytes()) == digest
+            assert json.loads(manifest.read_bytes())['required_panel_features'] == record['required_panel_features'] == [feature]
+            records.append({key: value for key, value in record.items()
+                            if key not in {'application', 'application_version', 'manifest_sha256', 'required_panel_features'}})
+        assert all(proof == records[0] for proof in records)
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
