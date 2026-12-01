@@ -1,0 +1,63 @@
+{
+  "application": "website-analytics",
+  "application_version": "2.4.7",
+  "previous_version": "2.4.6",
+  "manifest_sha256": "0b45b2814993675f3a1f647237ee0ac722c25d97dfff9246ea1335ca2c0302ab",
+  "required_panel_features": [
+    "analytics-session-lifecycle-v1",
+    "analytics-managed-client-address-v1",
+    "analytics-route-readiness-v1",
+    "analytics-navigation-order-v1",
+    "website-analytics-query-context-v1",
+    "website-analytics-period-comparison-v1",
+    "website-analytics-layout-heatmap-v1",
+    "website-analytics-geography-v1",
+    "website-analytics-session-activity-v1",
+    "website-analytics-campaign-attribution-v1"
+  ],
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.801-m808",
+  "programme_tag": "v0.1.0-dev.801-m808",
+  "source_commit": "a98a83170435087428642ba78e0552bafc374975",
+  "source_inputs_sha256": "128e745339b229ba086e4524419e269ada64496afea08e41c9f195c4414f1e43",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "application_catalogue_channel": "stable",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.801-m808-source.tar.gz",
+    "inputs_sha256": "128e745339b229ba086e4524419e269ada64496afea08e41c9f195c4414f1e43",
+    "sha256": "a611db882badc375c120ba63eecd729b812ba358ecea630c6f531b17c84d4faf",
+    "bytes": 14211448,
+    "source_files": 4457
+  },
+  "programme_archives": {
+    "amd64": {
+      "archive": "panel-0.1.0-dev.801-m808-linux-amd64.tar.gz",
+      "bytes": 34041047,
+      "sha256": "5485c8098e9bf38c847100f40113c7ddaf388f397dddc113706bbdd7ba90aae3",
+      "inputs_sha256": "128e745339b229ba086e4524419e269ada64496afea08e41c9f195c4414f1e43"
+    },
+    "arm64": {
+      "archive": "panel-0.1.0-dev.801-m808-linux-arm64.tar.gz",
+      "bytes": 31875706,
+      "sha256": "4d233f03633c8cca74bbf71cd2b300bb400726ad4f1a9f92f452dba0da68abb9",
+      "inputs_sha256": "128e745339b229ba086e4524419e269ada64496afea08e41c9f195c4414f1e43"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "arm64": {
+      "install_job": "5ea1648b789d421890b864225670e6e5",
+      "update_job": "dc529b55feff89517c3dbd3c72712fd3",
+      "original_events_and_totals_preserved": true,
+      "late_markers_and_cross_site_campaigns_excluded": true
+    },
+    "amd64": {
+      "install_job": "837a011e8d399fd1525c573d3b0fbf00",
+      "update_job": "19acfe56a2fd2629508a86a69302349d",
+      "original_events_and_totals_preserved": true,
+      "late_markers_and_cross_site_campaigns_excluded": true
+    }
+  },
+  "isolated_arm64_chrome_report_search_and_export": true,
+  "isolated_arm64_fresh_signed_install_job": "fdaa360daf7fd41a7bc13eb7f38e64a8",
+  "online_store_acceptance_pending": true
+}

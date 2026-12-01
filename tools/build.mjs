@@ -1,3 +1,4 @@
+import {analyticsCampaignErrors} from './analytics-campaign-contract.mjs';
 import {platformResourceAlertsErrors} from './platform-resource-alerts-contract.mjs';
 import {nfsCurrentErrors} from './nfs-current-contract.mjs';
 import {ftpCurrentErrors} from './ftp-current-contract.mjs';
@@ -39,6 +40,8 @@ export function validatePublishedManifest(app) {
     }
     return errors;
   }
+  const campaignErrors=analyticsCampaignErrors(app);
+  if(campaignErrors!==null)return campaignErrors;
   const nfsErrors=nfsCurrentErrors(app);
   if(nfsErrors!==null)return nfsErrors;
   const ftpErrors=ftpCurrentErrors(app);
