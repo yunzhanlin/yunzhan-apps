@@ -1,3 +1,4 @@
+import {platformResourceAlertsErrors} from './platform-resource-alerts-contract.mjs';
 import {nfsCurrentErrors} from './nfs-current-contract.mjs';
 import {ftpCurrentErrors} from './ftp-current-contract.mjs';
 import {diskCurrentErrors} from './disk-current-contract.mjs';
@@ -48,6 +49,8 @@ export function validatePublishedManifest(app) {
   if(taskErrors!==null)return taskErrors;
   const dailyErrors=dailyReportErrors(app);
   if(dailyErrors!==null)return dailyErrors;
+  const platformErrors=platformResourceAlertsErrors(app);
+  if(platformErrors!==null)return platformErrors;
   const historical = ["8.2.11", "8.2.11-compat1", "8.2.11-compat2"].includes(app.version);
   const hasFeature = Array.isArray(app.required_panel_features) && app.required_panel_features.includes(redisAOFReplayFeature);
   let newer = app.id === "redis" && !["8.2.10","8.2.10-compat1","8.2.11","8.2.11-compat1","8.2.11-compat2"].includes(app.version);
