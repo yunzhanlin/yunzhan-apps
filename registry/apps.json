@@ -245,14 +245,14 @@
       "id": "phpmyadmin",
       "name": "phpMyAdmin",
       "category": "deployment",
-      "version": "5.2.2-compat1",
-      "summary": "固定摘要部署原版 phpMyAdmin，回环端口访问，并管理网络可达的已授权 MySQL 数据库。",
+      "version": "5.2.3-compat3",
+      "summary": "使用 PHP 8.3.37 的 phpMyAdmin 5.2.3。通过主机回环端口管理云栈 MySQL 或外部数据库，可与旧版并行运行。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
         "provider": "compose",
-        "target": "phpmyadmin",
-        "image": "phpmyadmin:5.2.2-apache@sha256:6b5ab5f9ebfe3dbb38388b5695c2ff5ba3e26cdc2c4ce0bd97092eefc6a20bfd",
+        "target": "phpmyadmin-523-php8337",
+        "image": "phpmyadmin:5.2.3-apache@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd",
         "manage_route": "databases"
       },
       "compatibility": {
@@ -272,7 +272,8 @@
         "MySQL 管理",
         "数据库管理界面",
         "回环绑定",
-        "访问审计"
+        "访问审计",
+        "本机 MySQL 安全连接"
       ],
       "health": {
         "probe": "http",

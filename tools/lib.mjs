@@ -58,6 +58,16 @@ export function validateManifest(app) {
   if (!allowedProviders.has(app.delivery?.provider)) errors.push("invalid provider");
   if (!targetPattern.test(app.delivery?.target || "")) errors.push("invalid delivery target");
   if (!allowedProbes.has(app.health?.probe)) errors.push("invalid health probe");
+  if ((app.id === "phpmyadmin" && app.version === "5.2.3-compat3") || app.delivery?.target === "phpmyadmin-523-php8337") {
+    const d = app.delivery;
+    const arch = app.compatibility?.architectures;
+    if (app.id !== "phpmyadmin" || app.version !== "5.2.3-compat3" || app.risk !== "maintained" ||
+        d?.provider !== "compose" || d?.target !== "phpmyadmin-523-php8337" || d?.manage_route !== "databases" ||
+        d?.image !== "phpmyadmin:5.2.3-apache@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd" || Object.keys(d).sort().join(",") !== "image,manage_route,provider,target" ||
+        !Array.isArray(arch) || arch.length !== 2 || !arch.includes("amd64") || !arch.includes("arm64")) {
+      errors.push("phpMyAdmin 5.2.3 requires its exact official PHP 8.3.37 recipe");
+    }
+  }
   if (!Array.isArray(app.capabilities) || app.capabilities.length < 1 || app.capabilities.length > 12) errors.push("invalid capabilities");
   const requirements=app.required_panel_features;
   const dockerFeatures=["docker-container-metrics-v1","docker-engine-29101-v1"];

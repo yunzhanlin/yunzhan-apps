@@ -3909,6 +3909,137 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "phpmyadmin"
+              },
+              "version": {
+                "const": "5.2.3-compat3"
+              }
+            }
+          },
+          {
+            "required": [
+              "delivery"
+            ],
+            "properties": {
+              "delivery": {
+                "required": [
+                  "target"
+                ],
+                "properties": {
+                  "target": {
+                    "const": "phpmyadmin-523-php8337"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "id",
+          "version",
+          "stage",
+          "category",
+          "risk",
+          "delivery",
+          "compatibility",
+          "health",
+          "uninstall"
+        ],
+        "properties": {
+          "id": {
+            "const": "phpmyadmin"
+          },
+          "version": {
+            "const": "5.2.3-compat3"
+          },
+          "stage": {
+            "const": "ready"
+          },
+          "category": {
+            "const": "deployment"
+          },
+          "risk": {
+            "const": "maintained"
+          },
+          "delivery": {
+            "const": {
+              "provider": "compose",
+              "target": "phpmyadmin-523-php8337",
+              "image": "phpmyadmin:5.2.3-apache@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd",
+              "manage_route": "databases"
+            }
+          },
+          "compatibility": {
+            "const": {
+              "os": [
+                "debian-12",
+                "debian-13",
+                "ubuntu-22.04",
+                "ubuntu-24.04",
+                "ubuntu-26.04"
+              ],
+              "architectures": [
+                "amd64",
+                "arm64"
+              ]
+            }
+          },
+          "health": {
+            "const": {
+              "probe": "http",
+              "target": "/"
+            }
+          },
+          "uninstall": {
+            "const": {
+              "preserve_data": false,
+              "reference_check": false
+            }
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "required_panel_features"
+              ]
+            },
+            {
+              "required": [
+                "rule_feeds"
+              ]
+            },
+            {
+              "required": [
+                "rule_data_channel"
+              ]
+            },
+            {
+              "required": [
+                "geo_data_channel"
+              ]
+            },
+            {
+              "required": [
+                "country_data_channel"
+              ]
+            }
+          ]
+        }
+      }
     }
   ]
 }

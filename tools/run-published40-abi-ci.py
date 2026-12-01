@@ -144,6 +144,21 @@ def main():
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
         assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
+    phpmyadmin = next(item for item in registry['apps'] if item['id'] == 'phpmyadmin')
+    if phpmyadmin['version'] == '5.2.3-compat3':
+        app_path = Path(phpmyadmin['id']) / phpmyadmin['version']
+        release_root = ROOT / 'applications' / app_path
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == phpmyadmin['id'] and record['application_version'] == phpmyadmin['version']
+        assert record['application_catalogue_channel'] == 'stable'
+        assert record['panel_version'] == '0.1.0-dev.769-m808'
+        assert record['source_commit'] == 'f415552d3204c47d25d76356b88a00c66e59ec50'
+        assert record['source_inputs_sha256'] == '9bbece96362efe879fb6ef1644310eecf0e805303f92e67b152937518f89eb7f'
+        catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in catalogue['apps'] if item['id'] == phpmyadmin['id'])
+        manifest = ROOT / 'dist/apps' / app_path / 'manifest.json'
+        assert sha(manifest.read_bytes()) == record['manifest_sha256'] == entry['sha256']
+        assert json.loads(manifest.read_bytes()).get('required_panel_features', []) == record['required_panel_features'] == []
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
