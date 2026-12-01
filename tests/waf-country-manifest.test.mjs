@@ -1,3 +1,4 @@
+import {schemaBeforeCountryCompatibility} from "./helpers/pre-country-schema.mjs";
 import test from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import{validateManifest}from'../tools/lib.mjs';
 const old=JSON.parse(fs.readFileSync(new URL('../dist/apps/nginx-waf/2.5.2/manifest.json',import.meta.url))),feature='waf-country-signed-data-v1';
 const candidate=()=>({...structuredClone(old),version:'2.6.0',required_panel_features:[feature],country_data_channel:{id:'dbip-country-lite-v1',format:1}});
@@ -10,8 +11,16 @@ test('country application preserves historical252 and requires exact independent
  for(const extra of['image','isolation']){const app=candidate();app.delivery[extra]='caller override';assert(validateManifest(app).length,extra);}
 });
 test('country schema binds mandatory feature channel and target without changing health252',()=>{
- const s=JSON.parse(fs.readFileSync(new URL('../schema/app.schema.json',import.meta.url))),branches=s.allOf[0].then.oneOf;
+ const s=schemaBeforeCountryCompatibility(JSON.parse(fs.readFileSync(new URL('../schema/app.schema.json',import.meta.url)))),branches=s.allOf[0].then.oneOf;
  assert(s.properties.required_panel_features.items.enum.includes(feature));assert.equal(s.properties.country_data_channel.additionalProperties,false);
  const country=branches.find(v=>v.properties.id.const==='nginx-waf'&&v.properties.version.const==='2.6.0');assert(country.required.includes('country_data_channel'));assert.equal(country.properties.required_panel_features.items.const,feature);assert.equal(country.properties.delivery.properties.manage_route.const,'security');assert(country.not.required.includes('geo_data_channel'));
  const legacy=branches.find(v=>v.properties.id.const==='nginx-waf'&&v.properties.version.const==='2.5.2');assert.equal(legacy.properties.required_panel_features.items.const,'waf-bound-health-v1');
+});
+
+test('the separate Debian 12 application retains country data and requires the exact host matrix',()=>{
+ const compatibility=JSON.parse(fs.readFileSync(new URL('../candidate/dist/apps/nginx-waf/2.6.1/manifest.json',import.meta.url)));
+ assert.deepEqual(validateManifest(compatibility),[]);
+ assert(validateManifest({...compatibility,required_panel_features:[feature]}).length);
+ assert(validateManifest({...compatibility,compatibility:{...compatibility.compatibility,os:['debian-12']}}).length);
+ assert(validateManifest({...compatibility,compatibility:{...compatibility.compatibility,architectures:['amd64']}}).length);
 });
