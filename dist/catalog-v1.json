@@ -907,8 +907,8 @@
       "id": "website-analytics",
       "name": "网站分析 · Website Analytics",
       "category": "professional",
-      "version": "2.4.7",
-      "summary": "浏览器网站分析与推广归因。按站点和时间范围查看真实访问、会话、页面性能、热图、漏斗及首次入口推广结果。",
+      "version": "2.4.8",
+      "summary": "浏览器网站分析与推广归因。按站点查看流量、会话、热图和回看，并按 URI、Host 与 IP 网段排除采集。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "panel-module",
@@ -924,12 +924,12 @@
         "入口/离开与可选点击坐标、SPA路径；旧记录或冲突顺序标为待核对",
         "标准文档INP及p75；最多5000次访问、100个路径和类型组",
         "显式SPA就绪耗时；旧标识、后台、超时及重复调用拒绝",
-        "按网站隔离的客户端连接地址摘要及来源覆盖率",
-        "已知地址与未核实访客的有界独立采集限额",
+        "按站点隔离的客户端连接地址摘要、来源覆盖率和独立限额",
+        "全局按 URI、Host 和已核实 IP 排除后续事件及会话画面",
         "站点和时间隔离的报表与导出、周期对比、全页热图、地区分布、会话回看及首次入口推广归因"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/website-analytics/2.4.7/manifest.json",
-      "sha256": "0b45b2814993675f3a1f647237ee0ac722c25d97dfff9246ea1335ca2c0302ab"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/website-analytics/2.4.8/manifest.json",
+      "sha256": "9781b5348ff27baab862148fda9ac824f75af6fc3472a01638a4512c167a705d"
     },
     {
       "id": "website-statistics-v2",
