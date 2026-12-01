@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T17:04:56Z",
+  "generated_at": "2026-12-01T17:05:07Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -553,12 +553,12 @@
       "id": "php-82",
       "name": "PHP 8.2",
       "category": "deployment",
-      "version": "8.2.35-compat2",
-      "summary": "PHP 8.2.35 固定官方源码与安全修订；独立 FPM、多版本切换和引用保护，原生构建按可用内存限制编译并发。完整系统与架构实装矩阵仍在验收。",
+      "version": "8.2.36-compat1",
+      "summary": "PHP 8.2.36 固定官方安全更新源码，提供 CLI、独立 FPM 进程池与多版本切换。编译并发按可用内存限制，已有站点保留原运行时。",
       "stage": "ready",
       "risk": "maintenance",
       "provider": "runtime",
-      "target": "php-8.2.35",
+      "target": "php-8.2.36",
       "manage_route": "runtimes",
       "capabilities": [
         "CLI",
@@ -566,8 +566,8 @@
         "多版本并存",
         "站点独立池"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/php-82/8.2.35-compat2/manifest.json",
-      "sha256": "c709defb2cf4f297fba3eb1e116dcb188e0379498f1753dfd591c23eb185ebcc"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/php-82/8.2.36-compat1/manifest.json",
+      "sha256": "cf7d2a26e361dcc9cd4e78f03adbb4d5b2e65bff5227af33a3dfaca1c66f0102"
     },
     {
       "id": "php-83",
