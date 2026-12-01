@@ -30,6 +30,20 @@ export const allowedProbes = new Set(["binary", "systemd", "tcp", "http", "panel
 const fileMonitorPolicyWorkspace = 'file-monitor-policy-workspace-v1';
 const fileMonitorFields = new Set(['schema_version','id','name','category','version','summary','stage','risk','delivery','compatibility','capabilities','health','uninstall','required_panel_features']);
 
+const legacyPHPFinalPackages = new Map([
+  ["php-80", {
+    version: "8.0.30-compat2",
+    target: "php-legacy-80-bullseye-compat2",
+    image: "ghcr.io/yunzhanlin/yunzhan-apps-php80:8.0.30-compat2@sha256:6f1ded5a5e08fc7f31efc5416cc0b877d75f94f576ed0d44bbb8d78319da3eed",
+  }],
+  ["php-81", {
+    version: "8.1.34-compat2",
+    target: "php-legacy-81-bookworm-compat2",
+    image: "ghcr.io/yunzhanlin/yunzhan-apps-php81:8.1.34-compat2@sha256:afda4abcf8755a50879d77643533d1af624236711c6cdf4e40653b09cbfc0830",
+  }],
+]);
+const legacyPHPFilesSyncFeature = "legacy-php-files-sync-v1";
+
 const analytics246Features = [
   'analytics-session-lifecycle-v1',
   'analytics-managed-client-address-v1',
@@ -105,6 +119,9 @@ export function validateManifest(app) {
   if (!Array.isArray(app.capabilities) || app.capabilities.length < 1 || app.capabilities.length > 12) errors.push("invalid capabilities");
   const requirements=app.required_panel_features;
   const filesSyncFeatures = ["files-sync-root-independent-backup-v1", "files-sync-unpublished-retention-v1"];
+  const legacyPHPFinalPackage = legacyPHPFinalPackages.get(app.id);
+  const legacyPHPFinalIdentity = legacyPHPFinalPackage && app.version === legacyPHPFinalPackage.version;
+  const legacyPHPFinalScope = legacyPHPFinalIdentity && app.delivery?.provider === "compose";
   const dockerFeatures=["docker-container-metrics-v1","docker-engine-29101-v1"];
   const dockerVersion="29.10.1-compat1";
   const dockerScope=app.id==="docker-manager"&&app.version===dockerVersion&&app.delivery?.provider==="runtime";
@@ -152,8 +169,8 @@ export function validateManifest(app) {
   const phpBoundedScope=exactPHPBoundedPackage(app),boundedErrors=phpBoundedErrors(app);
   errors.push(...(boundedErrors===null?phpSecurityErrors(app):boundedErrors));
   if(Object.hasOwn(app,"required_panel_features")){
-    if(!Array.isArray(requirements)||requirements.length<1||requirements.length>(analyticsScope && app.version === "2.4.6" ? 9 : 8)||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!phpSecurityScope&&!phpBoundedScope&&!dockerScope))errors.push("invalid required panel features");
-    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==fileMonitorPolicyWorkspace&&feature!==pm2ConfigurationArchive&&feature!==loadBalanceStreamFeature&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpNovemberFeature&&feature!==phpBoundedFeature&&!filesSyncFeatures.includes(feature)&&feature!==siteDiagnosisApacheFeature&&feature!==userAccessOverview&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
+    if(!Array.isArray(requirements)||requirements.length<1||requirements.length>(analyticsScope && app.version === "2.4.6" ? 9 : 8)||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!phpSecurityScope&&!phpBoundedScope&&!dockerScope&&!legacyPHPFinalScope))errors.push("invalid required panel features");
+    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==fileMonitorPolicyWorkspace&&feature!==pm2ConfigurationArchive&&feature!==loadBalanceStreamFeature&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpNovemberFeature&&feature!==phpBoundedFeature&&!filesSyncFeatures.includes(feature)&&feature!==siteDiagnosisApacheFeature&&feature!==userAccessOverview&&feature!==legacyPHPFilesSyncFeature&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
     if(Array.isArray(requirements)&&requirements.includes(wafHealth)&&(app.id!=="nginx-waf"||app.version!=="2.5.2"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("site-bound health handler belongs only to exact Nginx WAF2.5.2");
     if(Array.isArray(requirements)&&requirements.includes(intrusion)&&(app.id!=="anti-intrusion"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!=="intrusion-prevention"||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("preserving intrusion journal belongs only to exact anti-intrusion1.1.0 and its fixed executor target");
     if(Array.isArray(requirements)&&requirements.includes(hardening)&&(app.id!=="system-hardening"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("reversible hardening journal handler belongs only to exact system-hardening1.1.0");
@@ -304,7 +321,35 @@ export function validateManifest(app) {
   if (!Array.isArray(app.compatibility?.architectures) || !app.compatibility.architectures.length) errors.push("missing architectures");
   if (typeof app.uninstall?.preserve_data !== "boolean" || typeof app.uninstall?.reference_check !== "boolean") errors.push("invalid uninstall policy");
   if (app.delivery?.provider === "compose" && !app.delivery.image) errors.push("compose package needs an image");
-  if (app.risk === "eol" && (app.delivery?.provider !== "compose" || app.delivery?.isolation !== "legacy-container" || !/^php-legacy-(52|53|54|55|56|70|71|72|73|74|80|81)$/.test(app.delivery?.target || "") || !/^devilbox\/php-fpm:[0-9.]+-mods@sha256:[a-f0-9]{64}$/.test(app.delivery?.image || ""))) errors.push("EOL PHP requires the fixed isolated container contract");
+  const finalLegacyPHP = legacyPHPFinalIdentity || Array.from(legacyPHPFinalPackages.values()).some(
+    ({ target, image }) => app.delivery?.target === target || app.delivery?.image === image) ||
+    (Array.isArray(requirements) && requirements.includes(legacyPHPFilesSyncFeature));
+  if (finalLegacyPHP && !legacyPHPFinalPackage) {
+    errors.push("Final legacy PHP compatibility package requires exact app identity");
+  } else if (finalLegacyPHP) {
+    const { version, target, image } = legacyPHPFinalPackage;
+    const expected = {
+      version, category: "deployment", stage: "ready", risk: "eol",
+      delivery: { provider: "compose", target, image, manage_route: "docker", isolation: "legacy-container" },
+      compatibility: {
+        os: ["debian-12", "debian-13", "ubuntu-22.04", "ubuntu-24.04", "ubuntu-26.04"],
+        architectures: ["amd64", "arm64"],
+      },
+      health: { probe: "http", target: "/.__cloudstack_health" },
+      uninstall: { preserve_data: true, reference_check: true },
+      required_panel_features: [legacyPHPFilesSyncFeature],
+    };
+    for (const [key, value] of Object.entries(expected)) {
+      if (canonical(app[key]) !== canonical(value)) errors.push("Final legacy PHP compatibility package requires exact " + key);
+    }
+  } else if (app.risk === "eol") {
+    const delivery = app.delivery;
+    if (delivery?.provider !== "compose" || delivery?.isolation !== "legacy-container" ||
+        !/^php-legacy-(52|53|54|55|56|70|71|72|73|74|80|81)$/.test(delivery?.target || "") ||
+        !/^devilbox\/php-fpm:[0-9.]+-mods@sha256:[a-f0-9]{64}$/.test(delivery?.image || "")) {
+      errors.push("EOL PHP requires the fixed isolated container contract");
+    }
+  }
   if (Object.hasOwn(app, "rule_data_channel")) {
     const channel = app.rule_data_channel;
     if (app.id !== "network-threat-detection" || app.delivery?.provider !== "panel-module" || app.delivery?.target !== app.id || Object.hasOwn(app, "rule_feeds") || !channel || typeof channel !== "object" || Array.isArray(channel) || Object.keys(channel).sort().join(",") !== "engine,format,id" || channel.id !== "et-open-web-bsd-v1" || channel.format !== 1 || channel.engine !== "suricata-8.0") errors.push("rule data channel requires the fixed passive IDS ABI without URLs, scripts or inline feeds");
