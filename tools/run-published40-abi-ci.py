@@ -92,6 +92,40 @@ def main():
     assert len(ftp) == 1
     nfs = [item for item in registry['apps'] if item['id'] == 'nfs-manager']
     assert len(nfs) == 1
+    november = {'php-82': '8.2.36-compat1', 'php-83': '8.3.37-compat1',
+                'php-84': '8.4.28-compat1', 'php-85': '8.5.13-compat1'}
+    patched = [item for item in registry['apps']
+               if item['id'] in november and item['version'] == november[item['id']]]
+    native_php_proof = None
+    if patched:
+        catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        release_proofs = {}
+        for item in patched:
+            app, app_version = item['id'], item['version']
+            release_root = ROOT / 'applications' / app / app_version
+            record = json.loads((release_root / 'release.json').read_bytes())
+            assert record['application'] == app and record['application_version'] == app_version
+            assert record['required_panel_features'] == ['php-security-20261119-v1']
+            if app in ('php-82', 'php-83'):
+                assert record['panel_version'] == '0.1.0-dev.769-m808'
+                assert record['source_commit'] == 'f415552d3204c47d25d76356b88a00c66e59ec50'
+                assert record['source_inputs_sha256'] == '9bbece96362efe879fb6ef1644310eecf0e805303f92e67b152937518f89eb7f'
+            else:
+                assert record['panel_version'] == '0.1.0-dev.764-m808'
+                assert record['source_commit'] == 'bbef49ec1eadca45f1c30d175d0c9f47150759e9'
+                assert record['source_inputs_sha256'] == '26e7b759a238c7b7218a44bf848d745ccffa951633bb229715c81bd2c20551c9'
+            entry = next(app_entry for app_entry in catalogue['apps'] if app_entry['id'] == app)
+            manifest = ROOT / 'dist/apps' / app / app_version / 'manifest.json'
+            assert sha(manifest.read_bytes()) == record['manifest_sha256'] == entry['sha256']
+            assert json.loads(manifest.read_bytes())['required_panel_features'] == record['required_panel_features']
+            version = record['panel_version']
+            assert sha((release_root / 'panel-release-signing.pub').read_bytes()) == KEY_SHA
+            proof = {key: value for key, value in record.items()
+                     if key not in {'application', 'application_version', 'manifest_sha256', 'required_panel_features'}}
+            if version in release_proofs:
+                assert release_proofs[version][2] == proof
+            release_proofs[version] = (release_root, record, proof)
+        native_php_proof = release_proofs.get('0.1.0-dev.769-m808') or release_proofs.get('0.1.0-dev.764-m808')
     current_versions = {
         'docker-manager': '29.10.1-compat1',
         'website-analytics': '2.4.6',
@@ -144,6 +178,8 @@ def main():
         record = json.loads((release_root / 'release.json').read_bytes())
         assert record['application'] == 'daily-report' and record['application_version'] == '1.4.2'
         assert record['required_panel_features'] == ['daily-report-schedule-v1','daily-report-outbound-workspace-v1']
+    if native_php_proof:
+        release_root, record, _ = native_php_proof
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
