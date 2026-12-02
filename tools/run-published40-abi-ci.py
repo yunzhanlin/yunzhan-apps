@@ -469,6 +469,24 @@ def main():
         assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
             'daily-report-schedule-v1', 'daily-report-outbound-workspace-v1',
             'daily-report-archive-date-range-v1', 'daily-report-heading-v1']
+    platform_ops = next(item for item in registry['apps'] if item['id'] == 'platform-ops')
+    if platform_ops['version'] == '1.3.4':
+        release_root = ROOT / 'applications/platform-ops/1.3.4'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == platform_ops['id'] and record['application_version'] == platform_ops['version']
+        assert record['panel_version'] == '0.1.0-dev.809-m808'
+        assert record['source_commit'] == 'eac23848ef511e6eb67b21886455c422255f2345'
+        assert record['source_inputs_sha256'] == 'db0bd05e38e2c833096597575de24cfc16b0ced5a7db596dbe1bd7b0d51356be'
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
+        assert all(asset['inputs_sha256'] == record['source_inputs_sha256'] for asset in record['programme_archives'].values())
+        signed = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in signed['apps'] if item['id'] == platform_ops['id'])
+        manifest = (ROOT / 'dist/apps/platform-ops/1.3.4/manifest.json').read_bytes()
+        assert manifest == (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
+            'platform-maintenance-v1', 'platform-maintenance-fleet-check-v1',
+            'platform-resource-alerts-v1', 'platform-load-alerts-v2']
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
