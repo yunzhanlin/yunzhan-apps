@@ -222,7 +222,8 @@
           "disk-host-file-age-v1",
           "platform-host-alert-lifecycle-v1",
           "file-monitor-baseline-restore-v1",
-          "file-monitor-restore-undo-v1"
+          "file-monitor-restore-undo-v1",
+          "docker-volume-references-v1"
         ]
       }
     },
@@ -2120,6 +2121,62 @@
                 "const": [
                   "docker-container-metrics-v1",
                   "docker-engine-29101-v1"
+                ]
+              },
+              "health": {
+                "required": [
+                  "probe",
+                  "target"
+                ],
+                "properties": {
+                  "probe": {
+                    "const": "systemd"
+                  },
+                  "target": {
+                    "const": "docker.service"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "delivery",
+              "required_panel_features",
+              "health"
+            ],
+            "properties": {
+              "id": {
+                "const": "docker-manager"
+              },
+              "version": {
+                "const": "29.10.1-compat2"
+              },
+              "delivery": {
+                "required": [
+                  "provider",
+                  "target",
+                  "manage_route"
+                ],
+                "properties": {
+                  "provider": {
+                    "const": "runtime"
+                  },
+                  "target": {
+                    "const": "docker-auto"
+                  },
+                  "manage_route": {
+                    "const": "docker"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "docker-container-metrics-v1",
+                  "docker-engine-29101-v1",
+                  "docker-volume-references-v1"
                 ]
               },
               "health": {
@@ -6337,7 +6394,10 @@
                 "const": "docker-manager"
               },
               "version": {
-                "const": "29.10.1-compat1"
+                "enum": [
+                  "29.10.1-compat1",
+                  "29.10.1-compat2"
+                ]
               }
             }
           },
@@ -6350,7 +6410,8 @@
                 "contains": {
                   "enum": [
                     "docker-container-metrics-v1",
-                    "docker-engine-29101-v1"
+                    "docker-engine-29101-v1",
+                    "docker-volume-references-v1"
                   ]
                 }
               }
@@ -6370,9 +6431,6 @@
           "id": {
             "const": "docker-manager"
           },
-          "version": {
-            "const": "29.10.1-compat1"
-          },
           "delivery": {
             "required": [
               "provider",
@@ -6391,12 +6449,6 @@
               }
             }
           },
-          "required_panel_features": {
-            "const": [
-              "docker-container-metrics-v1",
-              "docker-engine-29101-v1"
-            ]
-          },
           "health": {
             "required": [
               "probe",
@@ -6411,7 +6463,36 @@
               }
             }
           }
-        }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "version": {
+                "const": "29.10.1-compat1"
+              },
+              "required_panel_features": {
+                "const": [
+                  "docker-container-metrics-v1",
+                  "docker-engine-29101-v1"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "version": {
+                "const": "29.10.1-compat2"
+              },
+              "required_panel_features": {
+                "const": [
+                  "docker-container-metrics-v1",
+                  "docker-engine-29101-v1",
+                  "docker-volume-references-v1"
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     {

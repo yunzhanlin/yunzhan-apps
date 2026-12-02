@@ -852,8 +852,8 @@
       "id": "docker-manager",
       "name": "Docker Manager",
       "category": "deployment",
-      "version": "29.10.1-compat1",
-      "summary": "使用签名软件源安装 Docker 29.10.1 与 Compose 5.8.1，管理容器、镜像、网络、卷和 Compose 项目，查看实际资源占用及日志。",
+      "version": "29.10.1-compat2",
+      "summary": "在签名 Docker Engine 29.10.1 与 Compose 5.8.1 上管理容器、镜像、网络、卷和项目，查看资源占用、日志和含已停止容器的卷引用。",
       "stage": "ready",
       "risk": "privileged",
       "delivery": {
@@ -878,7 +878,8 @@
         "固定签名的 Docker Engine 与 Compose",
         "容器运行状态、CPU、内存、网络、磁盘与进程数",
         "镜像、网络、卷与 Compose 项目",
-        "受管项目创建、启停与实时日志"
+        "受管项目创建、启停与实时日志",
+        "卷的实际引用、项目、容器内路径与读写模式"
       ],
       "health": {
         "probe": "systemd",
@@ -890,7 +891,8 @@
       },
       "required_panel_features": [
         "docker-container-metrics-v1",
-        "docker-engine-29101-v1"
+        "docker-engine-29101-v1",
+        "docker-volume-references-v1"
       ]
     },
     {
