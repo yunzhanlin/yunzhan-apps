@@ -209,7 +209,8 @@
           "platform-resource-alerts-v1",
           "website-analytics-collection-exclusions-v1",
           "website-analytics-advertising-v1",
-          "website-analytics-saved-funnels-v1"
+          "website-analytics-saved-funnels-v1",
+          "disk-host-file-age-v1"
         ]
       }
     },
@@ -1393,6 +1394,55 @@
                   "disk-inode-usage-v1",
                   "disk-host-jobs-v1",
                   "disk-host-cancel-seal-v1"
+                ]
+              },
+              "health": {
+                "properties": {
+                  "probe": {
+                    "const": "panel-api"
+                  },
+                  "target": {
+                    "const": "/api/app-modules/disk-analysis"
+                  }
+                },
+                "required": [
+                  "probe",
+                  "target"
+                ]
+              }
+            },
+            "required": [
+              "health",
+              "required_panel_features"
+            ]
+          },
+          {
+            "properties": {
+              "id": {
+                "const": "disk-analysis"
+              },
+              "version": {
+                "const": "1.4.2"
+              },
+              "delivery": {
+                "properties": {
+                  "provider": {
+                    "const": "panel-module"
+                  },
+                  "target": {
+                    "const": "disk-analysis"
+                  },
+                  "manage_route": {
+                    "const": "app-modules"
+                  }
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "disk-inode-usage-v1",
+                  "disk-host-jobs-v1",
+                  "disk-host-cancel-seal-v1",
+                  "disk-host-file-age-v1"
                 ]
               },
               "health": {
@@ -4652,7 +4702,21 @@
               "required_panel_features"
             ]
           }
-        ]
+        ],
+        "not": {
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "const": "disk-analysis"
+            },
+            "version": {
+              "const": "1.4.2"
+            }
+          }
+        }
       },
       "then": {
         "properties": {
@@ -4680,6 +4744,87 @@
               "disk-inode-usage-v1",
               "disk-host-jobs-v1",
               "disk-host-cancel-seal-v1"
+            ]
+          },
+          "health": {
+            "properties": {
+              "probe": {
+                "const": "panel-api"
+              },
+              "target": {
+                "const": "/api/app-modules/disk-analysis"
+              }
+            },
+            "required": [
+              "probe",
+              "target"
+            ]
+          }
+        },
+        "required": [
+          "health",
+          "required_panel_features"
+        ]
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "disk-analysis"
+              },
+              "version": {
+                "const": "1.4.2"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "disk-host-file-age-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "id": {
+            "const": "disk-analysis"
+          },
+          "version": {
+            "const": "1.4.2"
+          },
+          "delivery": {
+            "properties": {
+              "provider": {
+                "const": "panel-module"
+              },
+              "target": {
+                "const": "disk-analysis"
+              },
+              "manage_route": {
+                "const": "app-modules"
+              }
+            }
+          },
+          "required_panel_features": {
+            "const": [
+              "disk-inode-usage-v1",
+              "disk-host-jobs-v1",
+              "disk-host-cancel-seal-v1",
+              "disk-host-file-age-v1"
             ]
           },
           "health": {

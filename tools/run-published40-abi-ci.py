@@ -435,6 +435,23 @@ def main():
         assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
         assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
             'daily-report-schedule-v1', 'daily-report-outbound-workspace-v1', 'daily-report-archive-date-range-v1']
+    disk = next(item for item in registry['apps'] if item['id'] == 'disk-analysis')
+    if disk['version'] == '1.4.2':
+        release_root = ROOT / 'applications/disk-analysis/1.4.2'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == disk['id'] and record['application_version'] == disk['version']
+        assert record['panel_version'] == '0.1.0-dev.806-m808'
+        assert record['source_commit'] == '8373278e0479781d78db9b918c07467e63bedb03'
+        assert record['source_inputs_sha256'] == 'efa9cc3a351d521a0b4a013d35e82d7d6dc9477bc7c1d6d67dab3ba4aacc6d6b'
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
+        assert all(asset['inputs_sha256'] == record['source_inputs_sha256'] for asset in record['programme_archives'].values())
+        catalogue = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in catalogue['apps'] if item['id'] == disk['id'])
+        manifest = (ROOT / 'dist/apps/disk-analysis/1.4.2/manifest.json').read_bytes()
+        assert manifest == (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == record['manifest_sha256'] == entry['sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
+            'disk-inode-usage-v1', 'disk-host-jobs-v1', 'disk-host-cancel-seal-v1', 'disk-host-file-age-v1']
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)

@@ -1804,8 +1804,8 @@
       "id": "disk-analysis",
       "name": "磁盘分析 · Disk Analysis",
       "category": "professional",
-      "version": "1.4.1",
-      "summary": "开发候选：保留本地挂载子树只读扫描；已确认的快速取消会核对并收尾原任务，兼容读取历史 1.4.0 任务、结果及原权限绑定。需要提供原取消收尾能力的新面板；完整发行版和双架构实装验收进行中。",
+      "version": "1.4.2",
+      "summary": "磁盘分析提供本地挂载扫描、按 inode 去重的分配空间、最后修改时间分布，以及可核对的后台任务、历史报告和导出。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
@@ -1816,7 +1816,8 @@
       "required_panel_features": [
         "disk-inode-usage-v1",
         "disk-host-jobs-v1",
-        "disk-host-cancel-seal-v1"
+        "disk-host-cancel-seal-v1",
+        "disk-host-file-age-v1"
       ],
       "compatibility": {
         "os": [
@@ -1843,7 +1844,7 @@
         "原身份绑定取消；已确认快速取消经当前权限、原任务租约及空闲 cgroup 核对后收尾",
         "中断任务显式元数据收尾，保留失败证据和原操作者",
         "大文件排行、目录分布及精确整数 JSON 导出",
-        "只读开发候选，不含清理删除或完整商用资格声明"
+        "按最后修改时间统计各区间文件数和已分配空间，独立显示未知时间"
       ],
       "health": {
         "probe": "panel-api",
