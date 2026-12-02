@@ -1119,8 +1119,8 @@
       "id": "daily-report",
       "name": "每日运维报告",
       "category": "professional",
-      "version": "1.4.2",
-      "summary": "按所选时区和当地时间保存运维日报，首次打开自动读取历史并可核验导出 JSON。提供独立邮件与 Webhook 配置工作区、加密凭据、持久队列和实际发送记录；新邮件通道默认关闭。需支持生成时间与推送工作区的新版面板；SMTP 250 表示中继接收。",
+      "version": "1.4.3",
+      "summary": "按所选时区保存运维日报，按起止日期查看历史和核验导出 JSON。支持独立邮件与 Webhook 配置、加密凭据、持久队列和实际发送记录。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
@@ -1146,7 +1146,7 @@
         "任务故障与安全摘要",
         "证书到期检查",
         "按时区和当地时间生成",
-        "按日期持久历史",
+        "历史日报日期范围与分页",
         "核验后 JSON 导出",
         "推送通道配置入口",
         "TLS/STARTTLS SMTP",
@@ -1165,7 +1165,8 @@
       },
       "required_panel_features": [
         "daily-report-schedule-v1",
-        "daily-report-outbound-workspace-v1"
+        "daily-report-outbound-workspace-v1",
+        "daily-report-archive-date-range-v1"
       ]
     },
     {

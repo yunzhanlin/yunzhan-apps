@@ -83,8 +83,8 @@
       "id": "daily-report",
       "name": "每日运维报告",
       "category": "professional",
-      "version": "1.4.2",
-      "summary": "按所选时区和当地时间保存运维日报，首次打开自动读取历史并可核验导出 JSON。提供独立邮件与 Webhook 配置工作区、加密凭据、持久队列和实际发送记录；新邮件通道默认关闭。需支持生成时间与推送工作区的新版面板；SMTP 250 表示中继接收。",
+      "version": "1.4.3",
+      "summary": "按所选时区保存运维日报，按起止日期查看历史和核验导出 JSON。支持独立邮件与 Webhook 配置、加密凭据、持久队列和实际发送记录。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "panel-module",
@@ -95,7 +95,7 @@
         "任务故障与安全摘要",
         "证书到期检查",
         "按时区和当地时间生成",
-        "按日期持久历史",
+        "历史日报日期范围与分页",
         "核验后 JSON 导出",
         "推送通道配置入口",
         "TLS/STARTTLS SMTP",
@@ -104,8 +104,8 @@
         "失败重试与送达记录",
         "窄屏网页管理"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/daily-report/1.4.2/manifest.json",
-      "sha256": "5302f386993adf41cd9a11ce2f8ad09522dfc552f627fb7ccd6b3fe8266b9e34"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/daily-report/1.4.3/manifest.json",
+      "sha256": "8b745a0cc828efef2cce4340dfe108ceb70e67e754107c7041d1de438783f90c"
     },
     {
       "id": "disk-analysis",
