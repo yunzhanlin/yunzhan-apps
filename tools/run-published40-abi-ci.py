@@ -725,6 +725,24 @@ def main():
         browser = record['isolated_signed_browser']
         assert browser['desktopAndMobile'] and browser['fromSignedProgrammeAssets'] and browser['actualNFSClientReport']
         assert browser['showsExistingKernelMount'] and browser['showsReadWriteMismatch'] and browser['mutatingNFSRequests'] == 0
+    ids = next(app for app in registry['apps'] if app['id'] == 'network-threat-detection')
+    if ids['version'] == '1.3.4':
+        release_root = ROOT / 'applications/network-threat-detection/1.3.4'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == ids['id'] and record['application_version'] == ids['version']
+        assert record['previous_version'] == '1.3.1'
+        assert record['panel_version'] == '0.1.0-dev.837-m808' and record['source_commit'] == 'bdd9ae9cda82eed0ae7c2316beadbd1c517ac232'
+        assert record['required_panel_features'] == ['network-ids-independent-archive-v1']
+        manifest = (ROOT / 'dist/apps/network-threat-detection/1.3.4/manifest.json').read_bytes()
+        assert manifest == (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == record['manifest_sha256'] == '36d684dd104842e3c89d04cedb7b9b5c17c3560052cc101a0f4b4a94adcf77aa'
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features']
+        assert set(record['isolated_native_signed_store_upgrade']) == {'arm64','amd64'}
+        assert all(proof['rule_assets_verified'] == 6 and proof['native_rules_loaded'] == 1517 and
+                   proof['archive_old_writer_isolated'] and proof['original_service_and_files_preserved'] and
+                   proof['legacy_744_signed_rules_binding_verified'] and proof['active_catalog_contracts_verified'] == 40
+                   for proof in record['isolated_native_signed_store_upgrade'].values())
+        assert record['signed_rule_data']['sequence_at_qualification'] == 5
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)

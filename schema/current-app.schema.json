@@ -224,7 +224,8 @@
           "file-monitor-baseline-restore-v1",
           "file-monitor-restore-undo-v1",
           "docker-volume-references-v1",
-          "nfs-kernel-mount-mode-v1"
+          "nfs-kernel-mount-mode-v1",
+          "network-ids-independent-archive-v1"
         ]
       }
     },
@@ -3764,6 +3765,9 @@
                 ]
               }
             }
+          },
+          {
+            "$ref": "#/$defs/networkThreatIndependentArchive134"
           }
         ]
       }
@@ -8749,6 +8753,41 @@
           }
         ]
       }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "network-threat-detection"
+              },
+              "version": {
+                "const": "1.3.4"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "network-ids-independent-archive-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/networkThreatIndependentArchive134"
+      }
     }
   ],
   "$defs": {
@@ -8891,6 +8930,84 @@
             "files-sync-root-independent-backup-v1",
             "files-sync-unpublished-retention-v1",
             "files-sync-saved-plan-preview-v1"
+          ]
+        }
+      }
+    },
+    "networkThreatIndependentArchive134": {
+      "required": [
+        "id",
+        "category",
+        "version",
+        "stage",
+        "risk",
+        "delivery",
+        "compatibility",
+        "rule_data_channel",
+        "health",
+        "uninstall",
+        "required_panel_features"
+      ],
+      "properties": {
+        "id": {
+          "const": "network-threat-detection"
+        },
+        "category": {
+          "const": "professional"
+        },
+        "version": {
+          "const": "1.3.4"
+        },
+        "stage": {
+          "const": "ready"
+        },
+        "risk": {
+          "const": "privileged"
+        },
+        "delivery": {
+          "const": {
+            "provider": "panel-module",
+            "target": "network-threat-detection",
+            "manage_route": "app-modules"
+          }
+        },
+        "compatibility": {
+          "const": {
+            "os": [
+              "debian-12",
+              "debian-13",
+              "ubuntu-22.04",
+              "ubuntu-24.04",
+              "ubuntu-26.04"
+            ],
+            "architectures": [
+              "amd64",
+              "arm64"
+            ]
+          }
+        },
+        "rule_data_channel": {
+          "const": {
+            "id": "et-open-web-bsd-v1",
+            "format": 1,
+            "engine": "suricata-8.0"
+          }
+        },
+        "health": {
+          "const": {
+            "probe": "panel-api",
+            "target": "/api/app-modules/network-threat-detection"
+          }
+        },
+        "uninstall": {
+          "const": {
+            "preserve_data": true,
+            "reference_check": false
+          }
+        },
+        "required_panel_features": {
+          "const": [
+            "network-ids-independent-archive-v1"
           ]
         }
       }
