@@ -543,6 +543,25 @@ def main():
         assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
         assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
             'file-monitor-policy-workspace-v1', 'file-monitor-event-snapshot-v1']
+    if diagnosis['version'] == '1.3.3':
+        release_root = ROOT / 'applications/site-diagnosis/1.3.3'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == diagnosis['id'] and record['application_version'] == diagnosis['version']
+        assert record['panel_version'] == '0.1.0-dev.828-m808'
+        assert record['source_commit'] == 'f01963e0a6a85f67cc620518527e989f2e1b3d5c'
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
+        assert set(record['programme_archives']) == {'arm64', 'amd64'}
+        assert all(asset['inputs_sha256'] == record['source_inputs_sha256'] for asset in record['programme_archives'].values())
+        signed = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in signed['apps'] if item['id'] == diagnosis['id'])
+        manifest = (ROOT / 'dist/apps/site-diagnosis/1.3.3/manifest.json').read_bytes()
+        assert manifest == (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
+            'site-diagnosis-apache-v1', 'site-diagnosis-history-v1', 'site-diagnosis-https-redirect-v1']
+        assert set(record['isolated_native_signed_store_upgrade']) == {'arm64', 'amd64'}
+        assert all(p['https_status_200_404'] and p['original_history_bytes_preserved']
+                   for p in record['isolated_native_signed_store_upgrade'].values())
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
