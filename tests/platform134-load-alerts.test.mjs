@@ -5,7 +5,7 @@ import { validatePublishedManifest } from '../tools/build.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const older = read('../dist/apps/platform-ops/1.3.2/manifest.json');
-const next = read('../registry/apps.json').apps.find(app => app.id === 'platform-ops');
+const next = read('../dist/apps/platform-ops/1.3.4/manifest.json');
 
 test('Platform Ops 1.3.4 requires its own compiled load alerts and keeps previous capabilities', () => {
   assert.equal(next.version, '1.3.4');
