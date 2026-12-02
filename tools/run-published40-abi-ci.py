@@ -490,6 +490,26 @@ def main():
         assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
             'platform-maintenance-v1', 'platform-maintenance-fleet-check-v1',
             'platform-resource-alerts-v1', 'platform-load-alerts-v2']
+    if platform_ops['version'] == '1.3.5':
+        base = ROOT / 'applications/platform-ops/1.3.5'
+        record = json.loads((base / 'release.json').read_bytes())
+        assert record['application'] == platform_ops['id'] and record['application_version'] == platform_ops['version']
+        assert record['panel_version'] == '0.1.0-dev.827-m808'
+        assert record['source_commit'] == '6fe3c6caca5fed43517d7ac4de694a563724affd'
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
+        assert set(record['programme_archives']) == {'arm64', 'amd64'}
+        assert all(asset['inputs_sha256'] == record['source_inputs_sha256'] for asset in record['programme_archives'].values())
+        signed = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in signed['apps'] if item['id'] == platform_ops['id'])
+        manifest = (ROOT / 'dist/apps/platform-ops/1.3.5/manifest.json').read_bytes()
+        assert manifest == (base / 'manifest.json').read_bytes()
+        assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
+            'platform-maintenance-v1', 'platform-maintenance-fleet-check-v1',
+            'platform-resource-alerts-v1', 'platform-load-alerts-v2', 'platform-swap-alerts-v1']
+        assert set(record['isolated_native_signed_store_upgrade']) == {'arm64', 'amd64'}
+        assert all(proof['actualAuthenticatedHTTPSAgent'] and proof['retainedHostRuleAndGrant']
+                   for proof in record['isolated_native_signed_store_upgrade'].values())
     diagnosis = next(item for item in registry['apps'] if item['id'] == 'site-diagnosis')
     if diagnosis['version'] == '1.3.2':
         release_root = ROOT / 'applications/site-diagnosis/1.3.2'

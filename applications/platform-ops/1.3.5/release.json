@@ -1,0 +1,68 @@
+{
+  "application": "platform-ops",
+  "application_version": "1.3.5",
+  "previous_version": "1.3.4",
+  "manifest_sha256": "7994e324c2bfc1769dd9ca1ba4b4dba9f255be67163b9f85c8c577e19869f65e",
+  "required_panel_features": [
+    "platform-maintenance-v1",
+    "platform-maintenance-fleet-check-v1",
+    "platform-resource-alerts-v1",
+    "platform-load-alerts-v2",
+    "platform-swap-alerts-v1"
+  ],
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.827-m808",
+  "programme_tag": "v0.1.0-dev.827-m808",
+  "source_commit": "6fe3c6caca5fed43517d7ac4de694a563724affd",
+  "source_inputs_sha256": "889ebc283061e1d05452dc334c93e72c186fd35c75927db05154f8430c98c869",
+  "application_catalogue_channel": "stable",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.827-m808-source.tar.gz",
+    "inputs_sha256": "889ebc283061e1d05452dc334c93e72c186fd35c75927db05154f8430c98c869",
+    "sha256": "c37692cecacda62407101ca2d6ffca42dc2692fbc538edc79eca83c1e29e56bf",
+    "bytes": 14284341,
+    "source_files": 4488
+  },
+  "programme_archives": {
+    "amd64": {
+      "archive": "panel-0.1.0-dev.827-m808-linux-amd64.tar.gz",
+      "bytes": 34193462,
+      "sha256": "06befa7e6f51a66ce35532279a9462a4c9c11552901c0059dc280df336b2beb2",
+      "inputs_sha256": "889ebc283061e1d05452dc334c93e72c186fd35c75927db05154f8430c98c869"
+    },
+    "arm64": {
+      "archive": "panel-0.1.0-dev.827-m808-linux-arm64.tar.gz",
+      "bytes": 32016654,
+      "sha256": "7aa7d922ee7a9e2baebfca6dd720c95d40a0ab005217291089be746a7a2c7e19",
+      "inputs_sha256": "889ebc283061e1d05452dc334c93e72c186fd35c75927db05154f8430c98c869"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "amd64": {
+      "installJob": "149d096192dbda18a698991fda9011ef",
+      "updateJob": "99ea23dcd82d737d22d37e398793d6a0",
+      "actualAuthenticatedHTTPSAgent": true,
+      "retainedHostRuleAndGrant": true,
+      "kernelSwapMemoryAndLoad": true
+    },
+    "arm64": {
+      "installJob": "01e1641348aef8f2db1da93685ff4629",
+      "updateJob": "4d99e8aa99bd5b8726068889895b95a5",
+      "actualAuthenticatedHTTPSAgent": true,
+      "retainedHostRuleAndGrant": true,
+      "kernelSwapMemoryAndLoad": true
+    }
+  },
+  "isolated_chrome_saved_swap_rule": {
+    "browser": "Chrome",
+    "appVersion": "1.3.5",
+    "threeActualRawLoadSamples": true,
+    "oldMemoryRulePreserved": true,
+    "swapFromActualAgent": 0,
+    "actualRuleEditSaved": true,
+    "desktopAndMobile": true,
+    "originalFleetEntryVisible": true
+  },
+  "online_store_acceptance_pending": true
+}
