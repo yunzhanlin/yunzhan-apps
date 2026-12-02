@@ -581,6 +581,28 @@ def main():
         assert set(record['isolated_native_signed_store_upgrade']) == {'arm64', 'amd64'}
         assert all(p['no_preview_writes'] and p['saved_plan_execution_matches_preview']
                    for p in record['isolated_native_signed_store_upgrade'].values())
+    if monitor['version'] == '1.4.4':
+        release_root = ROOT / 'applications/file-monitor/1.4.4'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == monitor['id'] and record['application_version'] == monitor['version']
+        assert record['panel_version'] == '0.1.0-dev.830-m808' and record['source_commit'] == 'e9da4cb5326baf15820e6a4750a943e0de419975'
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
+        assert set(record['programme_archives']) == {'arm64', 'amd64'}
+        assert all(asset['inputs_sha256'] == record['source_inputs_sha256'] for asset in record['programme_archives'].values())
+        signed = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in signed['apps'] if item['id'] == monitor['id'])
+        manifest = (ROOT / 'dist/apps/file-monitor/1.4.4/manifest.json').read_bytes()
+        assert manifest == (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
+            'file-monitor-policy-workspace-v1', 'file-monitor-event-snapshot-v1', 'file-monitor-policy-pagination-v1']
+        for field in ('isolated_native_signed_store_upgrade', 'isolated_native_signed_store_upgrade_from_1_4_1'):
+            assert set(record[field]) == {'arm64', 'amd64'}
+            assert all(report['actual_inotify'] and report['normal_policy_101_creation'] and
+                       report['preserved_baselines'] == 100 and report['preserved_event_batches'] == 21
+                       and report['active_catalog_contracts_verified'] == 40 for report in record[field].values())
+        browser = record['isolated_packaged_browser']
+        assert browser['packagedWeb'] and browser['desktopAndMobile'] and browser['realPauseResume'] and browser['total'] == 101
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
