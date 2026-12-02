@@ -5,7 +5,7 @@ import { validatePublishedManifest } from '../tools/build.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const previous = read('../dist/apps/platform-ops/1.3.4/manifest.json');
-const current = read('../registry/apps.json').apps.find(app => app.id === 'platform-ops');
+const current = read('../dist/apps/platform-ops/1.3.5/manifest.json');
 
 test('Platform Ops 1.3.5 preserves the fleet capabilities and requires the Swap handler', () => {
   assert.equal(current.version, '1.3.5');

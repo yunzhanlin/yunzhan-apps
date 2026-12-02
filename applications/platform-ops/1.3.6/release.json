@@ -1,0 +1,63 @@
+{
+  "application": "platform-ops",
+  "application_version": "1.3.6",
+  "previous_version": "1.3.5",
+  "manifest_sha256": "c485ebbca1aa9e97cf03f15215a03f4e3e5ba409d5453c24fe45cb9a4788c389",
+  "required_panel_features": [
+    "platform-maintenance-v1",
+    "platform-maintenance-fleet-check-v1",
+    "platform-resource-alerts-v1",
+    "platform-load-alerts-v2",
+    "platform-swap-alerts-v1",
+    "platform-host-alert-lifecycle-v1"
+  ],
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.832-m808",
+  "programme_tag": "v0.1.0-dev.832-m808",
+  "source_commit": "268b6ee78137f93f328429e147e2c99f1b29862a",
+  "source_inputs_sha256": "626fe93b3a045a8cf4838c6460d34c60c2cb3d3883baf54a8d3f87fb6dbafaa5",
+  "application_catalogue_channel": "stable",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.832-m808-source.tar.gz",
+    "inputs_sha256": "626fe93b3a045a8cf4838c6460d34c60c2cb3d3883baf54a8d3f87fb6dbafaa5",
+    "sha256": "0833468f862a8ab1064f26f8ce5d886a12e03a36e2a0fb7017c3a745ce33e0c6",
+    "bytes": 14295097,
+    "source_files": 4494
+  },
+  "programme_archives": {
+    "amd64": {
+      "archive": "panel-0.1.0-dev.832-m808-linux-amd64.tar.gz",
+      "bytes": 34214302,
+      "sha256": "cd72df6c78ddaacdcb5ef31b763a96e846f45ac1fc14488e670bca57de0ee660",
+      "inputs_sha256": "626fe93b3a045a8cf4838c6460d34c60c2cb3d3883baf54a8d3f87fb6dbafaa5"
+    },
+    "arm64": {
+      "archive": "panel-0.1.0-dev.832-m808-linux-arm64.tar.gz",
+      "bytes": 32039716,
+      "sha256": "9ab96c79fc4d05d966933730ba5328fd28bf6ced4c964ee62e754b35d4b62707",
+      "inputs_sha256": "626fe93b3a045a8cf4838c6460d34c60c2cb3d3883baf54a8d3f87fb6dbafaa5"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "amd64": {
+      "installJob": "db0ee11a2af9a98c3b859791c76a89ac",
+      "updateJob": "c3676af9cfc556e533af00f12a01e711",
+      "closedAlertID": "7436d04676c59f8d4b741adaf648560f",
+      "actualAuthenticatedHTTPSAgent": true,
+      "retainedHostRuleAndGrant": true,
+      "originalAlertClosed": true,
+      "newAlertAfterExplicitRebind": true
+    },
+    "arm64": {
+      "installJob": "e32930a864c348b8656f97f08608fd2e",
+      "updateJob": "3a0fd6e66a8fb19115a2c52398a6758f",
+      "closedAlertID": "dc4eb58261717920eff2fb3682278262",
+      "actualAuthenticatedHTTPSAgent": true,
+      "retainedHostRuleAndGrant": true,
+      "originalAlertClosed": true,
+      "newAlertAfterExplicitRebind": true
+    }
+  },
+  "online_store_acceptance_pending": true
+}

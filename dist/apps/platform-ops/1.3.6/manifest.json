@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "platform-ops",
+  "name": "Platform Ops",
+  "category": "professional",
+  "version": "1.3.6",
+  "summary": "监控登记主机的 CPU、内存、磁盘、Swap 和 Linux 平均负载。主机更换或注销后结束旧告警并保留证据，可重新绑定规则，同时支持独立维护授权及批量 Nginx 配置检查。",
+  "stage": "ready",
+  "risk": "privileged",
+  "delivery": {
+    "provider": "panel-module",
+    "target": "platform-ops",
+    "manage_route": "app-modules"
+  },
+  "compatibility": {
+    "os": [
+      "debian-12",
+      "debian-13",
+      "ubuntu-22.04",
+      "ubuntu-24.04",
+      "ubuntu-26.04"
+    ],
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  "capabilities": [
+    "多主机 HTTPS 健康聚合",
+    "加密凭据与只读令牌撤销",
+    "独立限时可撤销维护授权",
+    "安装实例绑定及重装旧授权失效",
+    "双端管理员与计划摘要核对",
+    "单机及 2–8 台主机批量 Nginx 配置检查",
+    "主机级受控重载提交",
+    "逐台原生回执与执行历史",
+    "未知状态只读核对",
+    "CPU、内存、磁盘、Swap 利用率和 1、5、15 分钟 Linux 平均负载规则",
+    "HTTPS 持续越限及恢复判断",
+    "告警历史、站内及签名通知，主机变更后结束旧告警并保留历史"
+  ],
+  "required_panel_features": [
+    "platform-maintenance-v1",
+    "platform-maintenance-fleet-check-v1",
+    "platform-resource-alerts-v1",
+    "platform-load-alerts-v2",
+    "platform-swap-alerts-v1",
+    "platform-host-alert-lifecycle-v1"
+  ],
+  "health": {
+    "probe": "panel-api",
+    "target": "/api/app-modules/platform-ops"
+  },
+  "uninstall": {
+    "preserve_data": true,
+    "reference_check": true
+  }
+}
