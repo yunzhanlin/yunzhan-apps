@@ -487,6 +487,23 @@ def main():
         assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
             'platform-maintenance-v1', 'platform-maintenance-fleet-check-v1',
             'platform-resource-alerts-v1', 'platform-load-alerts-v2']
+    diagnosis = next(item for item in registry['apps'] if item['id'] == 'site-diagnosis')
+    if diagnosis['version'] == '1.3.2':
+        release_root = ROOT / 'applications/site-diagnosis/1.3.2'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == diagnosis['id'] and record['application_version'] == diagnosis['version']
+        assert record['panel_version'] == '0.1.0-dev.810-m808'
+        assert record['source_commit'] == '9ea6216e8353ed695e1ff3e5a87ebd47c09b0c6a'
+        assert record['source_inputs_sha256'] == 'e03953906f3928a5c6178e8c77ba1b1ff289104c3fa65846d11f2066916640cb'
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
+        assert all(asset['inputs_sha256'] == record['source_inputs_sha256'] for asset in record['programme_archives'].values())
+        signed = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in signed['apps'] if item['id'] == diagnosis['id'])
+        manifest = (ROOT / 'dist/apps/site-diagnosis/1.3.2/manifest.json').read_bytes()
+        assert manifest == (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
+            'site-diagnosis-apache-v1', 'site-diagnosis-history-v1']
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
