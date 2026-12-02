@@ -1,0 +1,65 @@
+{
+  "application": "disk-analysis",
+  "application_version": "1.4.2",
+  "previous_version": "1.4.1",
+  "manifest_sha256": "56e47e54c4948d8da773f7b2b3dd10ec0e92b9be1de5af4e1bf4c63edef7286d",
+  "required_panel_features": [
+    "disk-inode-usage-v1",
+    "disk-host-jobs-v1",
+    "disk-host-cancel-seal-v1",
+    "disk-host-file-age-v1"
+  ],
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.806-m808",
+  "programme_tag": "v0.1.0-dev.806-m808",
+  "source_commit": "8373278e0479781d78db9b918c07467e63bedb03",
+  "source_inputs_sha256": "efa9cc3a351d521a0b4a013d35e82d7d6dc9477bc7c1d6d67dab3ba4aacc6d6b",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "application_catalogue_channel": "stable",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.806-m808-source.tar.gz",
+    "inputs_sha256": "efa9cc3a351d521a0b4a013d35e82d7d6dc9477bc7c1d6d67dab3ba4aacc6d6b",
+    "sha256": "1bba5b30bff2882ee55c6859c13f50484c7249b26f1d7f5ea9313bad05987ba7",
+    "bytes": 14237235,
+    "source_files": 4466
+  },
+  "programme_archives": {
+    "amd64": {
+      "archive": "panel-0.1.0-dev.806-m808-linux-amd64.tar.gz",
+      "bytes": 34086084,
+      "sha256": "3940dc288226bc1b44ee1bf1ca37647282d7894b578566f0cbf74f1543b7c8ff",
+      "inputs_sha256": "efa9cc3a351d521a0b4a013d35e82d7d6dc9477bc7c1d6d67dab3ba4aacc6d6b"
+    },
+    "arm64": {
+      "archive": "panel-0.1.0-dev.806-m808-linux-arm64.tar.gz",
+      "bytes": 31918210,
+      "sha256": "d17e8742f7c24f9168815080b4e0b2919ad139ec015b3af6f20c7ac72e9827f3",
+      "inputs_sha256": "efa9cc3a351d521a0b4a013d35e82d7d6dc9477bc7c1d6d67dab3ba4aacc6d6b"
+    }
+  },
+  "native_linux_acceptance": {
+    "arm64": {
+      "native_file_age_statx": true,
+      "deduplication_and_allocated_space": true,
+      "signed_current40_manifest_acceptance": true
+    },
+    "amd64": {
+      "native_file_age_statx": true,
+      "deduplication_and_allocated_space": true,
+      "signed_current40_manifest_acceptance": true
+    }
+  },
+  "isolated_browser_display_and_export": {
+    "browser": "Chrome",
+    "scope": "real Vue with isolated synthetic workload using independent filesystem metadata",
+    "frontEndOnly": true,
+    "widths": [
+      1440,
+      390
+    ],
+    "ageRows": 5,
+    "allDisplayCountsAndExportChecked": true
+  },
+  "installed_panel_store_acceptance_pending": true,
+  "online_store_acceptance_pending": true
+}
