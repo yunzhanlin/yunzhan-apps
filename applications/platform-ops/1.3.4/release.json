@@ -1,0 +1,57 @@
+{
+  "application": "platform-ops",
+  "application_version": "1.3.4",
+  "previous_version": "1.3.2",
+  "manifest_sha256": "5b7d6db650a6dd6313faa91aab0d05c4b4f64b6832439addf7abd60d3179a6e0",
+  "required_panel_features": [
+    "platform-maintenance-v1",
+    "platform-maintenance-fleet-check-v1",
+    "platform-resource-alerts-v1",
+    "platform-load-alerts-v2"
+  ],
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.809-m808",
+  "programme_tag": "v0.1.0-dev.809-m808",
+  "source_commit": "eac23848ef511e6eb67b21886455c422255f2345",
+  "source_inputs_sha256": "db0bd05e38e2c833096597575de24cfc16b0ced5a7db596dbe1bd7b0d51356be",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "application_catalogue_channel": "stable",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.809-m808-source.tar.gz",
+    "inputs_sha256": "db0bd05e38e2c833096597575de24cfc16b0ced5a7db596dbe1bd7b0d51356be",
+    "sha256": "84d888a34de0fdde99a4114f8aa9dfbfc6e52db4ad59e9ab22a5d0576007b56e",
+    "bytes": 14244856,
+    "source_files": 4468
+  },
+  "programme_archives": {
+    "amd64": {
+      "archive": "panel-0.1.0-dev.809-m808-linux-amd64.tar.gz",
+      "bytes": 34097624,
+      "sha256": "c25ef0b3cdc40c2b9e3e369df8d32d1b28be5a476d17ccf98411bcba51a1c470",
+      "inputs_sha256": "db0bd05e38e2c833096597575de24cfc16b0ced5a7db596dbe1bd7b0d51356be"
+    },
+    "arm64": {
+      "archive": "panel-0.1.0-dev.809-m808-linux-arm64.tar.gz",
+      "bytes": 31931672,
+      "sha256": "207413bbfa15024d42f9c5914d4029c96ac953bee4a29d4bc6d3be9ccdb9b687",
+      "inputs_sha256": "db0bd05e38e2c833096597575de24cfc16b0ced5a7db596dbe1bd7b0d51356be"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "arm64": {
+      "install_job": "1e7c45ee3c6df63e4af920570affe199",
+      "update_job": "d31606dded1255569655f7fbeb9f1b4a",
+      "original_host_rule_and_scoped_grant_preserved": true,
+      "all_real_linux_load_windows_from_one_https_read": true
+    },
+    "amd64": {
+      "install_job": "e3160f4070c40ced56a5fb9b9f40ff8d",
+      "update_job": "b57cf895d6ec44f4e4940efca35659cf",
+      "original_host_rule_and_scoped_grant_preserved": true,
+      "all_real_linux_load_windows_from_one_https_read": true
+    }
+  },
+  "isolated_arm64_chrome_system_load_and_rule_edit": true,
+  "isolated_arm64_chrome_original_fleet_entry_visible": true,
+  "online_store_acceptance_pending": true
+}
