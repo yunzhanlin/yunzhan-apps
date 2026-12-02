@@ -1758,8 +1758,8 @@
       "id": "file-monitor",
       "name": "File monitor",
       "category": "professional",
-      "version": "1.4.4",
-      "summary": "分页管理网站监控策略，可逐站暂停和恢复。定时扫描分批轮转，实时监听按目录容量纳入策略，保留原签名基线、事件快照与推送记录。",
+      "version": "1.4.5",
+      "summary": "核对签名基线和当前文件后，可逐个恢复缺失或修改的已备份文件，并保留被替换内容。支持策略分页、实时事件、补查与签名通知。",
       "stage": "ready",
       "risk": "privileged",
       "delivery": {
@@ -1782,7 +1782,7 @@
       },
       "capabilities": [
         "哈希检查点与变更检测",
-        "权限变化",
+        "权限变化与签名基线单文件恢复",
         "排除规则",
         "Linux inotify 实时监控",
         "动态目录与溢出补查",
@@ -1805,7 +1805,8 @@
       "required_panel_features": [
         "file-monitor-policy-workspace-v1",
         "file-monitor-event-snapshot-v1",
-        "file-monitor-policy-pagination-v1"
+        "file-monitor-policy-pagination-v1",
+        "file-monitor-baseline-restore-v1"
       ]
     },
     {

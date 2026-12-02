@@ -626,6 +626,29 @@ def main():
         assert all(proof['actualAuthenticatedHTTPSAgent'] and proof['originalAlertClosed'] and
                    proof['newAlertAfterExplicitRebind'] and proof['retainedHostRuleAndGrant']
                    for proof in record['isolated_native_signed_store_upgrade'].values())
+    if monitor['version'] == '1.4.5':
+        release_root = ROOT / 'applications/file-monitor/1.4.5'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == 'file-monitor' and record['application_version'] == '1.4.5'
+        assert record['previous_version'] == '1.4.4'
+        assert record['panel_version'] == '0.1.0-dev.833-m808'
+        assert record['source_commit'] == 'f9d34430dd1a231c7d22954d0fc98805bd1b6adb'
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
+        assert set(record['programme_archives']) == {'arm64', 'amd64'}
+        assert all(asset['inputs_sha256'] == record['source_inputs_sha256'] for asset in record['programme_archives'].values())
+        signed = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in signed['apps'] if item['id'] == monitor['id'])
+        manifest = (ROOT / 'dist/apps/file-monitor/1.4.5/manifest.json').read_bytes()
+        assert manifest == (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
+            'file-monitor-policy-workspace-v1','file-monitor-event-snapshot-v1',
+            'file-monitor-policy-pagination-v1','file-monitor-baseline-restore-v1']
+        assert set(record['isolated_native_signed_store_upgrade']) == {'arm64','amd64'}
+        assert all(proof['retainedSignedBaselinePolicyAndPreviousBytes'] and proof['oldPreviewRejected'] and proof['actualAudit']
+                   for proof in record['isolated_native_signed_store_upgrade'].values())
+        browser = record['isolated_signed_browser']
+        assert browser['desktopAndMobile'] and browser['fromSignedProgrammeAssets'] and browser['realBrowserWriteRequests'] == 1
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
