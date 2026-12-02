@@ -673,6 +673,31 @@ def main():
                    for proof in record['isolated_native_signed_store_upgrade'].values())
         browser = record['isolated_signed_browser']
         assert browser['desktopAndMobile'] and browser['fromSignedProgrammeAssets'] and browser['realBrowserWriteRequests'] == 2 and browser['actualUndo']
+    docker = next(app for app in registry['apps'] if app['id'] == 'docker-manager')
+    if docker['version'] == '29.10.1-compat2':
+        release_root = ROOT / 'applications/docker-manager/29.10.1-compat2'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == 'docker-manager' and record['application_version'] == docker['version']
+        assert record['previous_version'] == '29.10.1-compat1'
+        assert record['panel_version'] == '0.1.0-dev.835-m808'
+        assert record['source_commit'] == 'd930843e40c1be7c830984c0b4f955bba030024d'
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
+        assert set(record['programme_archives']) == {'arm64', 'amd64'}
+        assert all(asset['inputs_sha256'] == record['source_inputs_sha256'] for asset in record['programme_archives'].values())
+        signed = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in signed['apps'] if item['id'] == docker['id'])
+        manifest = (ROOT / 'dist/apps/docker-manager/29.10.1-compat2/manifest.json').read_bytes()
+        assert manifest == (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
+            'docker-container-metrics-v1','docker-engine-29101-v1','docker-volume-references-v1']
+        assert set(record['isolated_native_signed_store_upgrade']) == {'arm64','amd64'}
+        assert all(proof['actual_engine'] == '29.10.1' and proof['engineWrites'] == 0 and proof['sameJobOnReplay'] and
+                   proof['runningStoppedAndAnonymous'] and proof['mountModesVerified']
+                   for proof in record['isolated_native_signed_store_upgrade'].values())
+        browser = record['isolated_signed_browser']
+        assert browser['desktopAndMobile'] and browser['fromSignedProgrammeAssets'] and browser['runningAndStopped']
+        assert browser['dockerWrites'] == 0 and browser['actualVolumeModes'] and browser['readFailureRecovery']
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)

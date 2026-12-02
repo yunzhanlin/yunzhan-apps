@@ -1,0 +1,75 @@
+{
+  "application": "docker-manager",
+  "application_version": "29.10.1-compat2",
+  "previous_version": "29.10.1-compat1",
+  "manifest_sha256": "4899c4b7acd887e0b441988073cdf44ef03414a191f9db083ac2473ab966a36a",
+  "required_panel_features": [
+    "docker-container-metrics-v1",
+    "docker-engine-29101-v1",
+    "docker-volume-references-v1"
+  ],
+  "application_catalogue_channel": "stable",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.835-m808",
+  "programme_tag": "v0.1.0-dev.835-m808",
+  "source_commit": "d930843e40c1be7c830984c0b4f955bba030024d",
+  "source_inputs_sha256": "325f0a226951d27016f268326027841cd69dbc2362e510d9bdc26d58fffe3905",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.835-m808-source.tar.gz",
+    "sha256": "ebdd7391678a259771a103fa2cd4c58f51c61852b3c41c5f419b856d40480324",
+    "bytes": 14313019,
+    "inputs_sha256": "325f0a226951d27016f268326027841cd69dbc2362e510d9bdc26d58fffe3905",
+    "source_files": 4504
+  },
+  "programme_archives": {
+    "amd64": {
+      "architecture": "amd64",
+      "archive": "panel-0.1.0-dev.835-m808-linux-amd64.tar.gz",
+      "bytes": 34242849,
+      "sha256": "2520ff2dd649eb49d28f7a0dd2d6805cd728c56fa5c686f93b948e6a1d244558",
+      "inputs_sha256": "325f0a226951d27016f268326027841cd69dbc2362e510d9bdc26d58fffe3905"
+    },
+    "arm64": {
+      "architecture": "arm64",
+      "archive": "panel-0.1.0-dev.835-m808-linux-arm64.tar.gz",
+      "bytes": 32059939,
+      "sha256": "a70ee510791da8db19693d3b5a79b88979fef6665ab6fc6ebe6c1ce503f7049c",
+      "inputs_sha256": "325f0a226951d27016f268326027841cd69dbc2362e510d9bdc26d58fffe3905"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "arm64": {
+      "old_package_job": "8c6b825cbee526811d3bfcefe298bafe",
+      "new_package_job": "19f382686e6c99c95f6442834c0d9c76",
+      "actual_engine": "29.10.1",
+      "runningStoppedAndAnonymous": true,
+      "mountModesVerified": true,
+      "sameJobOnReplay": true,
+      "engineWrites": 0,
+      "active_catalog_contracts_verified": 40
+    },
+    "amd64": {
+      "old_package_job": "6816b19253fd550141c96b31d7faff38",
+      "new_package_job": "1eb7b9de13250f70d442302cbeb9f209",
+      "actual_engine": "29.10.1",
+      "runningStoppedAndAnonymous": true,
+      "mountModesVerified": true,
+      "sameJobOnReplay": true,
+      "engineWrites": 0,
+      "active_catalog_contracts_verified": 40
+    }
+  },
+  "isolated_signed_browser": {
+    "programmeSource": "d930843e40c1be7c830984c0b4f955bba030024d",
+    "fromSignedProgrammeAssets": true,
+    "desktopAndMobile": true,
+    "runningAndStopped": true,
+    "actualVolumeModes": true,
+    "readFailureRecovery": true,
+    "dockerWrites": 0,
+    "application": "docker-manager",
+    "version": "29.10.1-compat2"
+  },
+  "online_store_acceptance_pending": true
+}

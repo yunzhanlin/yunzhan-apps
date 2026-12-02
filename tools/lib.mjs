@@ -150,13 +150,19 @@ export function validateManifest(app) {
   const legacyPHPFinalPackage = legacyPHPFinalPackages.get(app.id);
   const legacyPHPFinalIdentity = legacyPHPFinalPackage && app.version === legacyPHPFinalPackage.version;
   const legacyPHPFinalScope = legacyPHPFinalIdentity && app.delivery?.provider === "compose";
-  const dockerFeatures=["docker-container-metrics-v1","docker-engine-29101-v1"];
-  const dockerVersion="29.10.1-compat1";
-  const dockerScope=app.id==="docker-manager"&&app.version===dockerVersion&&app.delivery?.provider==="runtime";
-  if((app.id==="docker-manager"&&app.version===dockerVersion)||Array.isArray(requirements)&&requirements.some(x=>dockerFeatures.includes(x))){
-    if(!dockerScope||app.delivery?.target!=="docker-auto"||app.delivery?.manage_route!=="docker"||app.health?.probe!=="systemd"||app.health?.target!=="docker.service"||
-       !Array.isArray(requirements)||requirements.length!==dockerFeatures.length||dockerFeatures.some((feature,index)=>feature!==requirements[index])){
-      errors.push("Docker 29.10.1 requires both exact engine and resource metrics handlers");
+  const dockerLegacyFeatures=["docker-container-metrics-v1","docker-engine-29101-v1"];
+  const dockerFeatures=[...dockerLegacyFeatures,"docker-volume-references-v1"];
+  const dockerRequirements = new Map([
+    ["29.10.1-compat1", dockerLegacyFeatures],
+    ["29.10.1-compat2", dockerFeatures],
+  ]);
+  const dockerExpected = dockerRequirements.get(app.version);
+  const dockerScope = app.id === "docker-manager" && dockerExpected && app.delivery?.provider === "runtime";
+  if ((app.id === "docker-manager" && dockerExpected) || Array.isArray(requirements) && requirements.some(x => dockerFeatures.includes(x))) {
+    if (!dockerScope || app.delivery?.target !== "docker-auto" || app.delivery?.manage_route !== "docker" ||
+        app.health?.probe !== "systemd" || app.health?.target !== "docker.service" || !Array.isArray(requirements) ||
+        requirements.length !== dockerExpected.length || dockerExpected.some((feature, index) => feature !== requirements[index])) {
+      errors.push("Docker package requires its exact Engine and management handlers");
     }
   }
 
