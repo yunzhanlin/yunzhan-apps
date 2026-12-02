@@ -225,7 +225,9 @@
           "file-monitor-restore-undo-v1",
           "docker-volume-references-v1",
           "nfs-kernel-mount-mode-v1",
-          "network-ids-independent-archive-v1"
+          "network-ids-independent-archive-v1",
+          "intrusion-upstream0112-v1",
+          "intrusion-debian12-v1"
         ]
       }
     },
@@ -3768,6 +3770,9 @@
           },
           {
             "$ref": "#/$defs/networkThreatIndependentArchive134"
+          },
+          {
+            "$ref": "#/$defs/intrusionDebian12112"
           }
         ]
       }
@@ -8788,6 +8793,44 @@
       "then": {
         "$ref": "#/$defs/networkThreatIndependentArchive134"
       }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "anti-intrusion"
+              },
+              "version": {
+                "const": "1.1.2"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "enum": [
+                    "intrusion-upstream0112-v1",
+                    "intrusion-debian12-v1"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/intrusionDebian12112"
+      }
     }
   ],
   "$defs": {
@@ -9008,6 +9051,70 @@
         "required_panel_features": {
           "const": [
             "network-ids-independent-archive-v1"
+          ]
+        }
+      }
+    },
+    "intrusionDebian12112": {
+      "required": [
+        "id",
+        "version",
+        "required_panel_features"
+      ],
+      "properties": {
+        "id": {
+          "const": "anti-intrusion"
+        },
+        "version": {
+          "const": "1.1.2"
+        },
+        "stage": {
+          "const": "ready"
+        },
+        "risk": {
+          "const": "privileged"
+        },
+        "category": {
+          "const": "professional"
+        },
+        "delivery": {
+          "const": {
+            "provider": "panel-module",
+            "target": "intrusion-prevention",
+            "manage_route": "security"
+          }
+        },
+        "health": {
+          "const": {
+            "probe": "panel-api",
+            "target": "/api/software"
+          }
+        },
+        "uninstall": {
+          "const": {
+            "preserve_data": true,
+            "reference_check": true
+          }
+        },
+        "compatibility": {
+          "const": {
+            "os": [
+              "debian-12",
+              "debian-13",
+              "ubuntu-22.04",
+              "ubuntu-24.04"
+            ],
+            "architectures": [
+              "amd64",
+              "arm64"
+            ]
+          }
+        },
+        "required_panel_features": {
+          "const": [
+            "intrusion-preserving-journal-v2",
+            "intrusion-upstream0112-v1",
+            "intrusion-debian12-v1"
           ]
         }
       }

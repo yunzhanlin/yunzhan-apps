@@ -4,6 +4,7 @@ import {nfsCurrentErrors} from './nfs-current-contract.mjs';
 import {ftpCurrentErrors} from './ftp-current-contract.mjs';
 import {diskCurrentErrors} from './disk-current-contract.mjs';
 import {taskManagerErrors} from './task-manager-contract.mjs';
+import {intrusionCurrentErrors} from './intrusion-current-contract.mjs';
 import {ACTIVE_APPLICATION_COUNT,assertActiveApplications} from './active-apps.mjs';
 import {dailyReportErrors} from './daily-report-contract.mjs';
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -42,6 +43,8 @@ export function validatePublishedManifest(app) {
   }
   const campaignErrors=analyticsCampaignErrors(app);
   if(campaignErrors!==null)return campaignErrors;
+  const intrusionErrors = intrusionCurrentErrors(app);
+  if (intrusionErrors !== null) return intrusionErrors;
   const nfsErrors=nfsCurrentErrors(app);
   if(nfsErrors!==null)return nfsErrors;
   const ftpErrors=ftpCurrentErrors(app);
