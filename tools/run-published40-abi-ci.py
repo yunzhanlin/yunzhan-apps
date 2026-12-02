@@ -698,6 +698,33 @@ def main():
         browser = record['isolated_signed_browser']
         assert browser['desktopAndMobile'] and browser['fromSignedProgrammeAssets'] and browser['runningAndStopped']
         assert browser['dockerWrites'] == 0 and browser['actualVolumeModes'] and browser['readFailureRecovery']
+    if nfs[0]['version'] == '1.3.5':
+        release_root = ROOT / 'applications/nfs-manager/1.3.5'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == 'nfs-manager' and record['application_version'] == nfs[0]['version']
+        assert record['previous_version'] == '1.3.4'
+        assert record['panel_version'] == '0.1.0-dev.836-m808'
+        assert record['source_commit'] == 'b3f590272734e2206eec0b7f0f6003079559f7d9'
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
+        assert set(record['programme_archives']) == {'arm64', 'amd64'}
+        assert all(asset['inputs_sha256'] == record['source_inputs_sha256'] for asset in record['programme_archives'].values())
+        signed = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in signed['apps'] if item['id'] == nfs[0]['id'])
+        manifest = (ROOT / 'dist/apps/nfs-manager/1.3.5/manifest.json').read_bytes()
+        assert manifest == (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
+            'nfs-site-archive-preflight-v1', 'nfs-fixed-service-entry-v1', 'nfs-native-client-config-v1',
+            'nfs-native-store-update-v1', 'nfs-kernel-mount-mode-v1']
+        assert set(record['isolated_native_signed_store_upgrade']) == {'arm64', 'amd64'}
+        assert all(proof['actualVFSReadOnlyOnWritableSuperblock'] and proof['actualReadWriteAndFSync'] and
+                   proof['readOnlyRejectedWriteWithEROFS'] and proof['mismatchReportedWithoutLosingMount'] and
+                   proof['originalServerProcessConfigurationAndMountRecordPreserved'] and
+                   proof['active_catalog_contracts_verified'] == 40
+                   for proof in record['isolated_native_signed_store_upgrade'].values())
+        browser = record['isolated_signed_browser']
+        assert browser['desktopAndMobile'] and browser['fromSignedProgrammeAssets'] and browser['actualNFSClientReport']
+        assert browser['showsExistingKernelMount'] and browser['showsReadWriteMismatch'] and browser['mutatingNFSRequests'] == 0
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)

@@ -1,0 +1,74 @@
+{
+  "application": "nfs-manager",
+  "application_version": "1.3.5",
+  "previous_version": "1.3.4",
+  "manifest_sha256": "bf3c2355405b1cf5fa86ad5b9667a4d9bdbf0eaea52ca96a2cfe8b80e8adad7a",
+  "required_panel_features": [
+    "nfs-site-archive-preflight-v1",
+    "nfs-fixed-service-entry-v1",
+    "nfs-native-client-config-v1",
+    "nfs-native-store-update-v1",
+    "nfs-kernel-mount-mode-v1"
+  ],
+  "application_catalogue_channel": "stable",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.836-m808",
+  "programme_tag": "v0.1.0-dev.836-m808",
+  "source_commit": "b3f590272734e2206eec0b7f0f6003079559f7d9",
+  "source_inputs_sha256": "d50e9d0b41279d52165d8c0b024f26722ae39974ff982a42904a8817bb573b5b",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.836-m808-source.tar.gz",
+    "sha256": "a5218bf2ef13a6356805853f8f772e41f0a44d22ed3570cfc1ec6885e5907f5e",
+    "bytes": 14314512,
+    "inputs_sha256": "d50e9d0b41279d52165d8c0b024f26722ae39974ff982a42904a8817bb573b5b",
+    "source_files": 4504
+  },
+  "programme_archives": {
+    "amd64": {
+      "architecture": "amd64",
+      "archive": "panel-0.1.0-dev.836-m808-linux-amd64.tar.gz",
+      "bytes": 34254122,
+      "sha256": "64204a3c44d1f2d48a9175a5f0b3b7621deb36698c88325fe45040505a025727",
+      "inputs_sha256": "d50e9d0b41279d52165d8c0b024f26722ae39974ff982a42904a8817bb573b5b"
+    },
+    "arm64": {
+      "architecture": "arm64",
+      "archive": "panel-0.1.0-dev.836-m808-linux-arm64.tar.gz",
+      "bytes": 32072677,
+      "sha256": "496128502834acbf2c8469285295881b38fa76c2ab6fb47d7ec0de5bf114fcca",
+      "inputs_sha256": "d50e9d0b41279d52165d8c0b024f26722ae39974ff982a42904a8817bb573b5b"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "arm64": {
+      "update_job": "c961c635b867f3f8031e3e12a95f8d68",
+      "actualVFSReadOnlyOnWritableSuperblock": true,
+      "actualReadWriteAndFSync": true,
+      "readOnlyRejectedWriteWithEROFS": true,
+      "mismatchReportedWithoutLosingMount": true,
+      "originalServerProcessConfigurationAndMountRecordPreserved": true,
+      "active_catalog_contracts_verified": 40
+    },
+    "amd64": {
+      "update_job": "524132938e6be33a5d48bbcbff05326c",
+      "actualVFSReadOnlyOnWritableSuperblock": true,
+      "actualReadWriteAndFSync": true,
+      "readOnlyRejectedWriteWithEROFS": true,
+      "mismatchReportedWithoutLosingMount": true,
+      "originalServerProcessConfigurationAndMountRecordPreserved": true,
+      "active_catalog_contracts_verified": 40
+    }
+  },
+  "isolated_signed_browser": {
+    "programmeSource": "b3f590272734e2206eec0b7f0f6003079559f7d9",
+    "sha256": "496128502834acbf2c8469285295881b38fa76c2ab6fb47d7ec0de5bf114fcca",
+    "fromSignedProgrammeAssets": true,
+    "desktopAndMobile": true,
+    "actualNFSClientReport": true,
+    "showsExistingKernelMount": true,
+    "showsReadWriteMismatch": true,
+    "mutatingNFSRequests": 0
+  },
+  "online_store_acceptance_pending": true
+}
