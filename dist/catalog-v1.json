@@ -208,8 +208,8 @@
       "id": "file-monitor",
       "name": "File monitor",
       "category": "professional",
-      "version": "1.4.2",
-      "summary": "Linux inotify 实时文件与权限变更监控，支持网站级策略、签名基线、排除规则和持久历史。可按网站暂停和恢复，操作核对当前修订及实际回执。保留现有历史和推送记录。",
+      "version": "1.4.3",
+      "summary": "Linux inotify 实时监控网站文件变化，可按网站暂停和恢复监控。翻页期间固定本次事件范围，保留裁剪时提示重新读取。原签名基线、历史和推送记录继续保留。",
       "stage": "ready",
       "risk": "privileged",
       "provider": "panel-module",
@@ -223,14 +223,14 @@
         "Linux inotify 实时监控",
         "动态目录与溢出补查",
         "监听状态与资源降级",
-        "365 天有界历史分页",
+        "365 天有界历史和实时事件快照分页",
         "按网站暂停恢复与执行历史",
         "签名 Webhook 脱敏推送",
         "持久队列与退避重试",
         "实际送达记录"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/file-monitor/1.4.2/manifest.json",
-      "sha256": "445eb64dece26468d6b357a8b9f378f3afcde6331bfae905ca54bf6b30674c04"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/file-monitor/1.4.3/manifest.json",
+      "sha256": "39e3dfd30cc36174a18900bc1454d48ab271578bda1382100513b9c6a9d476d4"
     },
     {
       "id": "files-sync",
