@@ -31,11 +31,13 @@ const fileMonitorPolicyWorkspace = 'file-monitor-policy-workspace-v1';
 const fileMonitorEventSnapshot = 'file-monitor-event-snapshot-v1';
 const fileMonitorPolicyPagination = 'file-monitor-policy-pagination-v1';
 const fileMonitorBaselineRestore = 'file-monitor-baseline-restore-v1';
+const fileMonitorRestoreUndo = 'file-monitor-restore-undo-v1';
 const fileMonitorFeatures = new Map([
   ['1.4.2', [fileMonitorPolicyWorkspace]],
   ['1.4.3', [fileMonitorPolicyWorkspace, fileMonitorEventSnapshot]],
   ['1.4.4', [fileMonitorPolicyWorkspace, fileMonitorEventSnapshot, fileMonitorPolicyPagination]],
   ['1.4.5', [fileMonitorPolicyWorkspace, fileMonitorEventSnapshot, fileMonitorPolicyPagination, fileMonitorBaselineRestore]],
+  ['1.4.6', [fileMonitorPolicyWorkspace, fileMonitorEventSnapshot, fileMonitorPolicyPagination, fileMonitorBaselineRestore, fileMonitorRestoreUndo]],
 ]);
 const fileMonitorFields = new Set(['schema_version','id','name','category','version','summary','stage','risk','delivery','compatibility','capabilities','health','uninstall','required_panel_features']);
 
@@ -92,7 +94,7 @@ export function validateManifest(app) {
   const monitorFeatures = fileMonitorFeatures.get(app.version);
   if ((app.id === 'file-monitor' && monitorFeatures) ||
       requested.includes(fileMonitorPolicyWorkspace) || requested.includes(fileMonitorEventSnapshot) ||
-      requested.includes(fileMonitorPolicyPagination) || requested.includes(fileMonitorBaselineRestore)) {
+      requested.includes(fileMonitorPolicyPagination) || requested.includes(fileMonitorBaselineRestore) || requested.includes(fileMonitorRestoreUndo)) {
     if (Object.keys(app).some(key => !fileMonitorFields.has(key))) errors.push('unknown file monitor manifest field');
     if (app.id !== 'file-monitor' || !monitorFeatures
         || app.delivery?.provider !== 'panel-module' || app.delivery?.target !== 'file-monitor' || app.delivery?.manage_route !== 'app-modules'
@@ -206,7 +208,7 @@ export function validateManifest(app) {
   errors.push(...(boundedErrors===null?phpSecurityErrors(app):boundedErrors));
   if(Object.hasOwn(app,"required_panel_features")){
     if(!Array.isArray(requirements)||requirements.length<1||requirements.length>(analyticsScope && app.version === "2.4.6" ? 9 : 8)||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!phpSecurityScope&&!phpBoundedScope&&!dockerScope&&!legacyPHPFinalScope))errors.push("invalid required panel features");
-    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==fileMonitorPolicyWorkspace&&feature!==fileMonitorEventSnapshot&&feature!==fileMonitorPolicyPagination&&feature!==fileMonitorBaselineRestore&&feature!==pm2ConfigurationArchive&&feature!==loadBalanceStreamFeature&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpNovemberFeature&&feature!==phpBoundedFeature&&!filesSyncFeatures.includes(feature)&&feature!==filesSyncPlanPreview&&feature!==siteDiagnosisApacheFeature&&feature!==siteDiagnosisHistoryFeature&&feature!==siteDiagnosisHTTPSRedirectFeature&&feature!==userAccessOverview&&feature!==legacyPHPFilesSyncFeature&&feature!==phpProcessPolicy&&!apacheArchiveFeatures.includes(feature)&&!kernelProtectionFeatureNames.has(feature)&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
+    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==fileMonitorPolicyWorkspace&&feature!==fileMonitorEventSnapshot&&feature!==fileMonitorPolicyPagination&&feature!==fileMonitorBaselineRestore&&feature!==fileMonitorRestoreUndo&&feature!==pm2ConfigurationArchive&&feature!==loadBalanceStreamFeature&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpNovemberFeature&&feature!==phpBoundedFeature&&!filesSyncFeatures.includes(feature)&&feature!==filesSyncPlanPreview&&feature!==siteDiagnosisApacheFeature&&feature!==siteDiagnosisHistoryFeature&&feature!==siteDiagnosisHTTPSRedirectFeature&&feature!==userAccessOverview&&feature!==legacyPHPFilesSyncFeature&&feature!==phpProcessPolicy&&!apacheArchiveFeatures.includes(feature)&&!kernelProtectionFeatureNames.has(feature)&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
     if(Array.isArray(requirements)&&requirements.includes(wafHealth)&&(app.id!=="nginx-waf"||app.version!=="2.5.2"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("site-bound health handler belongs only to exact Nginx WAF2.5.2");
     if(Array.isArray(requirements)&&requirements.includes(intrusion)&&(app.id!=="anti-intrusion"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!=="intrusion-prevention"||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("preserving intrusion journal belongs only to exact anti-intrusion1.1.0 and its fixed executor target");
     if(Array.isArray(requirements)&&requirements.includes(hardening)&&(app.id!=="system-hardening"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("reversible hardening journal handler belongs only to exact system-hardening1.1.0");

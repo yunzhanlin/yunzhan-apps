@@ -221,7 +221,8 @@
           "website-analytics-dashboard-v1",
           "disk-host-file-age-v1",
           "platform-host-alert-lifecycle-v1",
-          "file-monitor-baseline-restore-v1"
+          "file-monitor-baseline-restore-v1",
+          "file-monitor-restore-undo-v1"
         ]
       }
     },
@@ -2821,6 +2822,104 @@
                   "file-monitor-event-snapshot-v1",
                   "file-monitor-policy-pagination-v1",
                   "file-monitor-baseline-restore-v1"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "rule_feeds"
+                  ]
+                },
+                {
+                  "required": [
+                    "rule_data_channel"
+                  ]
+                },
+                {
+                  "required": [
+                    "geo_data_channel"
+                  ]
+                },
+                {
+                  "required": [
+                    "country_data_channel"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "stage",
+              "category",
+              "risk",
+              "delivery",
+              "compatibility",
+              "health",
+              "uninstall",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "file-monitor"
+              },
+              "version": {
+                "const": "1.4.6"
+              },
+              "stage": {
+                "const": "ready"
+              },
+              "category": {
+                "const": "professional"
+              },
+              "risk": {
+                "const": "privileged"
+              },
+              "delivery": {
+                "const": {
+                  "provider": "panel-module",
+                  "target": "file-monitor",
+                  "manage_route": "app-modules"
+                }
+              },
+              "compatibility": {
+                "const": {
+                  "os": [
+                    "debian-12",
+                    "debian-13",
+                    "ubuntu-22.04",
+                    "ubuntu-24.04",
+                    "ubuntu-26.04"
+                  ],
+                  "architectures": [
+                    "amd64",
+                    "arm64"
+                  ]
+                }
+              },
+              "health": {
+                "const": {
+                  "probe": "panel-api",
+                  "target": "/api/app-modules/file-monitor"
+                }
+              },
+              "uninstall": {
+                "const": {
+                  "preserve_data": true,
+                  "reference_check": true
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "file-monitor-policy-workspace-v1",
+                  "file-monitor-event-snapshot-v1",
+                  "file-monitor-policy-pagination-v1",
+                  "file-monitor-baseline-restore-v1",
+                  "file-monitor-restore-undo-v1"
                 ]
               }
             },
@@ -7074,6 +7173,38 @@
               "file-monitor-event-snapshot-v1",
               "file-monitor-policy-pagination-v1",
               "file-monitor-baseline-restore-v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "id",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "const": "file-monitor"
+          },
+          "version": {
+            "const": "1.4.6"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "required_panel_features"
+        ],
+        "properties": {
+          "required_panel_features": {
+            "const": [
+              "file-monitor-policy-workspace-v1",
+              "file-monitor-event-snapshot-v1",
+              "file-monitor-policy-pagination-v1",
+              "file-monitor-baseline-restore-v1",
+              "file-monitor-restore-undo-v1"
             ]
           }
         }

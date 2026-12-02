@@ -1,0 +1,81 @@
+{
+  "application": "file-monitor",
+  "application_version": "1.4.6",
+  "previous_version": "1.4.5",
+  "manifest_sha256": "35607ed5d5bc6eb2f7bab47d5e91e4d119728137bbb0bb554a6e594bd551d4b7",
+  "required_panel_features": [
+    "file-monitor-policy-workspace-v1",
+    "file-monitor-event-snapshot-v1",
+    "file-monitor-policy-pagination-v1",
+    "file-monitor-baseline-restore-v1",
+    "file-monitor-restore-undo-v1"
+  ],
+  "application_catalogue_channel": "stable",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.834-m808",
+  "programme_tag": "v0.1.0-dev.834-m808",
+  "source_commit": "a580376a96fb2c2b5063b5d5cd7f80c93d067280",
+  "source_inputs_sha256": "70f6a2f98aa07602be1404c4e40b5bee0c3e3fbb197fb5f94e6c0a0e71d07824",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.834-m808-source.tar.gz",
+    "sha256": "5e9af5880228d592e9baa723f375b91a54557a10b2b90431522243407f0b344b",
+    "bytes": 14308269,
+    "inputs_sha256": "70f6a2f98aa07602be1404c4e40b5bee0c3e3fbb197fb5f94e6c0a0e71d07824",
+    "source_files": 4500
+  },
+  "programme_archives": {
+    "amd64": {
+      "architecture": "amd64",
+      "archive": "panel-0.1.0-dev.834-m808-linux-amd64.tar.gz",
+      "bytes": 34235199,
+      "sha256": "3f1a5b29c1384c5c00e952e71a498cb1523ff742f060406e5e454602e54f088c",
+      "inputs_sha256": "70f6a2f98aa07602be1404c4e40b5bee0c3e3fbb197fb5f94e6c0a0e71d07824"
+    },
+    "arm64": {
+      "architecture": "arm64",
+      "archive": "panel-0.1.0-dev.834-m808-linux-arm64.tar.gz",
+      "bytes": 32055533,
+      "sha256": "cabb8def75d7ca42b585e8f83d9c6f6d4351241b5a61ae53ccc947943de78711",
+      "inputs_sha256": "70f6a2f98aa07602be1404c4e40b5bee0c3e3fbb197fb5f94e6c0a0e71d07824"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "arm64": {
+      "install_job": "a03aef570044dced1c11f030a0f66e7f",
+      "update_job": "9c04acf7787404b2d32a503e98ab8474",
+      "retainedSignedBaselinePolicyAndPreviousBytes": true,
+      "actualUndo": true,
+      "undoRefusedAfterInterveningEdit": true,
+      "oldPreviewRejected": true,
+      "actualAudit": true,
+      "unsupportedExistingMetadataRetained": true,
+      "active_catalog_contracts_verified": 40
+    },
+    "amd64": {
+      "install_job": "e9f6d62fc00d799e923670ac73b7aaa9",
+      "update_job": "8fffaa75058b206d4b812a91e3163c26",
+      "retainedSignedBaselinePolicyAndPreviousBytes": true,
+      "actualUndo": true,
+      "undoRefusedAfterInterveningEdit": true,
+      "oldPreviewRejected": true,
+      "actualAudit": true,
+      "unsupportedExistingMetadataRetained": true,
+      "active_catalog_contracts_verified": 40
+    }
+  },
+  "isolated_signed_browser": {
+    "app": "file-monitor",
+    "version": "1.4.6",
+    "programmeSource": "a580376a96fb2c2b5063b5d5cd7f80c93d067280",
+    "fromSignedProgrammeAssets": true,
+    "realBrowserWriteRequests": 2,
+    "realBaselineVerified": true,
+    "previousBytesRetained": true,
+    "actualUndo": true,
+    "officialAppRoute": true,
+    "desktopAndMobile": true,
+    "auditSaved": true
+  },
+  "online_store_acceptance_pending": true
+}
