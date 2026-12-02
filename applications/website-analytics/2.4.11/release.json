@@ -1,0 +1,88 @@
+{
+  "application": "website-analytics",
+  "application_version": "2.4.11",
+  "previous_version": "2.4.10",
+  "manifest_sha256": "b6d46c5f8fe46d059714f87f1a5743a63b9d5e58ab968d39df115dcbd8aecfc3",
+  "required_panel_features": [
+    "analytics-session-lifecycle-v1",
+    "analytics-managed-client-address-v1",
+    "analytics-route-readiness-v1",
+    "analytics-navigation-order-v1",
+    "website-analytics-query-context-v1",
+    "website-analytics-period-comparison-v1",
+    "website-analytics-layout-heatmap-v1",
+    "website-analytics-geography-v1",
+    "website-analytics-session-activity-v1",
+    "website-analytics-campaign-attribution-v1",
+    "website-analytics-collection-exclusions-v1",
+    "website-analytics-advertising-v1",
+    "website-analytics-saved-funnels-v1",
+    "website-analytics-dashboard-v1"
+  ],
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.811-m808",
+  "programme_tag": "v0.1.0-dev.811-m808",
+  "source_commit": "0c3f0481f5c4a21685483b6a44d3bca4c1d50996",
+  "source_inputs_sha256": "445b1429c1362d6b68ca73319fcd8974cc9f07fa2960cf31129e1c799a2d28a5",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "application_catalogue_channel": "stable",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.811-m808-source.tar.gz",
+    "inputs_sha256": "445b1429c1362d6b68ca73319fcd8974cc9f07fa2960cf31129e1c799a2d28a5",
+    "sha256": "7ce017e53c4cb6ac27455a44f8b3f340b33c0fd106b350425ce7da876578f012",
+    "bytes": 14257799,
+    "source_files": 4474
+  },
+  "programme_archives": {
+    "amd64": {
+      "architecture": "amd64",
+      "archive": "panel-0.1.0-dev.811-m808-linux-amd64.tar.gz",
+      "bytes": 34127557,
+      "sha256": "f888ca55b4314af898ac3e545d3ceabe0b844177e4d2db1361562bf5373fc37b",
+      "inputs_sha256": "445b1429c1362d6b68ca73319fcd8974cc9f07fa2960cf31129e1c799a2d28a5"
+    },
+    "arm64": {
+      "architecture": "arm64",
+      "archive": "panel-0.1.0-dev.811-m808-linux-arm64.tar.gz",
+      "bytes": 31956510,
+      "sha256": "ecb060d41210e8d9ce0bc6bd8de328061c53768cea6c79ebf4ba64e421d575bb",
+      "inputs_sha256": "445b1429c1362d6b68ca73319fcd8974cc9f07fa2960cf31129e1c799a2d28a5"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "arm64": {
+      "install_job": "2cc264dfc2f1fa0056e5a0e8bacc9287",
+      "update_job": "ae1a8ec220416be4d826d35e1aaab5ee",
+      "dashboard_actual_site_views": [
+        6,
+        2
+      ],
+      "original_events_exclusions_advertising_and_funnels_preserved": true,
+      "profile_after_db_reopen": true
+    },
+    "amd64": {
+      "install_job": "9ec7e13fc18affccbfbd5099e5770c7f",
+      "update_job": "144b7517c704c0bf276781d00a032a25",
+      "dashboard_actual_site_views": [
+        6,
+        2
+      ],
+      "original_events_exclusions_advertising_and_funnels_preserved": true,
+      "profile_after_db_reopen": true
+    }
+  },
+  "isolated_arm64_chrome_dashboard": {
+    "browser": "Chrome",
+    "installed": "2.4.11",
+    "actualBrowserBeacons": 2,
+    "totalVisits": 8,
+    "fullscreen": true,
+    "desktopAndMobile": true,
+    "mobileTrendBarsWithinCard": true,
+    "automaticRefresh": true,
+    "pauseAndCloseStopRefresh": true,
+    "savedProfileReadback": true,
+    "oldTabsAvailable": true
+  },
+  "online_store_acceptance_pending": true
+}

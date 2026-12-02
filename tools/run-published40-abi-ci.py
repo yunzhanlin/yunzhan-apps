@@ -398,6 +398,9 @@ def main():
         '2.4.10': ('0.1.0-dev.804-m808', '532d0b50d309b65a663af866ecaff63d1b540f08',
                    '2c81f735a6a5ca242e46d72f4823d020d09fb5d73035aed2e0fc72fa678bed26',
                    13, 'website-analytics-saved-funnels-v1'),
+        '2.4.11': ('0.1.0-dev.811-m808', '0c3f0481f5c4a21685483b6a44d3bca4c1d50996',
+                   '445b1429c1362d6b68ca73319fcd8974cc9f07fa2960cf31129e1c799a2d28a5',
+                   14, 'website-analytics-dashboard-v1'),
     }
     if analytics['version'] in analytics_publications:
         panel_version, source_commit, input_digest, feature_count, added_feature = analytics_publications[analytics['version']]

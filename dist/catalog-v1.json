@@ -908,8 +908,8 @@
       "id": "website-analytics",
       "name": "网站分析 · Website Analytics",
       "category": "professional",
-      "version": "2.4.10",
-      "summary": "浏览器网站分析，按站点保存秒级转化漏斗并查看流量、会话、热图、回看、五项 UTM 和广告落地页，支持全局采集排除。",
+      "version": "2.4.11",
+      "summary": "浏览器网站分析，支持按站点保存访问大屏和秒级转化漏斗，查看流量、会话、热图、回看、UTM 广告，并支持全局采集排除。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "panel-module",
@@ -927,10 +927,10 @@
         "显式SPA就绪耗时；旧标识、后台、超时及重复调用拒绝",
         "按站点隔离的客户端连接地址摘要、来源覆盖率和独立限额",
         "全局按 URI、Host 和已核实 IP 排除后续事件及会话画面",
-        "站点和时段隔离的统计与导出、对比、热图、地理、回看、UTM 广告与落地页"
+        "站点和时段隔离的统计与导出、对比、热图、地理、回看、UTM 广告与落地页、带定时刷新的访问大屏"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/website-analytics/2.4.10/manifest.json",
-      "sha256": "f73c074f4b122d884628ad43104b17b67e90a4fd11660db305beff93b9068554"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/website-analytics/2.4.11/manifest.json",
+      "sha256": "b6d46c5f8fe46d059714f87f1a5743a63b9d5e58ab968d39df115dcbd8aecfc3"
     },
     {
       "id": "website-statistics-v2",
