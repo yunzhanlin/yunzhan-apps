@@ -1002,8 +1002,8 @@
       "id": "website-analytics",
       "name": "网站分析 · Website Analytics",
       "category": "professional",
-      "version": "2.4.10",
-      "summary": "浏览器网站分析，按站点保存秒级转化漏斗并查看流量、会话、热图、回看、五项 UTM 和广告落地页，支持全局采集排除。",
+      "version": "2.4.11",
+      "summary": "浏览器网站分析，支持按站点保存访问大屏和秒级转化漏斗，查看流量、会话、热图、回看、UTM 广告，并支持全局采集排除。",
       "stage": "ready",
       "risk": "maintained",
       "delivery": {
@@ -1036,7 +1036,7 @@
         "显式SPA就绪耗时；旧标识、后台、超时及重复调用拒绝",
         "按站点隔离的客户端连接地址摘要、来源覆盖率和独立限额",
         "全局按 URI、Host 和已核实 IP 排除后续事件及会话画面",
-        "站点和时段隔离的统计与导出、对比、热图、地理、回看、UTM 广告与落地页"
+        "站点和时段隔离的统计与导出、对比、热图、地理、回看、UTM 广告与落地页、带定时刷新的访问大屏"
       ],
       "required_panel_features": [
         "analytics-session-lifecycle-v1",
@@ -1051,7 +1051,8 @@
         "website-analytics-campaign-attribution-v1",
         "website-analytics-collection-exclusions-v1",
         "website-analytics-advertising-v1",
-        "website-analytics-saved-funnels-v1"
+        "website-analytics-saved-funnels-v1",
+        "website-analytics-dashboard-v1"
       ],
       "health": {
         "probe": "panel-api",
