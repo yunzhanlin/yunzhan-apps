@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "file-monitor",
+  "name": "File monitor",
+  "category": "professional",
+  "version": "1.4.4",
+  "summary": "分页管理网站监控策略，可逐站暂停和恢复。定时扫描分批轮转，实时监听按目录容量纳入策略，保留原签名基线、事件快照与推送记录。",
+  "stage": "ready",
+  "risk": "privileged",
+  "delivery": {
+    "provider": "panel-module",
+    "target": "file-monitor",
+    "manage_route": "app-modules"
+  },
+  "compatibility": {
+    "os": [
+      "debian-12",
+      "debian-13",
+      "ubuntu-22.04",
+      "ubuntu-24.04",
+      "ubuntu-26.04"
+    ],
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  "capabilities": [
+    "哈希检查点与变更检测",
+    "权限变化",
+    "排除规则",
+    "Linux inotify 实时监控",
+    "动态目录与溢出补查",
+    "监听状态与资源降级",
+    "365 天有界历史和实时事件快照分页",
+    "按网站暂停恢复与执行历史",
+    "签名 Webhook 脱敏推送",
+    "持久推送队列、退避重试与实际送达记录",
+    "监控策略只读分页",
+    "定时策略分批轮转"
+  ],
+  "health": {
+    "probe": "panel-api",
+    "target": "/api/app-modules/file-monitor"
+  },
+  "uninstall": {
+    "preserve_data": true,
+    "reference_check": true
+  },
+  "required_panel_features": [
+    "file-monitor-policy-workspace-v1",
+    "file-monitor-event-snapshot-v1",
+    "file-monitor-policy-pagination-v1"
+  ]
+}

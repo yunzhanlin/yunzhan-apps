@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T22:23:34Z",
+  "generated_at": "2026-12-02T16:16:25Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
@@ -208,16 +208,15 @@
       "id": "file-monitor",
       "name": "File monitor",
       "category": "professional",
-      "version": "1.4.3",
-      "summary": "Linux inotify 实时监控网站文件变化，可按网站暂停和恢复监控。翻页期间固定本次事件范围，保留裁剪时提示重新读取。原签名基线、历史和推送记录继续保留。",
+      "version": "1.4.4",
+      "summary": "分页管理网站监控策略，可逐站暂停和恢复。定时扫描分批轮转，实时监听按目录容量纳入策略，保留原签名基线、事件快照与推送记录。",
       "stage": "ready",
       "risk": "privileged",
       "provider": "panel-module",
       "target": "file-monitor",
       "manage_route": "app-modules",
       "capabilities": [
-        "哈希检查点",
-        "变更检测",
+        "哈希检查点与变更检测",
         "权限变化",
         "排除规则",
         "Linux inotify 实时监控",
@@ -226,11 +225,12 @@
         "365 天有界历史和实时事件快照分页",
         "按网站暂停恢复与执行历史",
         "签名 Webhook 脱敏推送",
-        "持久队列与退避重试",
-        "实际送达记录"
+        "持久推送队列、退避重试与实际送达记录",
+        "监控策略只读分页",
+        "定时策略分批轮转"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/file-monitor/1.4.3/manifest.json",
-      "sha256": "39e3dfd30cc36174a18900bc1454d48ab271578bda1382100513b9c6a9d476d4"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/file-monitor/1.4.4/manifest.json",
+      "sha256": "7cedd4efe27b550293da4ad07d4e50eca2fa3ee37139541fd809d75d4787da5a"
     },
     {
       "id": "files-sync",

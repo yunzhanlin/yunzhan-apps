@@ -1,0 +1,93 @@
+{
+  "application": "file-monitor",
+  "application_version": "1.4.4",
+  "previous_version": "1.4.3",
+  "manifest_sha256": "7cedd4efe27b550293da4ad07d4e50eca2fa3ee37139541fd809d75d4787da5a",
+  "required_panel_features": [
+    "file-monitor-policy-workspace-v1",
+    "file-monitor-event-snapshot-v1",
+    "file-monitor-policy-pagination-v1"
+  ],
+  "application_catalogue_channel": "stable",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.830-m808",
+  "programme_tag": "v0.1.0-dev.830-m808",
+  "source_commit": "e9da4cb5326baf15820e6a4750a943e0de419975",
+  "source_inputs_sha256": "f6c99fc4946f324e8f7a70a386edc049361a448797ebd7e0b9b84f5ffd65ec75",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.830-m808-source.tar.gz",
+    "sha256": "560ab6df87ed39a75a04f69fe2e829cf35e1bd6daffc3e28f9dfcfc2fb25f65c",
+    "bytes": 14291304,
+    "inputs_sha256": "f6c99fc4946f324e8f7a70a386edc049361a448797ebd7e0b9b84f5ffd65ec75",
+    "source_files": 4492
+  },
+  "programme_archives": {
+    "amd64": {
+      "architecture": "amd64",
+      "archive": "panel-0.1.0-dev.830-m808-linux-amd64.tar.gz",
+      "bytes": 34206590,
+      "sha256": "29ce46775ba18abac410fee7051606e62bf670cce0df8fd5212464f01e05820f",
+      "inputs_sha256": "f6c99fc4946f324e8f7a70a386edc049361a448797ebd7e0b9b84f5ffd65ec75"
+    },
+    "arm64": {
+      "architecture": "arm64",
+      "archive": "panel-0.1.0-dev.830-m808-linux-arm64.tar.gz",
+      "bytes": 32033723,
+      "sha256": "3bedbec5f7ac30e9021a7827004d9232bd90ca4e929a9c46018b7b445a125439",
+      "inputs_sha256": "f6c99fc4946f324e8f7a70a386edc049361a448797ebd7e0b9b84f5ffd65ec75"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "arm64": {
+      "install_job": "08f51c81cf8fb9cdb704f8e2b6bc4df6",
+      "update_job": "d199f8da70c0d328343701c9cdf6fbd5",
+      "preserved_baselines": 100,
+      "preserved_event_batches": 21,
+      "normal_policy_101_creation": true,
+      "actual_inotify": true,
+      "active_catalog_contracts_verified": 40
+    },
+    "amd64": {
+      "install_job": "431fad89c92204349cef724397ab01b2",
+      "update_job": "25dc0c3c1616b359d42af75cf90acc51",
+      "preserved_baselines": 100,
+      "preserved_event_batches": 21,
+      "normal_policy_101_creation": true,
+      "actual_inotify": true,
+      "active_catalog_contracts_verified": 40
+    }
+  },
+  "isolated_native_signed_store_upgrade_from_1_4_1": {
+    "arm64": {
+      "install_job": "a5cea4e1fe2966abba303e3d1624e56a",
+      "update_job": "a8cbed2d2c9db7df40cfea82052f1fe3",
+      "preserved_baselines": 100,
+      "preserved_event_batches": 21,
+      "normal_policy_101_creation": true,
+      "actual_inotify": true,
+      "active_catalog_contracts_verified": 40
+    },
+    "amd64": {
+      "install_job": "1cada018e3a7a1aa4de8f081cd2ccd2f",
+      "update_job": "7a63be4ba4859489f6d228a436e7c7a9",
+      "preserved_baselines": 100,
+      "preserved_event_batches": 21,
+      "normal_policy_101_creation": true,
+      "actual_inotify": true,
+      "active_catalog_contracts_verified": 40
+    }
+  },
+  "isolated_packaged_browser": {
+    "installed": "1.4.4",
+    "firstPage": 50,
+    "secondPage": 50,
+    "lastPage": 1,
+    "total": 101,
+    "realPauseResume": true,
+    "lastPolicyRevision": 3,
+    "desktopAndMobile": true,
+    "packagedWeb": true
+  },
+  "online_store_acceptance_pending": true
+}

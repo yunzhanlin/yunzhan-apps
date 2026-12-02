@@ -20,3 +20,18 @@ test('file monitor snapshot release retains the existing policy and safe uninsta
     {...next, health:{...next.health,target:'/api/app-modules/site-diagnosis'}},
   ]) assert(validateManifest(wrong).length);
 });
+
+test('file monitor policy pagination explicitly requires the matching panel handler', () => {
+  const previous = manifest('1.4.3');
+  const next = JSON.parse(readFileSync(new URL('../applications/file-monitor/1.4.4/manifest.json', import.meta.url)));
+  assert.deepEqual(next.required_panel_features, [...previous.required_panel_features, 'file-monitor-policy-pagination-v1']);
+  for (const field of ['compatibility', 'delivery', 'health', 'uninstall']) assert.deepEqual(next[field], previous[field]);
+  assert.deepEqual(validateManifest(previous), []);
+  assert.deepEqual(validateManifest(next), []);
+  for (const invalid of [
+    {...previous, required_panel_features:next.required_panel_features},
+    {...next, required_panel_features:previous.required_panel_features},
+    {...next, version:'1.4.4-preview'},
+    {...next, id:'site-diagnosis'},
+  ]) assert(validateManifest(invalid).length);
+});
