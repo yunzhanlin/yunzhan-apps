@@ -83,8 +83,8 @@
       "id": "daily-report",
       "name": "每日运维报告",
       "category": "professional",
-      "version": "1.4.3",
-      "summary": "按所选时区保存运维日报，按起止日期查看历史和核验导出 JSON。支持独立邮件与 Webhook 配置、加密凭据、持久队列和实际发送记录。",
+      "version": "1.4.4",
+      "summary": "按所选时区生成和归档日报。可设置单位抬头，新报告及导出的 JSON 会保存生成时的抬头。支持历史日期筛选、独立邮件和 Webhook、持久送达队列。",
       "stage": "ready",
       "risk": "maintained",
       "provider": "panel-module",
@@ -96,7 +96,7 @@
         "证书到期检查",
         "按时区和当地时间生成",
         "历史日报日期范围与分页",
-        "核验后 JSON 导出",
+        "按生成时的单位抬头归档并核验导出 JSON",
         "推送通道配置入口",
         "TLS/STARTTLS SMTP",
         "签名 Webhook",
@@ -104,8 +104,8 @@
         "失败重试与送达记录",
         "窄屏网页管理"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/daily-report/1.4.3/manifest.json",
-      "sha256": "8b745a0cc828efef2cce4340dfe108ceb70e67e754107c7041d1de438783f90c"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/main/dist/apps/daily-report/1.4.4/manifest.json",
+      "sha256": "de6a95fdb42bd830e83e94baa00aef89476e5a98dcdd1853bfaae9a18d9eb425"
     },
     {
       "id": "disk-analysis",
