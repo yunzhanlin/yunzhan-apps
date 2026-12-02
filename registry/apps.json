@@ -1758,8 +1758,8 @@
       "id": "file-monitor",
       "name": "File monitor",
       "category": "professional",
-      "version": "1.4.5",
-      "summary": "核对签名基线和当前文件后，可逐个恢复缺失或修改的已备份文件，并保留被替换内容。支持策略分页、实时事件、补查与签名通知。",
+      "version": "1.4.6",
+      "summary": "核对签名基线后可恢复单个文件；保留被替换内容，并可凭签名记录撤销上次恢复。支持实时事件、定时补查与签名推送。",
       "stage": "ready",
       "risk": "privileged",
       "delivery": {
@@ -1782,7 +1782,7 @@
       },
       "capabilities": [
         "哈希检查点与变更检测",
-        "权限变化与签名基线单文件恢复",
+        "权限变化、签名基线恢复及撤销",
         "排除规则",
         "Linux inotify 实时监控",
         "动态目录与溢出补查",
@@ -1806,7 +1806,8 @@
         "file-monitor-policy-workspace-v1",
         "file-monitor-event-snapshot-v1",
         "file-monitor-policy-pagination-v1",
-        "file-monitor-baseline-restore-v1"
+        "file-monitor-baseline-restore-v1",
+        "file-monitor-restore-undo-v1"
       ]
     },
     {
