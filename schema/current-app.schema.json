@@ -177,6 +177,7 @@
           "redis-aof-transaction-replay-v1",
           "daily-report-schedule-v1",
           "daily-report-outbound-workspace-v1",
+          "daily-report-archive-date-range-v1",
           "task-openssh-inventory-v1",
           "disk-host-cancel-seal-v1",
           "pure-ftpd-transfer-history-v1",
@@ -1302,6 +1303,20 @@
                     "const": [
                       "daily-report-schedule-v1",
                       "daily-report-outbound-workspace-v1"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "version": {
+                    "const": "1.4.3"
+                  },
+                  "required_panel_features": {
+                    "const": [
+                      "daily-report-schedule-v1",
+                      "daily-report-outbound-workspace-v1",
+                      "daily-report-archive-date-range-v1"
                     ]
                   }
                 }
@@ -4447,7 +4462,8 @@
                 "contains": {
                   "enum": [
                     "daily-report-schedule-v1",
-                    "daily-report-outbound-workspace-v1"
+                    "daily-report-outbound-workspace-v1",
+                    "daily-report-archive-date-range-v1"
                   ]
                 }
               }
@@ -4502,6 +4518,20 @@
                 "const": [
                   "daily-report-schedule-v1",
                   "daily-report-outbound-workspace-v1"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "version": {
+                "const": "1.4.3"
+              },
+              "required_panel_features": {
+                "const": [
+                  "daily-report-schedule-v1",
+                  "daily-report-outbound-workspace-v1",
+                  "daily-report-archive-date-range-v1"
                 ]
               }
             }
