@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {validatePublishedManifest}from '../tools/build.mjs';
 import {validateManifest as historical}from '../tools/lib.mjs';
-import {dailyScheduleFeature,dailyWorkspaceFeature,dailyArchiveDateFeature}from '../tools/daily-report-contract.mjs';
+import {dailyScheduleFeature,dailyWorkspaceFeature,dailyArchiveDateFeature,dailyHeadingFeature}from '../tools/daily-report-contract.mjs';
 const app=JSON.parse(fs.readFileSync(new URL('../dist/apps/daily-report/1.4.2/manifest.json',import.meta.url)));
 test('published Daily142 requires exactly the real schedule and outbound workspace handlers',()=>{
  assert.equal(app.version,'1.4.2');assert.deepEqual(app.required_panel_features,[dailyScheduleFeature,dailyWorkspaceFeature]);assert.deepEqual(validatePublishedManifest(app),[]);assert(historical(app).length>0);
@@ -23,7 +23,7 @@ test('current schema retains historical features and exact ordered Daily revisio
 });
 
 test('Daily143 binds date filtering and both existing capabilities',()=>{
- const next=JSON.parse(fs.readFileSync(new URL('../registry/apps.json',import.meta.url))).apps.find(a=>a.id==='daily-report');
+ const next=JSON.parse(fs.readFileSync(new URL('../dist/apps/daily-report/1.4.3/manifest.json',import.meta.url)));
  assert.equal(next.version,'1.4.3');
  assert.deepEqual(next.required_panel_features,[...app.required_panel_features,dailyArchiveDateFeature]);
  assert.deepEqual(validatePublishedManifest(next),[]);
@@ -32,4 +32,14 @@ test('Daily143 binds date filtering and both existing capabilities',()=>{
   {...next,required_panel_features:app.required_panel_features},
   {...app,required_panel_features:next.required_panel_features}
  ])assert(validatePublishedManifest(altered).length>0);
+});
+
+test('Daily144 requires heading support without replacing signed Daily143',()=>{
+ const previous=JSON.parse(fs.readFileSync(new URL('../dist/apps/daily-report/1.4.3/manifest.json',import.meta.url)));
+ const next=JSON.parse(fs.readFileSync(new URL('../registry/apps.json',import.meta.url))).apps.find(a=>a.id==='daily-report');
+ assert.equal(next.version,'1.4.4');
+ assert.deepEqual(next.required_panel_features,[...previous.required_panel_features,dailyHeadingFeature]);
+ assert.deepEqual(validatePublishedManifest(next),[]);
+ assert(validatePublishedManifest({...next,required_panel_features:previous.required_panel_features}).length>0);
+ assert(validatePublishedManifest({...previous,required_panel_features:next.required_panel_features}).length>0);
 });

@@ -452,6 +452,23 @@ def main():
         assert sha(manifest) == record['manifest_sha256'] == entry['sha256']
         assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
             'disk-inode-usage-v1', 'disk-host-jobs-v1', 'disk-host-cancel-seal-v1', 'disk-host-file-age-v1']
+    if daily['version'] == '1.4.4':
+        release_root = ROOT / 'applications/daily-report/1.4.4'
+        record = json.loads((release_root / 'release.json').read_bytes())
+        assert record['application'] == daily['id'] and record['application_version'] == daily['version']
+        assert record['panel_version'] == '0.1.0-dev.807-m808'
+        assert record['source_commit'] == '6dfe12e1805523930af6860b3c14de75cc5da294'
+        assert record['source_inputs_sha256'] == '39b2902d924ed899249d2e2e1361e19433923ec1eed0bfdb5cecf83662c17b45'
+        assert record['complete_source_archive']['inputs_sha256'] == record['source_inputs_sha256']
+        assert all(asset['inputs_sha256'] == record['source_inputs_sha256'] for asset in record['programme_archives'].values())
+        signed = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        entry = next(item for item in signed['apps'] if item['id'] == daily['id'])
+        manifest = (ROOT / 'dist/apps/daily-report/1.4.4/manifest.json').read_bytes()
+        assert manifest == (release_root / 'manifest.json').read_bytes()
+        assert sha(manifest) == entry['sha256'] == record['manifest_sha256']
+        assert json.loads(manifest)['required_panel_features'] == record['required_panel_features'] == [
+            'daily-report-schedule-v1', 'daily-report-outbound-workspace-v1',
+            'daily-report-archive-date-range-v1', 'daily-report-heading-v1']
     assert record['programme_repository'] == REPOSITORY
     version = record['panel_version']
     assert re.fullmatch(r'0\.1\.0-dev\.[1-9][0-9]*-m808', version)
