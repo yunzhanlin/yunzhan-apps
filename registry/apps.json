@@ -1070,7 +1070,7 @@
       "id": "files-sync",
       "name": "Files Sync",
       "category": "professional",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "summary": "支持本机和跨服务器增量同步、定时计划、冲突保留和远端归档。可建立仅 root 可读取的本机独立副本。服务中断后可离线核对并保留原片段及回执，已有备份记录可继续读取。",
       "stage": "ready",
       "risk": "privileged",
@@ -1093,7 +1093,7 @@
         ]
       },
       "capabilities": [
-        "本机与跨服务器实时、定时及手动增量同步；冲突保留，变化序号和降级补查",
+        "本机与跨服务器实时、定时及手动增量同步；按已保存计划预览复制和冲突，保留冲突、变化序号及降级补查",
         "固定 IP、独立核实 SSH 公钥、加密凭据和受限非 root SFTP；不执行远端命令",
         "独立连接与计划修订、后台原任务、取消及显式恢复，终态归档保留证据",
         "实际远端事务和逻辑容量核对，完整摘要与精确确认的受控归档，不自动删除",
@@ -1116,7 +1116,8 @@
       },
       "required_panel_features": [
         "files-sync-root-independent-backup-v1",
-        "files-sync-unpublished-retention-v1"
+        "files-sync-unpublished-retention-v1",
+        "files-sync-saved-plan-preview-v1"
       ]
     },
     {

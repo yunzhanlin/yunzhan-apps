@@ -1,0 +1,69 @@
+{
+  "application": "files-sync",
+  "application_version": "2.0.3",
+  "previous_version": "1.9.0",
+  "manifest_sha256": "ba70a2d26ac0c81f0f6ea3bde256a73f6951ece71cd1daca9eeacfdbabd5be4f",
+  "required_panel_features": [
+    "files-sync-root-independent-backup-v1",
+    "files-sync-unpublished-retention-v1",
+    "files-sync-saved-plan-preview-v1"
+  ],
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.829-m808",
+  "programme_tag": "v0.1.0-dev.829-m808",
+  "source_commit": "dad4b05eef1addda9bc9d0a911297eb3161f0503",
+  "source_inputs_sha256": "71b6c2dce688e7b8c76cfba19ee8b86fd1b9bf0735d10ac6740025f9ae159ba3",
+  "application_catalogue_channel": "stable",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.829-m808-source.tar.gz",
+    "inputs_sha256": "71b6c2dce688e7b8c76cfba19ee8b86fd1b9bf0735d10ac6740025f9ae159ba3",
+    "sha256": "68e6ece18a71180073b92c9f55689080ae70206c0c51d3209b67efc9ea1faee1",
+    "bytes": 14288263,
+    "source_files": 4488
+  },
+  "programme_archives": {
+    "amd64": {
+      "architecture": "amd64",
+      "archive": "panel-0.1.0-dev.829-m808-linux-amd64.tar.gz",
+      "bytes": 34194866,
+      "sha256": "185a7434d72519e0b83ed45035e5b38068e04939deb2ce34bb7ce44b2d846c69",
+      "inputs_sha256": "71b6c2dce688e7b8c76cfba19ee8b86fd1b9bf0735d10ac6740025f9ae159ba3"
+    },
+    "arm64": {
+      "architecture": "arm64",
+      "archive": "panel-0.1.0-dev.829-m808-linux-arm64.tar.gz",
+      "bytes": 32018413,
+      "sha256": "d861018108d452638d47d4efed88dddc79c1cca8f7a8653c60f2c53ed862571c",
+      "inputs_sha256": "71b6c2dce688e7b8c76cfba19ee8b86fd1b9bf0735d10ac6740025f9ae159ba3"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "amd64": {
+      "install_job": "6fda292c4d12e5391ed8283f5912e972",
+      "update_job": "729e3406560a6a0d2b2bc739597752a2",
+      "no_preview_writes": true,
+      "saved_plan_execution_matches_preview": true,
+      "original_conflict_and_exclusions_preserved": true
+    },
+    "arm64": {
+      "install_job": "2fbffa36b7865f604c90b218a8ec83a6",
+      "update_job": "0936ec72d2fef84949b82ac97c258744",
+      "no_preview_writes": true,
+      "saved_plan_execution_matches_preview": true,
+      "original_conflict_and_exclusions_preserved": true
+    }
+  },
+  "isolated_chrome_preview_without_execution": {
+    "appVersion": "2.0.3",
+    "browser": "Chrome",
+    "plan": "original-daily-plan",
+    "revision": 1,
+    "copyCount": 1,
+    "conflictCount": 1,
+    "desktopAndMobile": true,
+    "planListRetained": true,
+    "noRunPlanPost": true
+  },
+  "online_store_acceptance_pending": true
+}
