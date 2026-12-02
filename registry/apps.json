@@ -1977,8 +1977,8 @@
       "id": "nfs-manager",
       "name": "NFS Manager",
       "category": "professional",
-      "version": "1.3.4",
-      "summary": "NFSv4 网站导出、身份映射、双栈挂载与事务恢复。商店更新先验证运行中服务的新配置，再记录新版回执；失败时恢复原配置。",
+      "version": "1.3.5",
+      "summary": "NFSv4 网站导出、身份映射和双栈挂载。分别核对挂载点与文件系统的实际权限，权限不符时保留挂载和记录；商店更新延续配置恢复保护。",
       "stage": "ready",
       "risk": "privileged",
       "delivery": {
@@ -2005,7 +2005,7 @@
         "只读与确认后的读写共享",
         "客户端 CIDR 与网站身份映射",
         "IPv4/IPv6 自定义端口",
-        "安全挂载、外部挂载不接管与目录身份核对",
+        "实际挂载身份、读写权限与外部挂载保护",
         "独立入口与有序开机恢复",
         "修订保护与失败回滚",
         "独立挂载工具与原 RPC 服务保留",
@@ -2025,7 +2025,8 @@
         "nfs-site-archive-preflight-v1",
         "nfs-fixed-service-entry-v1",
         "nfs-native-client-config-v1",
-        "nfs-native-store-update-v1"
+        "nfs-native-store-update-v1",
+        "nfs-kernel-mount-mode-v1"
       ]
     }
   ]

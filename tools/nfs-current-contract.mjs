@@ -2,6 +2,7 @@ import {canonical, validateManifest as historicalValidate} from './lib.mjs';
 
 export const nfsCurrentFeatures=['nfs-site-archive-preflight-v1','nfs-fixed-service-entry-v1','nfs-native-client-config-v1'];
 const nfsStoreUpdateFeatures=[...nfsCurrentFeatures,'nfs-native-store-update-v1'];
+const nfsKernelMountModeFeatures=[...nfsStoreUpdateFeatures,'nfs-kernel-mount-mode-v1'];
 const historicalVersions=new Set(['1.0','1.0-compat1','1.1.0','1.2.0','1.3.0','1.3.1','1.3.2']);
 const allowed=new Set(['schema_version','id','name','category','version','summary','stage','risk','delivery','compatibility','capabilities','health','uninstall','required_panel_features']);
 const required={
@@ -13,7 +14,7 @@ const required={
 };
 
 export function nfsCurrentErrors(app){
-  const requested=Array.isArray(app?.required_panel_features)&&app.required_panel_features.some(feature=>feature===nfsCurrentFeatures[1]||feature===nfsStoreUpdateFeatures.at(-1));
+  const requested=Array.isArray(app?.required_panel_features)&&app.required_panel_features.some(feature=>feature===nfsCurrentFeatures[1]||feature===nfsStoreUpdateFeatures.at(-1)||feature===nfsKernelMountModeFeatures.at(-1));
   if(!requested&&app?.id!=='nfs-manager'&&app?.delivery?.target!=='nfs-manager')return null;
   if(!requested&&app?.id==='nfs-manager'&&historicalVersions.has(app.version))return null;
   const {required_panel_features,...base}=app;
@@ -22,7 +23,9 @@ export function nfsCurrentErrors(app){
   // independently bind the new version, native routes and all three handlers.
   const errors=historicalValidate({...base,version:'1.3.1'});
   if(Object.keys(app).some(key=>!allowed.has(key)))errors.push('unknown NFS manifest field');
-  const contract=app.version==='1.3.4'?{...required,version:'1.3.4',required_panel_features:nfsStoreUpdateFeatures}:required;
+  let contract=required;
+  if(app.version==='1.3.4')contract={...required,version:app.version,required_panel_features:nfsStoreUpdateFeatures};
+  if(app.version==='1.3.5')contract={...required,version:app.version,required_panel_features:nfsKernelMountModeFeatures};
   for(const[key,value]of Object.entries(contract)){
     if(canonical(app[key])!==canonical(value))errors.push('NFS requires the exact release '+key);
   }

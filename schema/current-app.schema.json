@@ -223,7 +223,8 @@
           "platform-host-alert-lifecycle-v1",
           "file-monitor-baseline-restore-v1",
           "file-monitor-restore-undo-v1",
-          "docker-volume-references-v1"
+          "docker-volume-references-v1",
+          "nfs-kernel-mount-mode-v1"
         ]
       }
     },
@@ -1652,6 +1653,104 @@
                   "nfs-fixed-service-entry-v1",
                   "nfs-native-client-config-v1",
                   "nfs-native-store-update-v1"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "rule_feeds"
+                  ]
+                },
+                {
+                  "required": [
+                    "rule_data_channel"
+                  ]
+                },
+                {
+                  "required": [
+                    "geo_data_channel"
+                  ]
+                },
+                {
+                  "required": [
+                    "country_data_channel"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "id",
+              "version",
+              "stage",
+              "category",
+              "risk",
+              "delivery",
+              "compatibility",
+              "health",
+              "uninstall",
+              "required_panel_features"
+            ],
+            "properties": {
+              "id": {
+                "const": "nfs-manager"
+              },
+              "version": {
+                "const": "1.3.5"
+              },
+              "stage": {
+                "const": "ready"
+              },
+              "category": {
+                "const": "professional"
+              },
+              "risk": {
+                "const": "privileged"
+              },
+              "delivery": {
+                "const": {
+                  "provider": "panel-module",
+                  "target": "nfs-manager",
+                  "manage_route": "app-modules"
+                }
+              },
+              "compatibility": {
+                "const": {
+                  "os": [
+                    "debian-12",
+                    "debian-13",
+                    "ubuntu-22.04",
+                    "ubuntu-24.04",
+                    "ubuntu-26.04"
+                  ],
+                  "architectures": [
+                    "amd64",
+                    "arm64"
+                  ]
+                }
+              },
+              "health": {
+                "const": {
+                  "probe": "panel-api",
+                  "target": "/api/app-modules/nfs-manager"
+                }
+              },
+              "uninstall": {
+                "const": {
+                  "preserve_data": true,
+                  "reference_check": true
+                }
+              },
+              "required_panel_features": {
+                "const": [
+                  "nfs-site-archive-preflight-v1",
+                  "nfs-fixed-service-entry-v1",
+                  "nfs-native-client-config-v1",
+                  "nfs-native-store-update-v1",
+                  "nfs-kernel-mount-mode-v1"
                 ]
               }
             },
@@ -5993,7 +6092,10 @@
                 "const": "nfs-manager"
               },
               "version": {
-                "const": "1.3.4"
+                "enum": [
+                  "1.3.4",
+                  "1.3.5"
+                ]
               }
             }
           },
@@ -6004,7 +6106,10 @@
             "properties": {
               "required_panel_features": {
                 "contains": {
-                  "const": "nfs-native-store-update-v1"
+                  "enum": [
+                    "nfs-native-store-update-v1",
+                    "nfs-kernel-mount-mode-v1"
+                  ]
                 }
               }
             }
@@ -6027,9 +6132,6 @@
         "properties": {
           "id": {
             "const": "nfs-manager"
-          },
-          "version": {
-            "const": "1.3.4"
           },
           "stage": {
             "const": "ready"
@@ -6073,14 +6175,6 @@
               "preserve_data": true,
               "reference_check": true
             }
-          },
-          "required_panel_features": {
-            "const": [
-              "nfs-site-archive-preflight-v1",
-              "nfs-fixed-service-entry-v1",
-              "nfs-native-client-config-v1",
-              "nfs-native-store-update-v1"
-            ]
           }
         },
         "not": {
@@ -6106,7 +6200,40 @@
               ]
             }
           ]
-        }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "version": {
+                "const": "1.3.4"
+              },
+              "required_panel_features": {
+                "const": [
+                  "nfs-site-archive-preflight-v1",
+                  "nfs-fixed-service-entry-v1",
+                  "nfs-native-client-config-v1",
+                  "nfs-native-store-update-v1"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "version": {
+                "const": "1.3.5"
+              },
+              "required_panel_features": {
+                "const": [
+                  "nfs-site-archive-preflight-v1",
+                  "nfs-fixed-service-entry-v1",
+                  "nfs-native-client-config-v1",
+                  "nfs-native-store-update-v1",
+                  "nfs-kernel-mount-mode-v1"
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     {
