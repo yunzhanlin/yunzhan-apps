@@ -1907,8 +1907,8 @@
       "id": "platform-ops",
       "name": "Platform Ops",
       "category": "professional",
-      "version": "1.3.2",
-      "summary": "登记主机的 CPU、内存和磁盘告警，支持持续阈值、恢复和分页历史。沿用多主机 HTTPS 健康读取、独立授权和批量 Nginx 配置检查。",
+      "version": "1.3.3",
+      "summary": "登记主机的 CPU、内存、磁盘及 1、5、15 分钟 Linux 平均负载告警。支持持续阈值、恢复和分页历史，保留 HTTPS 健康读取、原有独立授权和批量 Nginx 配置检查。",
       "stage": "ready",
       "risk": "privileged",
       "delivery": {
@@ -1939,14 +1939,15 @@
         "主机级受控重载提交",
         "逐台原生回执与执行历史",
         "未知状态只读核对",
-        "按主机设置 CPU、内存和磁盘告警",
+        "CPU、内存、磁盘利用率和 1、5、15 分钟 Linux 平均负载规则",
         "HTTPS 持续越限及恢复判断",
         "告警历史与站内及签名通知"
       ],
       "required_panel_features": [
         "platform-maintenance-v1",
         "platform-maintenance-fleet-check-v1",
-        "platform-resource-alerts-v1"
+        "platform-resource-alerts-v1",
+        "platform-load-alerts-v1"
       ],
       "health": {
         "probe": "panel-api",
