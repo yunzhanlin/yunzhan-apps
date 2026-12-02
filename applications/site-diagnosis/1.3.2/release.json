@@ -1,0 +1,55 @@
+{
+  "application": "site-diagnosis",
+  "application_version": "1.3.2",
+  "previous_version": "1.3.1",
+  "manifest_sha256": "22e5af73026b664556b254c4933daffc47fbb31c4adb0e0e9b7b1eac354d1dcf",
+  "required_panel_features": [
+    "site-diagnosis-apache-v1",
+    "site-diagnosis-history-v1"
+  ],
+  "programme_repository": "yunzhanlin/yzpanel",
+  "panel_version": "0.1.0-dev.810-m808",
+  "programme_tag": "v0.1.0-dev.810-m808",
+  "source_commit": "9ea6216e8353ed695e1ff3e5a87ebd47c09b0c6a",
+  "source_inputs_sha256": "e03953906f3928a5c6178e8c77ba1b1ff289104c3fa65846d11f2066916640cb",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "application_catalogue_channel": "stable",
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.810-m808-source.tar.gz",
+    "inputs_sha256": "e03953906f3928a5c6178e8c77ba1b1ff289104c3fa65846d11f2066916640cb",
+    "sha256": "e0b3a6577cacaabbbddb4295905afaaff9aae7fe5d4783656f6bef254576b7b0",
+    "bytes": 14251835,
+    "source_files": 4471
+  },
+  "programme_archives": {
+    "amd64": {
+      "archive": "panel-0.1.0-dev.810-m808-linux-amd64.tar.gz",
+      "bytes": 34115917,
+      "sha256": "eb392dc84aaa4e351dee84229ba4e1ab0e508dbc5823a4a6d40ab4be14cd9a9a",
+      "inputs_sha256": "e03953906f3928a5c6178e8c77ba1b1ff289104c3fa65846d11f2066916640cb"
+    },
+    "arm64": {
+      "archive": "panel-0.1.0-dev.810-m808-linux-arm64.tar.gz",
+      "bytes": 31946702,
+      "sha256": "7e5bfc695a79d63b48769c74ad776891c4a75615ddedb5b4f783b8ad3c013384",
+      "inputs_sha256": "e03953906f3928a5c6178e8c77ba1b1ff289104c3fa65846d11f2066916640cb"
+    }
+  },
+  "isolated_native_signed_store_upgrade": {
+    "arm64": {
+      "install_job": "c3361eb3fbcfe48fe24150adda7f8ad2",
+      "update_job": "4bd04dbb39d05fca79ff6b5070bd132d",
+      "signed_131_to_132_upgrade": true,
+      "actual_ingress_http_200_404_and_original_reports_verified": true
+    },
+    "amd64": {
+      "install_job": "e0d8c71e193adc9169602ca37fecbac5",
+      "update_job": "1b61f1a78aeb4a9c7c2d7e71b400aa98",
+      "signed_131_to_132_upgrade": true,
+      "actual_ingress_http_200_404_and_original_reports_verified": true
+    }
+  },
+  "isolated_arm64_chrome_filtered_history_and_exports": true,
+  "isolated_arm64_chrome_single_archive_delete": true,
+  "online_store_acceptance_pending": true
+}
