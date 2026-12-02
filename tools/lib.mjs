@@ -144,6 +144,7 @@ export function validateManifest(app) {
   }
   if (!Array.isArray(app.capabilities) || app.capabilities.length < 1 || app.capabilities.length > 12) errors.push("invalid capabilities");
   const requirements=app.required_panel_features;
+  const networkIDSArchive = "network-ids-independent-archive-v1";
   const filesSyncFeatures = ["files-sync-root-independent-backup-v1", "files-sync-unpublished-retention-v1"];
   const filesSyncPlanPreview = "files-sync-saved-plan-preview-v1";
   const filesSyncRevisions = {"2.0.2": filesSyncFeatures, "2.0.3": [...filesSyncFeatures, filesSyncPlanPreview]};
@@ -214,7 +215,7 @@ export function validateManifest(app) {
   errors.push(...(boundedErrors===null?phpSecurityErrors(app):boundedErrors));
   if(Object.hasOwn(app,"required_panel_features")){
     if(!Array.isArray(requirements)||requirements.length<1||requirements.length>(analyticsScope && app.version === "2.4.6" ? 9 : 8)||new Set(requirements).size!==requirements.length||requirements.some(feature=>typeof feature!=="string"||!idPattern.test(feature))||(app.delivery?.provider!=="panel-module"&&!memcachedScope&&!memcachedUnixScope&&!runtimePackageScope&&!phpSecurityScope&&!phpBoundedScope&&!dockerScope&&!legacyPHPFinalScope))errors.push("invalid required panel features");
-    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==fileMonitorPolicyWorkspace&&feature!==fileMonitorEventSnapshot&&feature!==fileMonitorPolicyPagination&&feature!==fileMonitorBaselineRestore&&feature!==fileMonitorRestoreUndo&&feature!==pm2ConfigurationArchive&&feature!==loadBalanceStreamFeature&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpNovemberFeature&&feature!==phpBoundedFeature&&!filesSyncFeatures.includes(feature)&&feature!==filesSyncPlanPreview&&feature!==siteDiagnosisApacheFeature&&feature!==siteDiagnosisHistoryFeature&&feature!==siteDiagnosisHTTPSRedirectFeature&&feature!==userAccessOverview&&feature!==legacyPHPFilesSyncFeature&&feature!==phpProcessPolicy&&!apacheArchiveFeatures.includes(feature)&&!kernelProtectionFeatureNames.has(feature)&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
+    if(Array.isArray(requirements)&&requirements.some(feature=>feature!==retirement&&feature!==identity&&feature!==geography&&feature!==maintenance&&feature!==maintenanceFleet&&feature!==disk&&feature!==hostDisk&&feature!==memcached&&feature!==memcachedUnixFeature&&feature!==memcachedUnixRetirementFeature&&!analytics246Features.includes(feature)&&feature!==fileMonitorPolicyWorkspace&&feature!==fileMonitorEventSnapshot&&feature!==fileMonitorPolicyPagination&&feature!==fileMonitorBaselineRestore&&feature!==fileMonitorRestoreUndo&&feature!==pm2ConfigurationArchive&&feature!==loadBalanceStreamFeature&&feature!==hardening&&feature!==intrusion&&feature!==wafHealth&&feature!==runtimePackage&&feature!==mobileNative&&feature!==mobileWeb&&feature!==phpSecurityFeature&&feature!==phpNovemberFeature&&feature!==phpBoundedFeature&&!filesSyncFeatures.includes(feature)&&feature!==filesSyncPlanPreview&&feature!==siteDiagnosisApacheFeature&&feature!==siteDiagnosisHistoryFeature&&feature!==siteDiagnosisHTTPSRedirectFeature&&feature!==userAccessOverview&&feature!==legacyPHPFilesSyncFeature&&feature!==phpProcessPolicy&&!apacheArchiveFeatures.includes(feature)&&!kernelProtectionFeatureNames.has(feature)&&feature!==networkIDSArchive&&!dockerFeatures.includes(feature)))errors.push("required panel feature has no reviewed implementation");
     if(Array.isArray(requirements)&&requirements.includes(wafHealth)&&(app.id!=="nginx-waf"||app.version!=="2.5.2"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("site-bound health handler belongs only to exact Nginx WAF2.5.2");
     if(Array.isArray(requirements)&&requirements.includes(intrusion)&&(app.id!=="anti-intrusion"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!=="intrusion-prevention"||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("preserving intrusion journal belongs only to exact anti-intrusion1.1.0 and its fixed executor target");
     if(Array.isArray(requirements)&&requirements.includes(hardening)&&(app.id!=="system-hardening"||app.version!=="1.1.0"||app.delivery?.provider!=="panel-module"||app.delivery?.target!==app.id||app.delivery?.manage_route!=="security"||requirements.length!==1))errors.push("reversible hardening journal handler belongs only to exact system-hardening1.1.0");
@@ -294,6 +295,25 @@ export function validateManifest(app) {
         canonical(app.health) !== canonical({ probe: "panel-api", target: "/api/app-modules/" + app.id }) ||
         canonical(app.uninstall) !== canonical({ preserve_data: true, reference_check: true })) {
       errors.push("kernel protection requires the exact application, ownership feature, health route and data retention policy");
+    }
+  }
+  if ((app.id === "network-threat-detection" && app.version === "1.3.4") ||
+      (Array.isArray(requirements) && requirements.includes(networkIDSArchive))) {
+    const expected = {
+      id: "network-threat-detection",
+      version: "1.3.4",
+      category: "professional",
+      stage: "ready",
+      risk: "privileged",
+      delivery: {"provider": "panel-module", "target": "network-threat-detection", "manage_route": "app-modules"},
+      compatibility: {"os": ["debian-12", "debian-13", "ubuntu-22.04", "ubuntu-24.04", "ubuntu-26.04"], "architectures": ["amd64", "arm64"]},
+      health: {"probe": "panel-api", "target": "/api/app-modules/network-threat-detection"},
+      uninstall: {"preserve_data": true, "reference_check": false},
+      rule_data_channel: {"id": "et-open-web-bsd-v1", "format": 1, "engine": "suricata-8.0"},
+      required_panel_features: [networkIDSArchive],
+    };
+    if (Object.entries(expected).some(([key, value]) => canonical(app[key]) !== canonical(value))) {
+      errors.push("Network Threat Detection 1.3.4 requires the fixed private archive and signed passive rule channel");
     }
   }
   // Only exact published mobile identities are legacy-compatible. A new label
