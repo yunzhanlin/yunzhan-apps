@@ -228,6 +228,7 @@
           "network-ids-independent-archive-v1",
           "intrusion-upstream0112-v1",
           "intrusion-debian12-v1",
+          "intrusion-ubuntu26-v1",
           "waf-country-ubuntu-lts-v1"
         ]
       }
@@ -3776,6 +3777,9 @@
           },
           {
             "$ref": "#/$defs/intrusionDebian12112"
+          },
+          {
+            "$ref": "#/$defs/intrusionUbuntu26113"
           }
         ]
       }
@@ -8908,10 +8912,59 @@
               }
             }
           }
-        ]
+        ],
+        "not": {
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "const": "anti-intrusion"
+            },
+            "version": {
+              "const": "1.1.3"
+            }
+          }
+        }
       },
       "then": {
         "$ref": "#/$defs/intrusionDebian12112"
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "const": "anti-intrusion"
+              },
+              "version": {
+                "const": "1.1.3"
+              }
+            }
+          },
+          {
+            "required": [
+              "required_panel_features"
+            ],
+            "properties": {
+              "required_panel_features": {
+                "contains": {
+                  "const": "intrusion-ubuntu26-v1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/intrusionUbuntu26113"
       }
     }
   ],
@@ -9197,6 +9250,72 @@
             "intrusion-preserving-journal-v2",
             "intrusion-upstream0112-v1",
             "intrusion-debian12-v1"
+          ]
+        }
+      }
+    },
+    "intrusionUbuntu26113": {
+      "required": [
+        "id",
+        "version",
+        "required_panel_features"
+      ],
+      "properties": {
+        "id": {
+          "const": "anti-intrusion"
+        },
+        "version": {
+          "const": "1.1.3"
+        },
+        "stage": {
+          "const": "ready"
+        },
+        "risk": {
+          "const": "privileged"
+        },
+        "category": {
+          "const": "professional"
+        },
+        "delivery": {
+          "const": {
+            "provider": "panel-module",
+            "target": "intrusion-prevention",
+            "manage_route": "security"
+          }
+        },
+        "health": {
+          "const": {
+            "probe": "panel-api",
+            "target": "/api/software"
+          }
+        },
+        "uninstall": {
+          "const": {
+            "preserve_data": true,
+            "reference_check": true
+          }
+        },
+        "compatibility": {
+          "const": {
+            "os": [
+              "debian-12",
+              "debian-13",
+              "ubuntu-22.04",
+              "ubuntu-24.04",
+              "ubuntu-26.04"
+            ],
+            "architectures": [
+              "amd64",
+              "arm64"
+            ]
+          }
+        },
+        "required_panel_features": {
+          "const": [
+            "intrusion-preserving-journal-v2",
+            "intrusion-upstream0112-v1",
+            "intrusion-debian12-v1",
+            "intrusion-ubuntu26-v1"
           ]
         }
       }
