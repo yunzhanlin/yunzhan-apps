@@ -227,7 +227,8 @@
           "nfs-kernel-mount-mode-v1",
           "network-ids-independent-archive-v1",
           "intrusion-upstream0112-v1",
-          "intrusion-debian12-v1"
+          "intrusion-debian12-v1",
+          "waf-country-ubuntu-lts-v1"
         ]
       }
     },
@@ -851,7 +852,8 @@
               "version": {
                 "enum": [
                   "2.6.0",
-                  "2.6.1"
+                  "2.6.1",
+                  "2.6.2"
                 ]
               },
               "stage": {
@@ -881,7 +883,8 @@
                 "items": {
                   "enum": [
                     "waf-country-signed-data-v1",
-                    "waf-country-debian12-v1"
+                    "waf-country-debian12-v1",
+                    "waf-country-ubuntu-lts-v1"
                   ]
                 }
               }
@@ -7032,7 +7035,8 @@
               "version": {
                 "enum": [
                   "2.6.0",
-                  "2.6.1"
+                  "2.6.1",
+                  "2.6.2"
                 ]
               }
             }
@@ -7051,7 +7055,8 @@
                 "contains": {
                   "enum": [
                     "waf-country-signed-data-v1",
-                    "waf-country-debian12-v1"
+                    "waf-country-debian12-v1",
+                    "waf-country-ubuntu-lts-v1"
                   ]
                 }
               }
@@ -7074,7 +7079,8 @@
           "version": {
             "enum": [
               "2.6.0",
-              "2.6.1"
+              "2.6.1",
+              "2.6.2"
             ]
           },
           "stage": {
@@ -7104,7 +7110,8 @@
             "items": {
               "enum": [
                 "waf-country-signed-data-v1",
-                "waf-country-debian12-v1"
+                "waf-country-debian12-v1",
+                "waf-country-ubuntu-lts-v1"
               ]
             }
           }
@@ -7145,6 +7152,81 @@
               }
             },
             "else": {
+              "properties": {
+                "required_panel_features": {
+                  "const": [
+                    "waf-country-signed-data-v1"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "version": {
+                  "const": "2.6.2"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "required_panel_features": {
+                  "const": [
+                    "waf-country-ubuntu-lts-v1"
+                  ]
+                },
+                "compatibility": {
+                  "properties": {
+                    "os": {
+                      "const": [
+                        "debian-12",
+                        "debian-13",
+                        "ubuntu-24.04"
+                      ]
+                    },
+                    "architectures": {
+                      "const": [
+                        "amd64",
+                        "arm64"
+                      ]
+                    }
+                  },
+                  "const": {
+                    "os": [
+                      "debian-12",
+                      "debian-13",
+                      "ubuntu-22.04",
+                      "ubuntu-24.04",
+                      "ubuntu-26.04"
+                    ],
+                    "architectures": [
+                      "amd64",
+                      "arm64"
+                    ]
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "required_panel_features": {
+                  "const": [
+                    "waf-country-signed-data-v1"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "version": {
+                  "const": "2.6.0"
+                }
+              }
+            },
+            "then": {
               "properties": {
                 "required_panel_features": {
                   "const": [

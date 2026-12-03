@@ -1,0 +1,36 @@
+{
+  "application": "nginx-waf",
+  "application_version": "2.6.2",
+  "manifest_sha256": "e36e59a0dc8233b479b071ac6793d7fd4074e5f4c0921b47ade857b76a7fcdab",
+  "required_panel_features": [
+    "waf-country-ubuntu-lts-v1"
+  ],
+  "source_commit": "3a42effa4313e91892a5d2d205ca0a62dcaca6ba",
+  "source_inputs_sha256": "a034ee15c197d99de8e0c79ec67bb6dcc040f3ec8f1e2973cacf2301d8deab71",
+  "programme_repository": "yunzhanlin/yzpanel",
+  "programme_tag": "v0.1.0-dev.852-m808",
+  "panel_version": "0.1.0-dev.852-m808",
+  "application_catalogue_channel": "stable",
+  "official_programme_publisher_key_sha256": "020caff21d9d7af7d4f14539b0a858fced9ce57087aa3dfc73ac49e882dda78f",
+  "programme_archives": {
+    "amd64": {
+      "archive": "panel-0.1.0-dev.852-m808-linux-amd64.tar.gz",
+      "sha256": "ccd1f473c1d517737c8a31fbba65d1f2837ccf84536d0e8dd187aa69a3495c9e",
+      "bytes": 34267709,
+      "inputs_sha256": "a034ee15c197d99de8e0c79ec67bb6dcc040f3ec8f1e2973cacf2301d8deab71"
+    },
+    "arm64": {
+      "archive": "panel-0.1.0-dev.852-m808-linux-arm64.tar.gz",
+      "sha256": "a744e432622256a153a007ebc39f03c71122a79dbbd890580e2ab859bb0065da",
+      "bytes": 32087676,
+      "inputs_sha256": "a034ee15c197d99de8e0c79ec67bb6dcc040f3ec8f1e2973cacf2301d8deab71"
+    }
+  },
+  "complete_source_archive": {
+    "name": "panel-0.1.0-dev.852-m808-source.tar.gz",
+    "sha256": "e775a804ff7cc2fe86aebb3492b6053e780cb4cc51e6fdfffa0d72712563b333",
+    "bytes": 14325270,
+    "source_files": 4511,
+    "inputs_sha256": "a034ee15c197d99de8e0c79ec67bb6dcc040f3ec8f1e2973cacf2301d8deab71"
+  }
+}
