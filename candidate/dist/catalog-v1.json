@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-03T08:56:37Z",
+  "generated_at": "2026-12-03T09:18:30Z",
   "repository": "https://github.com/yunzhanlin/yunzhan-apps",
   "apps": [
     {
       "id": "anti-intrusion",
       "name": "SSH 防入侵 · Anti-intrusion",
       "category": "professional",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "summary": "SSH 失败登录的双栈封禁、审计解封和原任务恢复。支持 Debian 12/13 与 Ubuntu 22.04/24.04，更新保留现有策略、封禁和原任务。",
       "stage": "ready",
       "risk": "privileged",
@@ -27,8 +27,8 @@
         "Debian 12 / Fail2ban 1.0.2 兼容",
         "保留旧版本策略与事务回执"
       ],
-      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/anti-intrusion/1.1.2/manifest.json",
-      "sha256": "dd15a4efbe4fb8b6e0eff259a7b97a002aeaa14d2d34d3ecb930afa10ab5a0a9"
+      "package_url": "https://raw.githubusercontent.com/yunzhanlin/yunzhan-apps/refs/heads/codex/app-candidate/candidate/dist/apps/anti-intrusion/1.1.3/manifest.json",
+      "sha256": "9638d3bdb022e4f58e978b229f64c6ab35c761e45253df3b1fb5086a66d29d7a"
     },
     {
       "id": "apache",
