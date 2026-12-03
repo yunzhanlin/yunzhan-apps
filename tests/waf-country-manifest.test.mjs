@@ -24,3 +24,17 @@ test('the separate Debian 12 application retains country data and requires the e
  assert(validateManifest({...compatibility,compatibility:{...compatibility.compatibility,os:['debian-12']}}).length);
  assert(validateManifest({...compatibility,compatibility:{...compatibility.compatibility,architectures:['amd64']}}).length);
 });
+
+test('the Ubuntu LTS candidate has its own scope and preserves the existing country data channel', () => {
+ const base=new URL('../candidate/dist/apps/nginx-waf/',import.meta.url);
+ const previous=JSON.parse(fs.readFileSync(new URL('2.6.1/manifest.json',base)));
+ const current=JSON.parse(fs.readFileSync(new URL('2.6.2/manifest.json',base)));
+ assert.deepEqual(validateManifest(previous),[]);
+ assert.deepEqual(validateManifest(current),[]);
+ assert.deepEqual(current.compatibility.os,['debian-12','debian-13','ubuntu-22.04','ubuntu-24.04','ubuntu-26.04']);
+ assert.deepEqual(current.compatibility.architectures,['amd64','arm64']);
+ assert.deepEqual(current.country_data_channel,previous.country_data_channel);
+ assert(validateManifest({...current, required_panel_features:previous.required_panel_features}).length);
+ assert(validateManifest({...previous, compatibility:current.compatibility}).length);
+ assert(validateManifest({...current, version:'2.6.3'}).length);
+});

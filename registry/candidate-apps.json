@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "channel": "candidate",
-  "generated_at": "2026-12-01T14:03:28Z",
+  "generated_at": "2026-12-03T08:56:37Z",
   "apps": [
     {
       "schema_version": 1,
@@ -823,7 +823,7 @@
       "id": "nginx-waf",
       "name": "Nginx 请求防火墙 · Nginx WAF",
       "category": "professional",
-      "version": "2.6.1",
+      "version": "2.6.2",
       "summary": "保留原站点规则、名单、CC、可信代理、独立请求体引擎、日志与快照保留策略；新增固定签名开源国家数据的独立下载和全局/逐站允许、拒绝及观察策略。下载不启用拦截，需明确配置；保留旧安装时间和策略。须先升级对应签名面板，双架构实装及完整商用验收进行中。",
       "stage": "ready",
       "risk": "maintained",
@@ -836,7 +836,9 @@
         "os": [
           "debian-12",
           "debian-13",
-          "ubuntu-24.04"
+          "ubuntu-22.04",
+          "ubuntu-24.04",
+          "ubuntu-26.04"
         ],
         "architectures": [
           "amd64",
@@ -866,7 +868,7 @@
         "reference_check": true
       },
       "required_panel_features": [
-        "waf-country-debian12-v1"
+        "waf-country-ubuntu-lts-v1"
       ],
       "country_data_channel": {
         "id": "dbip-country-lite-v1",
