@@ -20,15 +20,17 @@ export function validatePublishedManifest(app) {
   const wafCountry = "waf-country-signed-data-v1";
   const wafDebian12 = "waf-country-debian12-v1";
   const wafUbuntuLTS = "waf-country-ubuntu-lts-v1";
+  const wafOperations = "waf-operations-geo-v1";
   const features = app.required_panel_features;
   const wafFeature = new Map([
     ["2.6.0", wafCountry],
     ["2.6.1", wafDebian12],
     ["2.6.2", wafUbuntuLTS],
+    ["2.7.0", wafOperations],
   ]).get(app.version);
   if ((app.id === "nginx-waf" && wafFeature) ||
       Object.hasOwn(app, "country_data_channel") ||
-      (Array.isArray(features) && (features.includes(wafCountry) || features.includes(wafDebian12) || features.includes(wafUbuntuLTS)))) {
+      (Array.isArray(features) && (features.includes(wafCountry) || features.includes(wafDebian12) || features.includes(wafUbuntuLTS) || features.includes(wafOperations)))) {
     const {country_data_channel: country, ...base} = app;
     const errors = validateHistoricalManifest({
       ...base, version: "2.5.2", required_panel_features: ["waf-bound-health-v1"],
@@ -44,10 +46,10 @@ export function validatePublishedManifest(app) {
         JSON.stringify(app.compatibility?.architectures) !== JSON.stringify(["amd64", "arm64"]))) {
       errors.push("Nginx WAF 2.6.1 requires its exact Debian 12 compatibility contract");
     }
-    if (app.version === "2.6.2" && (
+    if (["2.6.2", "2.7.0"].includes(app.version) && (
         JSON.stringify(app.compatibility?.os) !== JSON.stringify(["debian-12", "debian-13", "ubuntu-22.04", "ubuntu-24.04", "ubuntu-26.04"]) ||
         JSON.stringify(app.compatibility?.architectures) !== JSON.stringify(["amd64", "arm64"]))) {
-      errors.push("Nginx WAF 2.6.2 requires its exact Ubuntu LTS compatibility contract");
+      errors.push("Nginx WAF requires its exact supported Linux compatibility contract");
     }
     return errors;
   }

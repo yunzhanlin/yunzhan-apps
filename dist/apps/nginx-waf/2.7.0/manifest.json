@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "nginx-waf",
+  "name": "Nginx 请求防火墙 · Nginx WAF",
+  "category": "professional",
+  "version": "2.7.0",
+  "summary": "独立网站防火墙工作台、真实 Nginx 实时 QPS、2D / 3D 拦截地图、按站点临时封禁与自动到期、国内省市限制。签名升级保留原站点规则、名单、CC、可信代理、请求体引擎与日志。",
+  "stage": "ready",
+  "risk": "maintained",
+  "delivery": {
+    "provider": "panel-module",
+    "target": "nginx-waf",
+    "manage_route": "security"
+  },
+  "compatibility": {
+    "os": [
+      "debian-12",
+      "debian-13",
+      "ubuntu-22.04",
+      "ubuntu-24.04",
+      "ubuntu-26.04"
+    ],
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
+  },
+  "capabilities": [
+    "站点独立分类规则、启停与观察；健康检查仅豁免同一站点精确路径",
+    "IPv4/IPv6 与 URL/UA 名单；每站点 IP/URL CC 限速和原生观察计数",
+    "自定义字面规则、安全配置导入预览；可信代理限定来源，保留原始对端审计",
+    "真实日志筛选、排行与导出；同 inode 数值日志手动及显式大小/时间轮转",
+    "配置备份、修订冲突、失败回滚、重载探针及旧工作进程监听关闭核对",
+    "固定开源 CRS 独立请求体引擎；表单、嵌套 JSON、上传检测与引擎策略保留",
+    "原任务、备份保留策略、旧版本回滚与原文件所有权保全",
+    "签名开源国家数据、IPv4／IPv6 全局或逐站允许、拒绝与观察",
+    "全宽工作台、站点快捷操作、20 秒请求采样与覆盖提示",
+    "基于真实拦截事件的交互地图，显示已定位和未定位请求",
+    "按站点 IPv4／IPv6 临时封禁、解封和 Nginx 原生到期放行",
+    "DB-IP City Lite 国内省市网段、按站点拦截或观察"
+  ],
+  "health": {
+    "probe": "panel-api",
+    "target": "/api/software/nginx-waf/config"
+  },
+  "uninstall": {
+    "preserve_data": true,
+    "reference_check": true
+  },
+  "required_panel_features": [
+    "waf-operations-geo-v1"
+  ],
+  "country_data_channel": {
+    "id": "dbip-country-lite-v1",
+    "format": 1
+  }
+}
