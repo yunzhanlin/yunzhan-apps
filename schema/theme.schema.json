@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YZPanel theme API v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "author", "api_min", "api_max", "resources"],
+  "properties": {
+    "id": { "const": "qingya" },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})$"
+    },
+    "author": { "const": "YZPanel" },
+    "api_min": { "const": 1 },
+    "api_max": { "type": "integer", "minimum": 1, "maximum": 999 },
+    "resources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "type", "sha256", "data"],
+        "properties": {
+          "path": { "const": "tokens.json" },
+          "type": { "const": "tokens" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["layout", "accent", "icons", "login", "typography"],
+            "properties": {
+              "layout": { "const": "airy" },
+              "accent": { "enum": ["jade", "pine"] },
+              "icons": { "const": "outline" },
+              "login": { "enum": ["mist", "plain"] },
+              "typography": { "const": "sans" }
+            }
+          }
+        }
+      }
+    },
+    "artwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "type", "sha256", "bytes"],
+      "properties": {
+        "path": { "const": "mist.jpg" },
+        "type": { "const": "image/jpeg" },
+        "sha256": {
+          "const": "eed5a63647ace5310749b1ba762c80bcedd9aced311b1d01cb47e5ce66c8ef5e"
+        },
+        "bytes": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "maxLength": 320000
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "resources": {
+        "items": {
+          "properties": {
+            "data": { "properties": { "login": { "const": "mist" } } }
+          }
+        }
+      }
+    }
+  },
+  "then": { "required": ["artwork"] },
+  "else": { "not": { "required": ["artwork"] } }
+}
