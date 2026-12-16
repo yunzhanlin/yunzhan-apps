@@ -37,7 +37,7 @@ def fetch(url, target, limit):
     return target.read_bytes()
 
 
-def members(archive, prefix, maximum, total_limit):
+def members(archive, prefix, maximum, total_limit, *, git_archive=False):
     seen, total = set(), 0
     result = archive.getmembers()
     assert 0 < len(result) <= maximum
@@ -46,7 +46,7 @@ def members(archive, prefix, maximum, total_limit):
         assert not path.is_absolute() and '..' not in path.parts and path.parts[0] == prefix
         assert str(path) == item.name.rstrip('/') and item.name not in seen
         assert item.isfile() or item.isdir(), 'Links and special members are refused'
-        assert item.mode & ~0o777 == 0 and not item.mode & 0o022
+        assert item.mode & ~0o777 == 0 and not item.mode & (0o002 if git_archive else 0o022)
         seen.add(item.name)
         total += item.size
         assert 0 <= item.size <= 128 * 1024 * 1024 and total <= total_limit
@@ -754,6 +754,29 @@ def main():
     assert native['archive'] == 'panel-' + version + '-linux-' + arch + '.tar.gz'
     assert full['name'] == 'panel-' + version + '-source.tar.gz'
     assert native['inputs_sha256'] == full['inputs_sha256']
+    with tempfile.TemporaryDirectory(prefix='yunzhan-history-') as directory:
+        historical = Path(directory)
+        # Keep the exact signed catalogue shipped at 5282dc164c8480d748aeacc0190484d573c6f45c.
+        bundle = (ROOT / 'tests/m808-catalog.bundle.json').read_bytes()
+        assert sha(bundle) == '9260475a1f2b5113b73667a7e96fe0ddf025508d616a746de4174bccf6fc7d24'
+        (historical / 'signatures').mkdir()
+        (historical / 'signatures/catalog-v1.bundle.json').write_bytes(bundle)
+        (historical / 'dist').symlink_to(ROOT / 'dist', target_is_directory=True)
+        consume(go, arch, key, version, native, full, historical, files_sync)
+
+    # Both native runners compile the same release sources. The published AMD64
+    # archive authenticates their input index and is never executed by this test.
+    version = '1.1.0-dev.20261216-m847'
+    digest = '6ec45a9cb8de350819a1765e30e943e8fb67781d0c9a955c8fd18be7521c86fe'
+    native = dict(archive='panel-' + version + '-linux-amd64.tar.gz', bytes=45243087,
+                  sha256='b1b42991313e0eb26a883a8587c887ab8c79d9f5a0a65561ef673fc43cd27a17')
+    full = dict(name='panel-' + version + '-source.tar.gz', bytes=19127277, inputs_sha256=digest,
+                sha256='07c20d7c2c642fc0f3401e3232255b11fd9cfe89f292cdc5541aeb62594e99cc', source_files=4882)
+    consume(go, arch, key, version, native, full, ROOT, files_sync)
+
+
+def consume(go, arch, key, version, native, full, publication, files_sync):
+    current = publication == ROOT
     url = 'https://github.com/' + REPOSITORY + '/releases/download/v' + version + '/'
     with tempfile.TemporaryDirectory(prefix='yunzhan-published40-') as temporary:
         private = Path(temporary)
@@ -781,13 +804,20 @@ def main():
         source = private / 'source'
         source.mkdir(mode=0o700)
         with tarfile.open(source_archive, 'r:gz') as archive:
-            prefix = source_archive.name[:-7]
-            contents = members(archive, prefix, 10000, 256 * 1024 * 1024)
+            prefix = 'yzpanel-' + version if current else source_archive.name[:-7]
+            contents = members(archive, prefix, 10000, 256 * 1024 * 1024, git_archive=current)
             for item in contents:
                 relative = PurePosixPath(item.name).relative_to(prefix)
                 if not relative.parts:
                     assert item.isdir()
                     continue
+                if current:
+                    # The git export also contains documentation and ancillary tools.
+                    # Materialize only signed inputs, using their indexed modes.
+                    if item.isdir() or str(relative) not in index['files']:
+                        continue
+                    item.mode = index['files'][str(relative)]['mode']
+                    assert item.mode in (0o600, 0o644, 0o755)
                 dest = source.joinpath(*relative.parts)
                 if item.isdir():
                     dest.mkdir(parents=True, exist_ok=True)
@@ -796,6 +826,8 @@ def main():
                     with archive.extractfile(item) as src, dest.open('xb') as out:
                         shutil.copyfileobj(src, out)
                     dest.chmod(item.mode)
+        if current:
+            (source / 'SOURCE_INPUTS.json').write_bytes(index_raw)
         assert json.loads((source / 'SOURCE_INPUTS.json').read_bytes()) == index
         count = verify_source(source, index)
         assert count == full['source_files'] and count >= 4392
@@ -804,13 +836,13 @@ def main():
             out.write((ROOT / 'tests/active40-consumer-observer.go').read_bytes())
         verify_source(source, index, True)
         env = dict(os.environ, GOTOOLCHAIN='local', GOFLAGS='-p=2', GOMAXPROCS='2', CGO_ENABLED='0')
-        result = subprocess.run([str(go), 'test', '-json', '-count=1', '-run', '^TestActiveFortySignedManifestABI$', '-ldflags=-X local/panel/internal/appcatalog.officialCatalogChannel=stable', './internal/appcatalog', '-args', '-active40-registry-root', str(ROOT)], cwd=source, env=env, capture_output=True, timeout=600)
+        result = subprocess.run([str(go), 'test', '-json', '-count=1', '-run', '^TestActiveFortySignedManifestABI$', '-ldflags=-X local/panel/internal/appcatalog.officialCatalogChannel=stable', './internal/appcatalog', '-args', '-active40-registry-root', str(publication)], cwd=source, env=env, capture_output=True, timeout=600)
         sys.stdout.buffer.write(result.stdout)
         sys.stderr.buffer.write(result.stderr)
         assert result.returncode == 0
         events = [json.loads(line) for line in result.stdout.splitlines()]
         assert not any(e.get('Action') in ('skip', 'fail') for e in events)
-        catalog = json.loads((ROOT / 'dist/catalog-v1.json').read_bytes())
+        catalog = json.loads(json.loads((publication / 'signatures/catalog-v1.bundle.json').read_bytes())['catalog'])
         expected = {'TestActiveFortySignedManifestABI'} | {'TestActiveFortySignedManifestABI/' + item['id'] for item in catalog['apps']}
         passed = [e['Test'] for e in events if e.get('Action') == 'pass' and e.get('Test')]
         assert len(catalog['apps']) == 40 and len(passed) == 41 and set(passed) == expected
@@ -832,7 +864,7 @@ def main():
             assert not any(e.get('Action') in ('skip', 'fail') for e in native_events)
             assert [e['Test'] for e in native_events if e.get('Action') == 'pass' and e.get('Test')] == [fixture]
         verify_source(source, index, True)
-        print(json.dumps({'actual_native_linux_arch': arch, 'tests_passed': 41, 'skips': 0, 'source_files': count, 'signed_programme_source_inputs': index['inputs_sha256'], 'production_overlays': 0, 'normal_installation_accepted': False, 'all40_commercial': False}))
+        print(json.dumps({'version': version, 'actual_native_linux_arch': arch, 'tests_passed': 41, 'skips': 0, 'source_files': count, 'signed_programme_source_inputs': index['inputs_sha256'], 'production_overlays': 0, 'normal_installation_accepted': False, 'all40_commercial': False}))
 
 
 if __name__ == '__main__':
