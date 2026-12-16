@@ -42,15 +42,25 @@ const fileMonitorFeatures = new Map([
 const fileMonitorFields = new Set(['schema_version','id','name','category','version','summary','stage','risk','delivery','compatibility','capabilities','health','uninstall','required_panel_features']);
 
 const legacyPHPFinalPackages = new Map([
-  ["php-80", {
+  ["php-80@8.0.30-compat2", {
     version: "8.0.30-compat2",
     target: "php-legacy-80-bullseye-compat2",
     image: "ghcr.io/yunzhanlin/yunzhan-apps-php80:8.0.30-compat2@sha256:6f1ded5a5e08fc7f31efc5416cc0b877d75f94f576ed0d44bbb8d78319da3eed",
   }],
-  ["php-81", {
+  ["php-80", {
+    version: "8.0.30-compat3",
+    target: "php-legacy-80-bullseye-compat3",
+    image: "ghcr.io/yunzhanlin/yunzhan-apps-php80:8.0.30-compat3@sha256:e2ec01a096983db42180c56364809290fe0a16fa6ee425170592fa9822ede3da",
+  }],
+  ["php-81@8.1.34-compat2", {
     version: "8.1.34-compat2",
     target: "php-legacy-81-bookworm-compat2",
     image: "ghcr.io/yunzhanlin/yunzhan-apps-php81:8.1.34-compat2@sha256:afda4abcf8755a50879d77643533d1af624236711c6cdf4e40653b09cbfc0830",
+  }],
+  ["php-81", {
+    version: "8.1.34-compat3",
+    target: "php-legacy-81-bookworm-compat3",
+    image: "ghcr.io/yunzhanlin/yunzhan-apps-php81:8.1.34-compat3@sha256:789cd7a22912c55d17e153b599e1fb24bcfbbbedc92d1e6a32d2711d862898e1",
   }],
 ]);
 const legacyPHPFilesSyncFeature = "legacy-php-files-sync-v1";
@@ -148,7 +158,7 @@ export function validateManifest(app) {
   const filesSyncFeatures = ["files-sync-root-independent-backup-v1", "files-sync-unpublished-retention-v1"];
   const filesSyncPlanPreview = "files-sync-saved-plan-preview-v1";
   const filesSyncRevisions = {"2.0.2": filesSyncFeatures, "2.0.3": [...filesSyncFeatures, filesSyncPlanPreview]};
-  const legacyPHPFinalPackage = legacyPHPFinalPackages.get(app.id);
+  const legacyPHPFinalPackage = legacyPHPFinalPackages.get(app.id + "@" + app.version) ?? legacyPHPFinalPackages.get(app.id);
   const legacyPHPFinalIdentity = legacyPHPFinalPackage && app.version === legacyPHPFinalPackage.version;
   const legacyPHPFinalScope = legacyPHPFinalIdentity && app.delivery?.provider === "compose";
   const dockerLegacyFeatures=["docker-container-metrics-v1","docker-engine-29101-v1"];

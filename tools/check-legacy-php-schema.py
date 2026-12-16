@@ -13,7 +13,7 @@ apps = {app["id"]: app for app in json.loads((root / "registry/apps.json").read_
 verified = 0
 rejected = 0
 
-for ident, version in (("php-81", "8.1.34-compat2"), ("php-80", "8.0.30-compat2")):
+for ident, version in (("php-81", "8.1.34-compat3"), ("php-80", "8.0.30-compat3")):
     if apps[ident]["version"] != version:
         continue
     manifest = json.loads((root / "dist/apps" / ident / version / "manifest.json").read_bytes())

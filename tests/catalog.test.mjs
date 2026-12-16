@@ -61,7 +61,7 @@ test("Nginx WAF 2.6.1 accepts only the explicit Debian 12 compatibility contract
   for (const item of invalid) assert.notDeepEqual(validatePublishedManifest(item), []);
 });
 
-const currentLegacyReleases = [["php-80", "8.0.30-compat2"], ["php-81", "8.1.34-compat2"]]
+const currentLegacyReleases = [["php-80", "8.0.30-compat3"], ["php-81", "8.1.34-compat3"]]
   .filter(([id, version]) => catalog.apps.some(app => app.id === id && app.version === version));
 assert.ok(currentLegacyReleases.length > 0, "the current catalogue must contain a verified PHP migration package");
 for (const [id, version] of currentLegacyReleases) {
@@ -72,9 +72,9 @@ for (const [id, version] of currentLegacyReleases) {
 
     const mutations = [
       { id: "redis" },
-      { version: version.replace(/2$/, "3") },
+      { version: version.replace(/3$/, "2") },
       { risk: "standard" },
-      { delivery: { ...manifest.delivery, image: manifest.delivery.image.replace(/[a-f0-9]$/, "1") } },
+      { delivery: { ...manifest.delivery, image: manifest.delivery.image.replace(/[a-f0-9]$/, c => c === "1" ? "0" : "1") } },
       { compatibility: { ...manifest.compatibility, architectures: ["amd64"] } },
       { uninstall: { ...manifest.uninstall, preserve_data: false } },
       { required_panel_features: [] },
