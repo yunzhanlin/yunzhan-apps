@@ -846,6 +846,25 @@ def consume(go, arch, key, version, native, full, publication, files_sync):
         expected = {'TestActiveFortySignedManifestABI'} | {'TestActiveFortySignedManifestABI/' + item['id'] for item in catalog['apps']}
         passed = [e['Test'] for e in events if e.get('Action') == 'pass' and e.get('Test')]
         assert len(catalog['apps']) == 40 and len(passed) == 41 and set(passed) == expected
+        if current:
+            # Run the signed refresh against this release's Linux handlers,
+            # independently of the original capture-only SDK regression suite.
+            fixture = ROOT / 'tests/ids-data-verifier'
+            mod = private / 'verification.mod'
+            shutil.copyfile(fixture / 'go.mod', mod)
+            shutil.copyfile(fixture / 'go.sum', mod.with_suffix('.sum'))
+            ids_env = dict(env, CGO_ENABLED='1', YZ_VERIFY_CURRENT_IDS='1')
+            subprocess.run([str(go), 'mod', 'edit', '-modfile=' + str(mod),
+                            '-replace=local/panel=' + str(source)], cwd=fixture, env=ids_env, check=True)
+            command = [str(go), 'test', '-race', '-json', '-count=1', '-mod=mod',
+                       '-modfile=' + str(mod), './...']
+            checks = subprocess.run(command, cwd=fixture, env=ids_env, stdout=subprocess.PIPE, timeout=480)
+            sys.stdout.buffer.write(checks.stdout)
+            checks.check_returncode()
+            results = [json.loads(line) for line in checks.stdout.splitlines()]
+            assert not any(r['Action'] in ('skip', 'fail') for r in results)
+            assert any(r.get('Test') == 'TestStableIDSRuleDataRefreshVerifiesCurrentSignaturesAndReviewedRules'
+                       and r['Action'] == 'pass' for r in results)
         if files_sync['version'] == '2.0.2':
             assert os.geteuid() != 0, 'the OpenSSH transfer must run under the unprivileged runner account'
             sftp_binary = Path('/usr/lib/openssh/sftp-server')

@@ -37,7 +37,13 @@ func readPublishedBundle(t *testing.T, name string) (catalog, signature string) 
 func TestStableIDSRuleDataRefreshVerifiesCurrentSignaturesAndReviewedRules(t *testing.T) {
 	const prefix = "dist/apps/network-threat-detection/rule-data/et-open-web-bsd-v1/"
 	data, dataSignature := readPublishedBundle(t, prefix+"catalog-v1.bundle.json")
-	app, appSignature := readPublishedBundle(t, "signatures/catalog-v1.bundle.json")
+	// The frozen 1.3.1 consumer has its own signed application identity.
+	// The native published-source job also runs this test with the current catalogue.
+	client, original, historicalTime := publishedEnvelope(t)
+	app, appSignature := string(original.AppCatalog), string(original.AppSignature)
+	if os.Getenv("YZ_VERIFY_CURRENT_IDS") == "1" {
+		app, appSignature = readPublishedBundle(t, "signatures/catalog-v1.bundle.json")
+	}
 	var meta struct {
 		Sequence    uint64 `json:"sequence"`
 		PublishedAt string `json:"published_at"`
@@ -84,7 +90,6 @@ func TestStableIDSRuleDataRefreshVerifiesCurrentSignaturesAndReviewedRules(t *te
 		AppManifest: readPublishedFile(t, "dist/apps/network-threat-detection/"+application.Version+"/manifest.json"),
 		DataCatalog: []byte(data), DataSignature: []byte(dataSignature), Files: files,
 	}
-	client, original, historicalTime := publishedEnvelope(t)
 	ctx := context.Background()
 	prior, _, err := client.VerifyRuleDataEnvelope(ctx, original, "1.3.1", appSHA,
 		"et-open-web-20261021", ruleSHA, historicalTime, nil)
