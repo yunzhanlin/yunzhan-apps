@@ -70,8 +70,9 @@ if (op === "test-key") {
   );
   console.log(sha(pkg), name);
 } else if (op === "verify") {
-  assert.deepEqual(read(join(dir, name)), pkg);
-  assert.deepEqual(read(join(dir, "themes-v1.json")), catalog);
+  // Avoid formatting a full binary diff when a theme is damaged.
+  assert(read(join(dir, name)).equals(pkg), "主题包内容不匹配");
+  assert(read(join(dir, "themes-v1.json")).equals(catalog), "主题目录内容不匹配");
   assert(
     verify(
       null,

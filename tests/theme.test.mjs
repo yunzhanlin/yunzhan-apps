@@ -31,7 +31,11 @@ test("separate theme feed is reproducible, signed and isolated from the v1 app c
       run("verify", join(dir, "a"), "signatures/catalog-v1.pub.pem"),
     );
     writeFileSync(join(dir, "a", "qingya-1.0.0.yztheme"), "{}");
-    assert.throws(() => run("verify", join(dir, "a"), key + ".pub"));
+    assert.throws(
+      () => run("verify", join(dir, "a"), key + ".pub"),
+      (error) => error.status === 1 && error.stderr.length < 8192 &&
+        error.stderr.toString().includes("主题包内容不匹配"),
+    );
     assert.throws(() => run("build", join(dir, "a"), key, "../1.0.0"));
     assert.deepEqual(before, catalog());
   } finally {
