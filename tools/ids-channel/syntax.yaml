@@ -1,0 +1,87 @@
+%YAML 1.1
+---
+vars:
+  address-groups:
+    HOME_NET: "[192.0.2.0/24]"
+    EXTERNAL_NET: "any"
+  port-groups:
+    HTTP_PORTS: "any"
+    SHELLCODE_PORTS: "!80"
+    SSH_PORTS: "22"
+default-log-dir: "."
+default-rule-path: "."
+classification-file: "./classification.config"
+reference-config-file: "./reference.config"
+threshold-file: "./threshold.config"
+rule-files:
+  - "et-open.rules"
+runmode: workers
+max-pending-packets: 256
+af-packet:
+  - interface: "lo"
+    threads: 1
+    cluster-id: 97
+    cluster-type: cluster_flow
+    defrag: yes
+    use-mmap: yes
+    tpacket-v3: yes
+    block-size: 1048576
+    block-timeout: 10
+    ring-size: 256
+    buffer-size: 65536
+    disable-promisc: yes
+    checksum-checks: kernel
+capture:
+  disable-offloading: false
+stream:
+  memcap: 32mb
+  checksum-validation: yes
+  midstream: false
+  reassembly:
+    memcap: 64mb
+    depth: 1mb
+flow:
+  memcap: 32mb
+  hash-size: 4096
+  prealloc: 1000
+defrag:
+  memcap: 16mb
+  hash-size: 4096
+  trackers: 1024
+  max-frags: 8192
+  prealloc: yes
+detect:
+  profile: low
+  sgh-mpm-context: auto
+  inspection-recursion-limit: 1000
+stats:
+  enabled: yes
+  interval: 5
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      buffer-size: 0
+      types:
+        - alert:
+            payload: no
+            packet: no
+            http-body: no
+            http-body-printable: no
+            metadata: no
+            tagged-packets: no
+        - stats:
+            totals: yes
+            threads: no
+            deltas: no
+            null-values: true
+logging:
+  default-log-level: warning
+  outputs:
+    - console:
+        enabled: yes
+unix-command:
+  enabled: no
+pcap-log:
+  enabled: no
