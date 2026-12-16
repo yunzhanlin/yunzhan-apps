@@ -60,19 +60,48 @@ def validate(meta, pub, work):
     return obj
 
 def download(work, now):
-    def fetch(url, name, limit):
-        run('/usr/bin/curl','--disable','-fsS','--proto','=https','--connect-timeout','20','--max-time','570','--retry','1',
-            '--max-filesize',str(limit),'-H','Cache-Control: no-cache','-D',work/(name+'.headers'),'-o',work/name,url)
+    def fetch(url, name, limit, *extra):
+        run('/usr/bin/curl','--disable','-fsS','--proto','=https','--connect-timeout','20',
+            '--max-time','240','--retry','2','--max-filesize',str(limit),'-H','Cache-Control: no-cache',
+            '-D',work/(name+'.headers'),'-o',work/name,*extra,url)
         content=(work/name).read_bytes()
         require(0<len(content)<=limit,'invalid download size')
         return content
+
+    def headers(name):
+        raw=(work/(name+'.headers')).read_text().strip().split('\n\n')[-1]
+        return email.parser.Parser().parsestr(raw.split('\n',1)[1])
+
     md5=fetch(SOURCE+'.md5','digest',128).decode().strip()
-    with concurrent.futures.ThreadPoolExecutor(2) as pool:
-        first,second=pool.map(lambda n: fetch(SOURCE,n,33554432),['rules.tgz','check.tgz'])
-    require(sha(first)==sha(second) and hashlib.md5(first).hexdigest()==md5,'archive mismatch')
-    header=email.parser.Parser().parsestr((work/'check.tgz.headers').read_text().strip().split('\n\n')[-1].split('\n',1)[1])
-    modified=email.utils.parsedate_to_datetime(header['Last-Modified'])
+    require(re.fullmatch('[0-9a-f]{32}',md5),'invalid upstream digest')
+    fetch(SOURCE,'probe',1,'--range','0-0')
+    hdr=headers('probe')
+    match=re.fullmatch(r'bytes 0-0/(\d+)',hdr['Content-Range'] or '')
+    etag=hdr['ETag']
+    require(match and etag and re.fullmatch(r'"[a-zA-Z0-9._-]{1,128}"',etag),'invalid upstream version')
+    size=int(match[1])
+    require(0<size<=33554432,'invalid archive length')
+    modified=email.utils.parsedate_to_datetime(hdr['Last-Modified'])
     require(-HOUR < now-modified <= 7*24*HOUR,'upstream age outside limits')
+    block=1<<20
+    def segment(job):
+        name,start=job
+        end=min(size,start+block)-1
+        part=name+str(start)
+        body=fetch(SOURCE,part,end-start+1,'--range',f'{start}-{end}','-H','If-Match: '+etag)
+        h=headers(part)
+        require(h['ETag']==etag and h['Content-Range']==f'bytes {start}-{end}/{size}' and
+                h['Last-Modified']==hdr['Last-Modified'] and len(body)==end-start+1,'inconsistent segment')
+        return body
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        def archive(name):
+            return b''.join(pool.map(segment,[(name,i) for i in range(0,size,block)]))
+        first=archive('a')
+        second=archive('b')
+    after=fetch(SOURCE+'.md5','final',128).decode().strip()
+    require(after==md5 and sha(first)==sha(second) and hashlib.md5(first).hexdigest()==md5,
+            f'archive mismatch sha256={sha(first)}/{sha(second)} md5={md5}/{hashlib.md5(first).hexdigest()}/{after}')
+    (work/'rules.tgz').write_bytes(first)
     return sha(first),utc(modified)
 
 def build(work, digest, old):

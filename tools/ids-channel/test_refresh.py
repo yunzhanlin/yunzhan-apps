@@ -47,7 +47,11 @@ class Channel(unittest.TestCase):
     def test_inconsistent_archive(self):
         def fake(*args,**kwargs):
             path=Path(args[args.index('-o')+1])
-            path.write_bytes(path.name.encode())
+            if path.name in ('digest','final'):
+                path.write_bytes(b'0'*32)
+                return
+            path.write_bytes(b'b' if path.name=='b0' else b'a')
+            Path(str(path)+'.headers').write_text('HTTP/2 206\ncontent-range: bytes 0-0/1\netag: "version"\nlast-modified: Wed, 16 Dec 2026 07:00:00 GMT\n')
         with patch.object(f,'run',fake),self.assertRaisesRegex(ValueError,'archive mismatch'):
             f.download(self.work,self.t)
 
