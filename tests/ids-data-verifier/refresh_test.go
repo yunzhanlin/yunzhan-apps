@@ -96,16 +96,47 @@ func TestStableIDSRuleDataRefreshVerifiesCurrentSignaturesAndReviewedRules(t *te
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Recheck the previous publication at its original clock, then use it
+	// only as an anti-rollback cursor for the next signed generation.
+	oldData, oldSignature := readPublishedBundle(t, prefix+"history/sequence-5/catalog-v1.bundle.json")
+	oldTime := time.Date(2026, 12, 1, 7, 9, 19, 0, time.UTC)
+	const oldSHA = "927948e1fd40b380236fb48aac80d8873fefa665e2f2bca93fe2785a6ebf5f18"
+	old := envelope
+	old.DataCatalog, old.DataSignature = []byte(oldData), []byte(oldSignature)
+	old.Files = map[string][]byte{}
+	for name := range files {
+		old.Files[name] = readPublishedFile(t, prefix+"feeds/et-open-web-20261201/"+oldSHA+"/"+name)
+	}
+	last, previous, err := client.VerifyRuleDataEnvelope(ctx, old, application.Version, application.SHA256, "et-open-web-20261201", oldSHA, oldTime, &prior)
+	if err != nil || last.Catalog().Sequence != 5 || len(previous.Rules) != 1517 {
+		t.Fatal("invalid sequence 5 history", err)
+	}
 	proof, bundle, err := client.VerifyRuleDataEnvelope(ctx, envelope, application.Version, application.SHA256,
-		meta.Feed.ID, manifestSHA, publication.Add(time.Second), &prior)
+		meta.Feed.ID, manifestSHA, publication.Add(time.Second), &last)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if proof.Catalog().Sequence != meta.Sequence || len(bundle.Rules) == 0 || len(bundle.Rules) != bundle.Manifest.EnabledRuleCount {
 		t.Fatal("unexpected signed refresh counts")
 	}
-	if meta.Sequence == 5 && (manifestSHA != "927948e1fd40b380236fb48aac80d8873fefa665e2f2bca93fe2785a6ebf5f18" || len(bundle.Rules) != 1517) {
-		t.Fatal("the independently tested sequence 5 must preserve its exact manifest and count")
+	if meta.Sequence == 6 && (manifestSHA != "f0647219476d823f70519c7c06be8de8c97978c97ba8efcdd41f6bcf44322446" || len(bundle.Rules) != 1527) {
+		t.Fatal("unexpected sequence 6 manifest or count")
+	}
+	if meta.Sequence <= 5 {
+		t.Fatal("rule feed did not advance")
+	}
+	if _, _, err := client.VerifyRuleDataEnvelope(ctx, old, application.Version, application.SHA256, "et-open-web-20261201", oldSHA, oldTime, &proof); err == nil {
+		t.Fatal("accepted rollback to sequence 5")
+	}
+	damaged := envelope
+	damaged.Files = make(map[string][]byte)
+	for name, raw := range files {
+		damaged.Files[name] = raw
+	}
+	damaged.Files["et-open.rules"] = append([]byte(nil), files["et-open.rules"]...)
+	damaged.Files["et-open.rules"][0] ^= 1
+	if _, _, err := client.VerifyRuleDataEnvelope(ctx, damaged, application.Version, application.SHA256, meta.Feed.ID, manifestSHA, publication.Add(time.Second), &last); err == nil {
+		t.Fatal("accepted modified rule data")
 	}
 	if _, _, err := client.VerifyRuleDataEnvelope(ctx, envelope, application.Version, application.SHA256,
 		meta.Feed.ID, manifestSHA, publication.Add(72*time.Hour), &proof); err == nil {
