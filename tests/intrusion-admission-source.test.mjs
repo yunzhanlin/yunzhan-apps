@@ -25,3 +25,20 @@ test('all eight existing CI jobs stay byte-exact; new Linux gate keeps original 
 test('provider staging rejects incomplete public bytes before creating a trusted local fixture',async()=>{
  const original=globalThis.fetch;let calls=0;globalThis.fetch=async(url,options)=>{calls++;assert.equal(url,'https://download.db-ip.com/free/dbip-city-lite-2026-10.mmdb.gz');assert.equal(options.redirect,'error');return new Response(new Uint8Array([1]),{status:200})};try{await assert.rejects(prepareCountryProvider());assert.equal(calls,1)}finally{globalThis.fetch=original}
 });
+test('retired country URL uses only the October archive and still rejects truncated data',async()=>{
+ const original=globalThis.fetch;
+ try{
+  for(const status of [404,410,403,500]){
+   const urls=[];
+   globalThis.fetch=async(url,options)=>{
+    urls.push(url);
+    assert.equal(options.redirect,'error');
+    return new Response(new Uint8Array([1]),{status:urls.length===1?status:200});
+   };
+   await assert.rejects(prepareCountryProvider());
+   const expected=['https://download.db-ip.com/free/dbip-city-lite-2026-10.mmdb.gz'];
+   if(status===404||status===410)expected.push('https://dbip.mirror.framasoft.org/files/dbip-city-lite-2026-10.mmdb.gz');
+   assert.deepEqual(urls,expected);
+  }
+ }finally{globalThis.fetch=original}
+});
