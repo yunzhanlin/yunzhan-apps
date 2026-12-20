@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "channel": "et-open-web-bsd-v1",
-  "sequence": 11,
-  "published_at": "2026-12-19T04:17:05Z",
-  "expires_at": "2026-12-22T04:17:05Z",
+  "sequence": 12,
+  "published_at": "2026-12-20T04:17:06Z",
+  "expires_at": "2026-12-23T04:17:06Z",
   "feed": {
-    "id": "et-open-web-20261219",
+    "id": "et-open-web-20261220",
     "manifest_sha256": "97c568f6324ce1d307f703266074c67ce7637776819efb5c640d92c00da56547",
     "assets": [
       {
